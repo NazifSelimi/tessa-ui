@@ -83,7 +83,7 @@ export default function AdminBusinessPage() {
                   <Form.Item name="logo_url" label="Logo (PNG or JPG — Gmail does not show SVG)">
                     <Input placeholder="https://… or upload" addonAfter={(
                       <Upload
-                        accept="image/*"
+                        accept="image/png,image/jpeg,image/webp"
                         showUploadList={false}
                         beforeUpload={(file) => {
                           const body = new FormData();

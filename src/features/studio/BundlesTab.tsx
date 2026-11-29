@@ -301,7 +301,7 @@ export default function BundlesTab({ bundles, baseDesign, loadProducts, onEdit, 
                   <Tooltip key="download" title="Download the picture">
                     <Button type="text" size="small" icon={<DownloadOutlined />} disabled={!url} onClick={() => download(bundle)} aria-label="Download" />
                   </Tooltip>,
-                  <Upload key="upload" accept="image/*" showUploadList={false} beforeUpload={(file) => uploadOwn(bundle, file)} disabled={running}>
+                  <Upload key="upload" accept="image/png,image/jpeg,image/webp" showUploadList={false} beforeUpload={(file) => uploadOwn(bundle, file)} disabled={running}>
                     <Tooltip title="Use my own image as this bundle's picture">
                       <Button type="text" size="small" icon={<UploadOutlined />} disabled={running} aria-label="Upload my image" />
                     </Tooltip>

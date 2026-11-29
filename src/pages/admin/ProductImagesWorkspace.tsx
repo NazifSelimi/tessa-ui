@@ -53,7 +53,7 @@ export default function ProductImagesWorkspace() {
   }
   async function upload(file: File) {
     if (!productId) return false;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) { message.error('Choose a JPG, PNG or WebP up to 10 MB (iPhone HEIC photos: export as JPG first).'); return false; }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) { message.error('Choose a JPG, PNG or WebP up to 10 MB.'); return false; }
     const data = new FormData(); data.append('image', file); data.append('alt', gallery?.product.name || ''); return mutate(`products/${productId}/images`, data);
   }
   const updateAsset = (asset: Asset, body: object) => mutate(`products/${productId}/images/${asset.id}`, body, 'PATCH');
@@ -79,7 +79,7 @@ export default function ProductImagesWorkspace() {
       ]} />
     </> }]} />
     <Drawer title={gallery ? <>{gallery.product.name} <AudienceTag visibleTo={gallery.product.visibleTo} /></> : 'Product image manager'} open={!!productId} width={800} onClose={() => { setParams({}); setGallery(undefined); }}>
-      {galleryLoading ? <Spin /> : gallery && <><Space wrap style={{ marginBottom: 20 }}><Upload accept="image/*" showUploadList={false} beforeUpload={file => { void upload(file); return false; }} disabled={busy}><Button type="primary" loading={busy}>Add another image</Button></Upload><Typography.Text type="secondary">Up to 10 MB · uploads are added, not replaced</Typography.Text></Space>{!gallery.images.length && <Empty description="No images yet. Add the first product photo." />}
+      {galleryLoading ? <Spin /> : gallery && <><Space wrap style={{ marginBottom: 20 }}><Upload accept="image/jpeg,image/png,image/webp" showUploadList={false} beforeUpload={file => { void upload(file); return false; }} disabled={busy}><Button type="primary" loading={busy}>Add another image</Button></Upload><Typography.Text type="secondary">Up to 10 MB · uploads are added, not replaced</Typography.Text></Space>{!gallery.images.length && <Empty description="No images yet. Add the first product photo." />}
       <Image.PreviewGroup>{gallery.images.map(asset => <Card key={asset.id} style={{ marginBottom: 16 }}><Space align="start" wrap><Image src={asset.url} alt={asset.alt || gallery.product.name} width={170} height={180} style={{ objectFit: 'contain' }} /><div style={{ maxWidth: 470 }}><Space wrap><Tag color={asset.is_primary ? 'blue' : undefined}>{asset.is_primary ? 'Primary image' : asset.variant}</Tag><Tag>{asset.review_status || 'legacy'}</Tag><Typography.Text type="secondary">#{asset.id} · position {asset.sort_order}</Typography.Text></Space><p>{asset.alt || 'No description yet'}</p><Space wrap>
         <Button onClick={() => setEditAsset({ ...asset })}>Edit details / order</Button><Button onClick={() => setEditSource(asset.url)}>Edit photo</Button><Button href={asset.url} target="_blank" rel="noreferrer">Open original</Button>
         {!asset.is_primary && <Popconfirm title="Use this as the primary product image?" description="The current image stays in the gallery." onConfirm={() => updateAsset(asset, { make_primary: true }).then(() => {})}><Button disabled={busy}>Make primary</Button></Popconfirm>}

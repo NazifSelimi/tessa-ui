@@ -113,7 +113,7 @@ export default function ProductPhotoTab({ products, loading, active }: Props) {
           then add it to the product. Original product photos are never replaced.
         </Paragraph>
         <Upload.Dragger
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
           showUploadList={false}
           beforeUpload={(picked) => { open(picked); return false; }}
         >
