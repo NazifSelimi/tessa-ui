@@ -61,7 +61,7 @@ export default function BundlePicture({ bundle }: { bundle: StoreBundle }) {
           : <Space direction="vertical" align="center" size={4} style={{ color: '#9a9396' }}><PictureOutlined style={{ fontSize: 28 }} /><Text type="secondary" style={{ fontSize: 12 }}>No picture</Text></Space>}
       </div>
       <Space direction="vertical" size={8}>
-        <Upload accept={ACCEPT} showUploadList={false} beforeUpload={onFile}>
+        <Upload accept="image/*" showUploadList={false} beforeUpload={onFile}>
           <Button icon={<UploadOutlined />} loading={uploading}>{url ? 'Replace with my image' : 'Upload my image'}</Button>
         </Upload>
         <Link to={studioLinkFor(bundle.id)}>

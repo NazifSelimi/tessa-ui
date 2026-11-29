@@ -358,7 +358,7 @@ export default function AdminProductFixesPage() {
                 <Space direction="vertical" style={{ width: '100%' }}>
                   <Typography.Text strong>Add a photo: drop a file or an image from another tab here, or press Ctrl/Cmd+V — then remove the background or use it as is</Typography.Text>
                   <Space wrap style={{ justifyContent: 'center' }}>
-                    <input ref={fileInput} type="file" accept={TYPES.join(',')} hidden onChange={e => { const f = e.target.files?.[0]; if (f) stage(f); e.target.value = ''; }} />
+                    <input ref={fileInput} type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) stage(f); e.target.value = ''; }} />
                     <Button type="primary" loading={busy} onClick={() => fileInput.current?.click()}>Choose file (U)</Button>
                     <Input aria-label="Image web address" placeholder="…or paste an image address (https://…)" value={url} onChange={e => setUrl(e.target.value)} onPressEnter={() => void uploadUrl(url)} style={{ width: 340, maxWidth: '100%' }} />
                     <Button onClick={() => void uploadUrl(url)} disabled={!url.trim()} loading={busy}>Add from address</Button>

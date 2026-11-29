@@ -246,7 +246,7 @@ export default function ProductEditorModal({ open, product: editingProduct, onCl
     beforeUpload: () => false,
     fileList,
     onChange: ({ fileList: newList }) => setFileList(newList.slice(-1)),
-    accept: 'image/jpeg,image/jpg,image/png,image/gif,image/webp',
+    accept: 'image/*',
     maxCount: 1,
     listType: 'picture-card',
   };
@@ -350,7 +350,7 @@ export default function ProductEditorModal({ open, product: editingProduct, onCl
                       beforeUpload={() => false}
                       fileList={swatchList}
                       onChange={({ fileList: newList }) => { setSwatchList(newList.slice(-1)); setRemoveSwatch(false); }}
-                      accept="image/jpeg,image/png,image/webp"
+                      accept="image/*"
                       maxCount={1}
                       listType="picture-card"
                     >
