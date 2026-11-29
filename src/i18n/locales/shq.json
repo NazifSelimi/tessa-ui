@@ -1171,6 +1171,7 @@
     "itemCount_other": "{{count}} copë",
     "freeItems": "{{count}} falas",
     "freeNamed": "{{name}} falas",
+    "percentOff": "−{{percent}}% për të gjitha",
     "freeGift": "dhuratë falas",
     "pickProducts": "Zgjidhni produktet",
     "offerUsed": "Oferta e përdorur: {{name}}",

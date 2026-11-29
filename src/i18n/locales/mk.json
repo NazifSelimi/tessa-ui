@@ -1171,6 +1171,7 @@
     "itemCount_other": "{{count}} парчиња",
     "freeItems": "{{count}} гратис",
     "freeNamed": "{{name}} гратис",
+    "percentOff": "−{{percent}}% на сите",
     "freeGift": "подарок гратис",
     "pickProducts": "Изберете производи",
     "offerUsed": "Искористена понуда: {{name}}",

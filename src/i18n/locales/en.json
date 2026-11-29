@@ -1171,6 +1171,7 @@
     "itemCount_other": "{{count}} pieces",
     "freeItems": "{{count}} free",
     "freeNamed": "{{name}} free",
+    "percentOff": "{{percent}}% off all",
     "freeGift": "free gift",
     "pickProducts": "Choose products",
     "offerUsed": "Offer used: {{name}}",

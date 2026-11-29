@@ -38,7 +38,7 @@ function statusOf(bundle: StoreBundle): Status {
 }
 
 const ruleSummary = (bundle: StoreBundle) => (bundle.promotionType === 'mix_match'
-  ? (bundle.tiers ?? []).map((tier) => `${tier.min}${tier.free ? `+${tier.free}` : ''}${tier.gift ? '🎁' : ''}`).join(' · ') || 'steps'
+  ? (bundle.tiers ?? []).map((tier) => `${tier.min}${tier.free ? `+${tier.free}` : ''}${tier.percent ? ` −${tier.percent}%` : ''}${tier.gift ? '🎁' : ''}`).join(' · ') || 'steps'
   : bundle.promotionType === 'percentage' && bundle.discountPercentage ? `-${Number(bundle.discountPercentage)}%`
   : bundle.promotionType === 'fixed_price' && bundle.bundlePrice ? `${Math.round(bundle.bundlePrice)} MKD` : bundle.promotionType === 'bonus_items' ? 'free items' : '—');
 
