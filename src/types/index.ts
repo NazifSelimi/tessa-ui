@@ -538,7 +538,7 @@ export type BundlePromotionType = 'percentage' | 'fixed_price' | 'bonus_items' |
  * A reward step of a "pick any" offer: from `min` items, `free` cheapest items free,
  * `gift` = gift_qty units of a gift the stylist picks (oxidant), gift_ids = this step's own gifts.
  */
-export interface BundleTier { min: number; free: number; percent?: number; gift: boolean; gift_qty?: number; gift_ids?: string[] }
+export interface BundleTier { min: number; free: number; percent?: number; unit_price?: number; gift: boolean; gift_qty?: number; gift_ids?: string[] }
 
 /** all = everyone, stylist = salons only, customer = shoppers and guests only. */
 export type BundleAudience = 'all' | 'stylist' | 'customer';

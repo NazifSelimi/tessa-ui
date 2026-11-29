@@ -42,7 +42,7 @@ type BundleForm = {
   is_featured: boolean;
   dates?: [Dayjs | null, Dayjs | null] | null;
   product_family_id?: string;
-  tiers?: Array<{ min: number; free?: number; percent?: number; gift?: boolean }>;
+  tiers?: Array<{ min: number; free?: number; percent?: number; unit_price?: number; gift?: boolean }>;
   products: Array<{ product_id: string; quantity: number; bonus_quantity?: number }>;
 };
 
@@ -182,13 +182,14 @@ export default function BundleEditorDrawer({ open, bundle, copy = false, onClose
           <Form.Item name="product_family_id" label="Colour line (any shade counts)" extra="Leave empty when the deal counts listed products instead (set them to “Counts to the deal” below).">
             <Select allowClear showSearch optionFilterProp="label" placeholder="Choose a colour line" options={families.map((family) => ({ value: String(family.id), label: `${family.name} (${family.shadeCount} shades)` }))} />
           </Form.Item>
-          <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>Reward steps: from N colours in the cart, the cheapest X colours are free, every picked one gets the % off, and/or one gift below is free. The highest step reached counts.</Text>
+          <Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 12 }}>Reward steps: from N colours in the cart, the cheapest X colours are free, every picked one gets the % off or costs the 'Each' price, and/or one gift below is free. The highest step reached counts.</Text>
           <Form.List name="tiers">
             {(fields, { add, remove }) => <Space direction="vertical" style={{ width: '100%' }} size={8}>
               {fields.map((field) => <Space key={field.key} align="center" wrap>
                 <Form.Item {...field} name={[field.name, 'min']} rules={[{ required: true }]} style={{ marginBottom: 0 }}><InputNumber min={1} max={500} addonBefore="From" addonAfter="colours" /></Form.Item>
                 <Form.Item {...field} name={[field.name, 'free']} style={{ marginBottom: 0 }}><InputNumber min={0} max={100} addonBefore="Free" addonAfter="colours" /></Form.Item>
                 <Form.Item {...field} name={[field.name, 'percent']} style={{ marginBottom: 0 }}><InputNumber min={0} max={100} addonBefore="Off" addonAfter="%" /></Form.Item>
+                <Form.Item {...field} name={[field.name, 'unit_price']} style={{ marginBottom: 0 }}><InputNumber min={0} addonBefore="Each" addonAfter="den" /></Form.Item>
                 <Form.Item {...field} name={[field.name, 'gift']} valuePropName="checked" style={{ marginBottom: 0 }}><Switch checkedChildren="+ gift" unCheckedChildren="no gift" /></Form.Item>
                 <Button type="text" danger icon={<DeleteOutlined />} onClick={() => remove(field.name)} aria-label="Remove step" />
               </Space>)}

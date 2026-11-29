@@ -1172,6 +1172,7 @@
     "freeItems": "{{count}} free",
     "freeNamed": "{{name}} free",
     "percentOff": "{{percent}}% off all",
+    "unitPrice": "{{price}} each",
     "freeGift": "free gift",
     "pickProducts": "Choose products",
     "offerUsed": "Offer used: {{name}}",

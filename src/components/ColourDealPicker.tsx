@@ -43,6 +43,7 @@ export function useTierReward() {
     return [
       tier.free > 0 ? (isColour ? t('bundles.freeColours', { count: tier.free }) : t('bundles.freeItems', { count: tier.free })) : null,
       tier.percent ? t('bundles.percentOff', { percent: tier.percent }) : null,
+      tier.unit_price ? t('bundles.unitPrice', { price: formatPrice(tier.unit_price) }) : null,
       tier.gift
         ? (isColour && qty === 1 ? t('bundles.freeGiftOxidant')
           : t('bundles.freeNamed', { name: `${qty > 1 ? `${qty}× ` : ''}${optionNames.length === 1 ? optionNames[0] : t('bundles.freeGift')}` }))
