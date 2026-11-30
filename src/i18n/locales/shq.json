@@ -188,6 +188,7 @@
     "closeImage": "Mbyll foton"
   },
   "cart": {
+    "stockCount": "{{count}} në stok",
     "maxDiscountReached": "U arrit zbritja maksimale",
     "shoppingCart": "Shporta e blerjeve",
     "yourCartIsEmpty": "Shporta juaj është e zbrazët",

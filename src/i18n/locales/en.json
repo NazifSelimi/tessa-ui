@@ -188,6 +188,7 @@
     "closeImage": "Close image"
   },
   "cart": {
+    "stockCount": "{{count}} in stock",
     "maxDiscountReached": "Maximum discount reached",
     "shoppingCart": "Shopping Cart",
     "yourCartIsEmpty": "Your cart is empty",

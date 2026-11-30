@@ -188,6 +188,7 @@
     "closeImage": "Затвори слика"
   },
   "cart": {
+    "stockCount": "{{count}} на залиха",
     "maxDiscountReached": "Достигнат е најголемиот попуст",
     "shoppingCart": "Кошничка",
     "yourCartIsEmpty": "Вашата кошничка е празна",
