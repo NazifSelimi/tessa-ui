@@ -49,9 +49,15 @@ const cartSlice = createSlice({
       const existingIndex = state.items.findIndex(
         (item) => item.productId === product.id
       );
+      // Never more than the stock we know of (same limit as the cart's quantity box),
+      // so "Add to cart" twice cannot ask for more than there is.
+      const limit = cartLimit(product.quantity);
+      const already = existingIndex >= 0 ? state.items[existingIndex].quantity : 0;
+      const total = Math.min(already + quantity, Math.max(limit, already));
+      if (total <= 0) return;
 
       if (existingIndex >= 0) {
-        state.items[existingIndex].quantity += quantity;
+        state.items[existingIndex].quantity = total;
         // Back-fill frozen prices for legacy persisted items
         if (state.items[existingIndex].unitPrice == null) {
           state.items[existingIndex].unitPrice = unitPrice;
@@ -61,7 +67,7 @@ const cartSlice = createSlice({
       } else {
         state.items.push({
           productId: product.id,
-          quantity,
+          quantity: total,
           product,
           unitPrice,
           retailPrice,
