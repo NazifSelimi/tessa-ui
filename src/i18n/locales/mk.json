@@ -1233,5 +1233,16 @@
     "name": "Категорија",
     "isHairColour": "Боја за коса",
     "saved": "Категоријата е зачувана"
+  },
+  "statusBadge": {
+    "pending": "Во чекање",
+    "confirmed": "Потврдена",
+    "shipped": "Испратена",
+    "cancelled": "Откажана",
+    "paymentPending": "Сè уште неплатено",
+    "paid": "Платено",
+    "failed": "Неуспешно",
+    "refunded": "Вратени пари",
+    "partiallyRefunded": "Делумно вратени пари"
   }
 }

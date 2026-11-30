@@ -1233,5 +1233,16 @@
     "name": "Kategoria",
     "isHairColour": "Ngjyrë flokësh",
     "saved": "Kategoria u ruajt"
+  },
+  "statusBadge": {
+    "pending": "Në pritje",
+    "confirmed": "Konfirmuar",
+    "shipped": "Dërguar",
+    "cancelled": "Anuluar",
+    "paymentPending": "Ende e papaguar",
+    "paid": "E paguar",
+    "failed": "Dështoi",
+    "refunded": "E rimbursuar",
+    "partiallyRefunded": "Rimbursim i pjesshëm"
   }
 }

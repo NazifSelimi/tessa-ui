@@ -6,6 +6,7 @@
  */
 
 import { Tag } from 'antd';
+import { useTranslation } from 'react-i18next';
 import type { OrderStatus, PaymentStatus, StylistRequestStatus, CouponStatus } from '@/types';
 
 // Order status colors and labels
@@ -45,10 +46,13 @@ interface OrderStatusBadgeProps {
 }
 
 export function OrderStatusBadge({ status }: OrderStatusBadgeProps) {
+  const { t } = useTranslation();
   const config = orderStatusConfig[status] || { color: 'default', label: status };
+  // Shown to customers in My orders, so in their language (mk, en, shq).
+  const label = orderStatusConfig[status] ? t(`statusBadge.${status}`, config.label) : config.label;
   return (
     <Tag color={config.color} style={{ textTransform: 'uppercase', fontWeight: 500, fontSize: 11 }}>
-      {config.label}
+      {label}
     </Tag>
   );
 }
@@ -57,11 +61,21 @@ interface PaymentStatusBadgeProps {
   status: PaymentStatus;
 }
 
+const paymentStatusKey: Record<PaymentStatus, string> = {
+  pending: 'paymentPending',
+  paid: 'paid',
+  failed: 'failed',
+  refunded: 'refunded',
+  partially_refunded: 'partiallyRefunded',
+};
+
 export function PaymentStatusBadge({ status }: PaymentStatusBadgeProps) {
+  const { t } = useTranslation();
   const config = paymentStatusConfig[status] || { color: 'default', label: status };
+  const label = paymentStatusKey[status] ? t(`statusBadge.${paymentStatusKey[status]}`, config.label) : config.label;
   return (
     <Tag color={config.color} style={{ fontWeight: 500, fontSize: 11 }}>
-      {config.label}
+      {label}
     </Tag>
   );
 }

@@ -1233,5 +1233,16 @@
     "name": "Category",
     "isHairColour": "Is hair colour",
     "saved": "Category saved"
+  },
+  "statusBadge": {
+    "pending": "Pending",
+    "confirmed": "Confirmed",
+    "shipped": "Shipped",
+    "cancelled": "Cancelled",
+    "paymentPending": "Not paid yet",
+    "paid": "Paid",
+    "failed": "Failed",
+    "refunded": "Refunded",
+    "partiallyRefunded": "Partial refund"
   }
 }
