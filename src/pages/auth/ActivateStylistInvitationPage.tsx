@@ -129,9 +129,9 @@ export default function ActivateStylistInvitationPage() {
   };
 
   return (
-    <div className="auth-page" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+    <div className="auth-page">
       <AuthPageHeader />
-      <Card style={{ width: '100%', maxWidth: 560, borderRadius: 16 }} styles={{ body: { padding: 32 } }}>
+      <Card style={{ width: '100%', maxWidth: 560 }}>
         {loading && <div style={{ textAlign: 'center', padding: 40 }}><Spin size="large" /></div>}
         {!loading && error && <Alert type="error" showIcon message={t('pages.invite.unavailable')} description={error} />}
         {!loading && invitation && (

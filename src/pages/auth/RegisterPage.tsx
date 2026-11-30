@@ -113,14 +113,7 @@ const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="auth-page" style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      background: 'linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%)',
-      padding: '24px',
-    }}>
+    <div className="auth-page">
       <AuthPageHeader />
       <Card
         style={{

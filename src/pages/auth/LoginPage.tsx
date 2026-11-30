@@ -78,23 +78,13 @@ const LoginPage: React.FC = () => {
   }
 
   return (
-    <div className="auth-page" style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      background: 'linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%)',
-      padding: '24px',
-    }}>
+    <div className="auth-page">
       <AuthPageHeader />
       <Card
         style={{
           width: '100%',
           maxWidth: 420,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-          borderRadius: 12,
         }}
-        styles={{ body: { padding: 32 } }}
       >
         {/* Logo & Header */}
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
