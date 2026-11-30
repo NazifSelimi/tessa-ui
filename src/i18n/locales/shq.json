@@ -491,7 +491,9 @@
     "submit": "Dërgo",
     "language": "Gjuha",
     "required": "E detyrueshme",
-    "changeLanguage": "Ndrysho gjuhën"
+    "changeLanguage": "Ndrysho gjuhën",
+    "noResults": "Nuk ka rezultate",
+    "clear": "Pastro"
   },
   "homeLanding": {
     "eyebrow": "Kujdes për flokët, i personalizuar",

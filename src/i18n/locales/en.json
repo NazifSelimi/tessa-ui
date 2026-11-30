@@ -491,7 +491,9 @@
     "submit": "Submit",
     "language": "Language",
     "required": "Required",
-    "changeLanguage": "Change language"
+    "changeLanguage": "Change language",
+    "noResults": "No results",
+    "clear": "Clear"
   },
   "homeLanding": {
     "eyebrow": "Hair care, personalised",

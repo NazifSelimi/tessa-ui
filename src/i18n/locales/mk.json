@@ -491,7 +491,9 @@
     "submit": "Испрати",
     "language": "Јазик",
     "required": "Задолжително",
-    "changeLanguage": "Промени јазик"
+    "changeLanguage": "Промени јазик",
+    "noResults": "Нема резултати",
+    "clear": "Исчисти"
   },
   "homeLanding": {
     "eyebrow": "Персонализирана нега за коса",
