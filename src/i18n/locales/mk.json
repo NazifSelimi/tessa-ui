@@ -66,6 +66,8 @@
     "sessionExpired": "Вашата сесија истече. Ве молиме најавете се повторно.",
     "orContinueWith": "ИЛИ ПРОДОЛЖЕТЕ СО",
     "continueWithGoogle": "Продолжи со Google",
+    "continueWithApple": "Продолжи со Apple",
+    "appleSignInFailed": "Најавата со Apple не успеа. Обидете се повторно.",
     "continueWithFacebook": "Продолжи со Facebook",
     "googleSoon": "Најава со Google ќе биде достапна наскоро",
     "facebookSoon": "Најава со Facebook ќе биде достапна наскоро",

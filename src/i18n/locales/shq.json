@@ -66,6 +66,8 @@
     "sessionExpired": "Seanca juaj ka skaduar. Ju lutemi hyni përsëri.",
     "orContinueWith": "OSE VAZHDO ME",
     "continueWithGoogle": "Vazhdo me Google",
+    "continueWithApple": "Vazhdo me Apple",
+    "appleSignInFailed": "Hyrja me Apple nuk funksionoi. Provoni përsëri.",
     "continueWithFacebook": "Vazhdo me Facebook",
     "googleSoon": "Kyçja me Google do të jetë e disponueshme së shpejti",
     "facebookSoon": "Kyçja me Facebook do të jetë e disponueshme së shpejti",

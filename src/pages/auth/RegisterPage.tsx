@@ -34,6 +34,7 @@ import { useAuth } from '@/hooks/useAuth';
 import Logo from '@/components/Logo';
 import AuthPageHeader from '@/components/AuthPageHeader';
 import { startSocialAuth, type SocialProvider } from '@/features/auth/social';
+import AppleSignInButton from '@/features/auth/AppleSignInButton';
 import {
   MACEDONIA_CITY_OPTIONS,
   MACEDONIA_POSTCODE_OPTIONS,
@@ -97,6 +98,8 @@ const RegisterPage: React.FC = () => {
       setLoading(false);
     }
   };
+
+  const watchedAccountType = Form.useWatch('accountType', form) as RegisterFormValues['accountType'] | undefined;
 
   const handleSocialRegister = (provider: SocialProvider) => {
     const accountType = form.getFieldValue('accountType') as RegisterFormValues['accountType'] | undefined;
@@ -358,6 +361,10 @@ const RegisterPage: React.FC = () => {
 
         {/* OAuth Buttons */}
         <Space direction="vertical" size={12} style={{ width: '100%' }}>
+          <AppleSignInButton
+            redirect={watchedAccountType === 'stylist' ? '/stylist/request' : clientTarget}
+            accountType={watchedAccountType === 'stylist' ? 'stylist' : 'customer'}
+          />
           <Button
             size="large"
             block

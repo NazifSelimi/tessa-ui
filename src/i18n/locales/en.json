@@ -66,6 +66,8 @@
     "sessionExpired": "Your session has expired. Please sign in again.",
     "orContinueWith": "OR CONTINUE WITH",
     "continueWithGoogle": "Continue with Google",
+    "continueWithApple": "Continue with Apple",
+    "appleSignInFailed": "Apple sign-in did not work. Please try again.",
     "continueWithFacebook": "Continue with Facebook",
     "googleSoon": "Google login will be available soon",
     "facebookSoon": "Facebook login will be available soon",

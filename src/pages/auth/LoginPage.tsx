@@ -28,6 +28,7 @@ import { extractErrorMessage } from '@/shared/utils/error';
 import Logo from '@/components/Logo';
 import AuthPageHeader from '@/components/AuthPageHeader';
 import { startSocialAuth, type SocialProvider } from '@/features/auth/social';
+import AppleSignInButton from '@/features/auth/AppleSignInButton';
 
 const { Text, Title } = Typography;
 
@@ -174,6 +175,7 @@ const LoginPage: React.FC = () => {
 
         {/* OAuth Buttons */}
         <Space direction="vertical" size={12} style={{ width: '100%' }}>
+          <AppleSignInButton redirect={from} />
           <Button
             size="large"
             block
