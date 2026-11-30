@@ -37,7 +37,8 @@ export function useAddBundle() {
   return (bundle: StoreBundle) => {
     bundle.products.forEach((product) => addItem({
       id: product.id, name: product.name, price: product.price, stylistPrice: product.stylistPrice ?? product.price,
-      brand: null, category: null, description: '', image: product.image, quantity: product.quantity, inStock: true,
+      // quantity here is stock, which an offer does not know (product.quantity is the offer amount).
+      brand: null, category: null, description: '', image: product.image, quantity: undefined, inStock: true,
     }, product.quantity));
     applyBundle(bundle.id);
     message.success(t('bundles.added', { name: bundle.name }));

@@ -61,7 +61,8 @@ export function useDealCount() {
 
 const asCartProduct = (item: BundleProduct) => ({
   id: item.id, name: item.name, price: item.price, stylistPrice: item.stylistPrice ?? item.price,
-  brand: null, category: null, description: '', image: item.image, quantity: 1, inStock: true,
+  // Stock unknown here (not the offer amount): the cart sets no limit and checkout checks real stock.
+  brand: null, category: null, description: '', image: item.image, quantity: undefined, inStock: true,
 } as unknown as Product);
 
 export default function ColourDealPicker({ bundle, open, onClose }: { bundle: StoreBundle; open: boolean; onClose: () => void }) {
@@ -103,7 +104,8 @@ export default function ColourDealPicker({ bundle, open, onClose }: { bundle: St
     return value > 0 && item ? { ...rest, [id]: { product: item, qty: Math.min(value, 99) } } : rest;
   });
   // Every shade of a line has the line's price; the cart shows the swatch.
-  const shadeProduct = (shade: ProductShade) => ({ ...line, id: shade.id, name: shade.name, image: shade.swatch ?? line?.image, shades: undefined, shadeCode: shade.shadeCode, shadeName: shade.shadeName } as Product);
+  // quantity: undefined, because the line's stock is not this shade's stock.
+  const shadeProduct = (shade: ProductShade) => ({ ...line, id: shade.id, quantity: undefined, name: shade.name, image: shade.swatch ?? line?.image, shades: undefined, shadeCode: shade.shadeCode, shadeName: shade.shadeName } as Product);
 
   const addAll = () => {
     if (count === 0) return;
