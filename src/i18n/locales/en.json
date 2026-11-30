@@ -367,7 +367,13 @@
     "enterSalonAddress": "Please enter your salon address",
     "enterSalonMunicipality": "Please select your salon municipality",
     "enterSalonPhone": "Please enter your salon phone",
-    "stylistRequestFailed": "Your profile was saved, but the stylist request could not be submitted."
+    "stylistRequestFailed": "Your profile was saved, but the stylist request could not be submitted.",
+    "deleteAccount": "Delete my account",
+    "deleteAccountHint": "Your name, email, phone and address are removed and you are signed out on every device. Past orders stay in the shop's records.",
+    "deleteAccountConfirmTitle": "Delete your account?",
+    "deleteAccountConfirmText": "This cannot be undone.",
+    "deleteAccountConfirm": "Delete",
+    "deleteAccountDone": "Your account was deleted."
   },
   "orders": {
     "couponCanBeUsedAgain": "Your coupon can be used again.",
@@ -1226,5 +1232,8 @@
     "name": "Category",
     "isHairColour": "Is hair colour",
     "saved": "Category saved"
+  },
+  "app": {
+    "offline": "No internet connection. Check your connection and try again."
   }
 }

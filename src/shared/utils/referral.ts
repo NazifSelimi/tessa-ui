@@ -1,3 +1,4 @@
+import { publicSiteOrigin } from '@/shared/native/platform';
 /**
  * Stylist referral links: tessa.mk/?ref=ANA10 remembers the code in this
  * browser so checkout can apply it. Storage can be blocked (private mode),
@@ -28,5 +29,5 @@ export function forgetReferralCode(): void {
 }
 
 export function referralLink(code: string): string {
-  return `${window.location.origin}/?ref=${encodeURIComponent(code)}`;
+  return `${publicSiteOrigin()}/?ref=${encodeURIComponent(code)}`;
 }

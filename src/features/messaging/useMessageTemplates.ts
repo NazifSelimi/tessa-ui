@@ -4,6 +4,7 @@
  */
 
 import { useCallback, useMemo } from 'react';
+import { publicSiteOrigin } from '@/shared/native/platform';
 import { useGetMessageTemplatesQuery, useSaveMessageTemplatesMutation } from './api';
 import { changedTemplates, mergeTemplates, type MessageTemplateDef } from './templates';
 
@@ -27,7 +28,7 @@ export function useMessageTemplates() {
 
   const templates = useMemo(() => mergeTemplates(data?.templates ?? local?.templates), [data, local]);
   const shop = data?.shop || local?.shop || 'Tessa';
-  const link = data?.link || local?.link || (typeof window !== 'undefined' ? window.location.origin : '');
+  const link = data?.link || local?.link || (typeof window !== 'undefined' ? publicSiteOrigin() : '');
 
   /** Returns where it was saved: 'server' or 'browser'. */
   const save = useCallback(async (all: MessageTemplateDef[], extra: { shop?: string; link?: string } = {}) => {

@@ -19,6 +19,12 @@ export function validateBuildApiUrl(value: string | undefined, mode: string): vo
   if (url.username || url.password || url.search || url.hash) {
     throw new Error('VITE_API_URL must not contain credentials, a query string, or a fragment.');
   }
+  if (mode === 'mobile-staging' && url.origin !== 'https://staging.tessa.mk') {
+    throw new Error('Mobile staging builds must use https://staging.tessa.mk/api.');
+  }
+  if (mode === 'mobile' && url.origin !== 'https://tessa.mk') {
+    throw new Error('Mobile store builds must use https://tessa.mk/api.');
+  }
   if (mode === 'staging' && url.origin !== 'https://staging.tessa.mk') {
     throw new Error('Staging builds must use https://staging.tessa.mk/api.');
   }

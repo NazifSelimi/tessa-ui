@@ -16,6 +16,7 @@ import { urlLocaleFromPathname } from '@/i18n/routing';
 import LoadingScreen from './components/LoadingScreen';
 import ErrorBoundary from './components/ErrorBoundary';
 import ProtectedRoute from './shared/components/ProtectedRoute';
+import NativeAppBridge from './shared/native/NativeAppBridge';
 
 // Lazy loaded layouts & providers (defers antd + component imports until route matches)
 const AntdProvider = lazyWithReload(() => import('./components/AntdProvider'));
@@ -130,6 +131,7 @@ function App() {
               basename={localePrefix ? `/${localePrefix}` : undefined}
             >
               <AuthBootstrap />
+              <NativeAppBridge />
               <ScrollToTop />
               <RouteTitle />
               <Suspense fallback={<LoadingScreen />}>

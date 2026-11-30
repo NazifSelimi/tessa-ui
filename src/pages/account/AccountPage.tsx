@@ -9,7 +9,10 @@
 
 import { Link, useNavigate } from 'react-router-dom';
 import { Typography, Card, Form, Input, Button, Row, Col, message, Avatar, Divider, Select, Popconfirm } from 'antd';
-import { useLogoutOthersMutation } from '@/features/auth/api';
+import { useDeleteAccountMutation, useLogoutOthersMutation } from '@/features/auth/api';
+import { useAppDispatch } from '@/app/hooks';
+import { logout as logoutAction } from '@/features/auth/slice';
+import { clearCart } from '@/features/cart/slice';
 import { UserOutlined, MailOutlined, PhoneOutlined, ShoppingOutlined, ScissorOutlined, ThunderboltOutlined, HomeOutlined, PushpinOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
@@ -31,6 +34,20 @@ export default function AccountPage() {
   const navigate = useNavigate();
   const { user, currentRole, updateProfile, changePassword, isLoading, logout } = useAuth();
   const [logoutOthers, { isLoading: signingOutOthers }] = useLogoutOthersMutation();
+  const [deleteAccount, { isLoading: deletingAccount }] = useDeleteAccountMutation();
+  const dispatch = useAppDispatch();
+
+  const handleDeleteAccount = async () => {
+    try {
+      await deleteAccount().unwrap();
+      dispatch(clearCart());
+      dispatch(logoutAction());
+      message.success(t('account.deleteAccountDone'));
+      navigate('/');
+    } catch {
+      message.error(t('common.error'));
+    }
+  };
   const [form] = Form.useForm();
 
   const handleUpdateProfile = async (values: {
@@ -230,6 +247,22 @@ export default function AccountPage() {
               <Button type="primary" htmlType="submit" loading={isLoading}>{t('account.updatePassword')}</Button>
             </Form>
           </Card>
+
+          {currentRole !== 'admin' && (
+            <Card title={t('account.deleteAccount')} style={{ marginTop: 24 }}>
+              <p style={{ marginTop: 0 }}>{t('account.deleteAccountHint')}</p>
+              <Popconfirm
+                title={t('account.deleteAccountConfirmTitle')}
+                description={t('account.deleteAccountConfirmText')}
+                okText={t('account.deleteAccountConfirm')}
+                cancelText={t('common.cancel', 'Cancel')}
+                okButtonProps={{ danger: true }}
+                onConfirm={handleDeleteAccount}
+              >
+                <Button danger loading={deletingAccount}>{t('account.deleteAccount')}</Button>
+              </Popconfirm>
+            </Card>
+          )}
         </Col>
       </Row>
     </div>

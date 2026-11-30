@@ -367,7 +367,13 @@
     "enterSalonAddress": "Ju lutem shkruani adresën e sallonit",
     "enterSalonMunicipality": "Ju lutem zgjidhni komunën e sallonit",
     "enterSalonPhone": "Ju lutem shkruani telefonin e sallonit",
-    "stylistRequestFailed": "Profili u ruajt, por kërkesa për stilist nuk u dërgua."
+    "stylistRequestFailed": "Profili u ruajt, por kërkesa për stilist nuk u dërgua.",
+    "deleteAccount": "Fshij llogarinë time",
+    "deleteAccountHint": "Emri, email-i, telefoni dhe adresa juaj fshihen dhe dilni nga të gjitha pajisjet. Porositë e mëparshme mbeten në regjistrat e dyqanit.",
+    "deleteAccountConfirmTitle": "Ta fshini llogarinë tuaj?",
+    "deleteAccountConfirmText": "Kjo nuk mund të kthehet.",
+    "deleteAccountConfirm": "Fshij",
+    "deleteAccountDone": "Llogaria juaj u fshi."
   },
   "orders": {
     "couponCanBeUsedAgain": "Kuponi juaj mund të përdoret përsëri.",
@@ -1226,5 +1232,8 @@
     "name": "Kategoria",
     "isHairColour": "Ngjyrë flokësh",
     "saved": "Kategoria u ruajt"
+  },
+  "app": {
+    "offline": "Nuk ka lidhje me internetin. Kontrolloni lidhjen dhe provoni përsëri."
   }
 }
