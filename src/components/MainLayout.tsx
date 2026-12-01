@@ -14,6 +14,7 @@ import Logo from './Logo';
 import LanguageSwitcher from './LanguageSwitcher';
 import SearchSuggest from './storefront/SearchSuggest';
 import SiteTextOverrides from './storefront/SiteText';
+import WelcomeTour from './storefront/WelcomeTour';
 import PullToRefresh from './PullToRefresh';
 import './storefront/new-look.css';
 import './storefront/nav-glass.css';
@@ -137,6 +138,7 @@ export default function MainLayout() {
       <Suspense fallback={null}><CartDrawer /></Suspense>
       <SiteTextOverrides />
       <PullToRefresh />
+      {!professionalShell && <WelcomeTour />}
       {isAdmin && <Suspense fallback={null}><AdminDock /></Suspense>}
     </div>
   </ConfigProvider>;

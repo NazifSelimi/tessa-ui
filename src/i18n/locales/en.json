@@ -1261,5 +1261,25 @@
     "release": "Release to refresh",
     "refreshing": "Refreshing…",
     "updated": "Updated"
+  },
+  "welcome": {
+    "label": "Welcome",
+    "skip": "Skip",
+    "back": "Back",
+    "step": "Step {{n}} of {{total}}",
+    "introEyebrow": "Welcome to Tessa",
+    "introTitle": "Salon-quality hair care, delivered to your door.",
+    "chooseLanguage": "Choose your language",
+    "continue": "Continue",
+    "whoTitle": "Who are you shopping for?",
+    "whoMe": "For my hair",
+    "whoMeCopy": "Care, colour and styling picked for you.",
+    "whoSalon": "For my salon",
+    "whoSalonCopy": "Professional prices and salon offers.",
+    "needsTitle": "What does your hair need?",
+    "needsHint": "Pick one or more.",
+    "showProducts": "Show my products",
+    "takeQuiz": "Not sure? Take the hair quiz",
+    "justBrowse": "Just browse"
   }
 }
