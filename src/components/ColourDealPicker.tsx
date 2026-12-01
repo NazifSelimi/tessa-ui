@@ -56,6 +56,17 @@ export function useTierReward() {
   };
 }
 
+/** Photos of a step's own gifts (Neck Duster Brush, scissors...), shown next to the step. */
+export function TierGiftPhotos({ tier, bundle }: { tier: BundleTier; bundle: StoreBundle }) {
+  const gifts = (tier.gift_ids ?? [])
+    .map((id) => bundle.products.find((item) => String(item.id) === String(id)))
+    .filter((item): item is BundleProduct => Boolean(item?.image));
+  if (!gifts.length) return null;
+  return <span className="tier-gifts">{gifts.map((gift) => (
+    <img key={gift.id} src={gift.image ?? ''} alt={gift.name} title={gift.name} loading="lazy" decoding="async" />
+  ))}</span>;
+}
+
 /** "12 colours" or "7 pieces". */
 export function useDealCount() {
   const { t } = useTranslation();
@@ -159,6 +170,7 @@ export default function ColourDealPicker({ bundle, open, onClose }: { bundle: St
           <div key={tier.min} className={`colour-deal__step${count >= tier.min ? ' is-reached' : ''}`}>
             <strong>{countLabel(tier.min, deal.isColour)}</strong>
             <span>{reward(tier, deal)}</span>
+            <TierGiftPhotos tier={tier} bundle={bundle} />
           </div>
         ))}
       </div>
