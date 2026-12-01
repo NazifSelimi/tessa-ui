@@ -1255,5 +1255,11 @@
     "failed": "Dështoi",
     "refunded": "E rimbursuar",
     "partiallyRefunded": "Rimbursim i pjesshëm"
+  },
+  "pullRefresh": {
+    "pull": "Tërhiq për të rifreskuar",
+    "release": "Lësho për të rifreskuar",
+    "refreshing": "Duke rifreskuar…",
+    "updated": "U rifreskua"
   }
 }

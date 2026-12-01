@@ -1,0 +1,48 @@
+/* Pull-to-refresh bubble (phones). Brand plum ring on a glass circle. */
+html.ptr-enabled, html.ptr-enabled body { overscroll-behavior-y: none; }
+
+.ptr-bubble {
+  position: fixed; left: 50%; z-index: 95;
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, .82);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: 0 8px 26px rgba(60, 30, 40, .16), inset 0 0 0 1px rgba(155, 83, 100, .12);
+  pointer-events: none;
+  transition: transform .45s cubic-bezier(.2, .9, .25, 1.15), opacity .25s;
+  will-change: transform, opacity;
+}
+.ptr-pulling, .ptr-armed { transition: opacity .15s; }
+
+.ptr-bubble svg { transition: transform .1s linear; }
+.ptr-track { fill: none; stroke: rgba(155, 83, 100, .14); stroke-width: 3; }
+.ptr-arc {
+  fill: none; stroke: #9b5364; stroke-width: 3; stroke-linecap: round;
+  transform-origin: 16px 16px;
+  transition: stroke-dashoffset .2s ease, stroke .2s;
+}
+.ptr-check { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 18; stroke-dashoffset: 18; }
+
+/* Past the line: the ring closes in a richer plum and the bubble pops a little. */
+.ptr-armed { box-shadow: 0 10px 30px rgba(155, 83, 100, .3), inset 0 0 0 1px rgba(155, 83, 100, .25); }
+.ptr-armed .ptr-arc { stroke: #7f3d4e; }
+
+.ptr-refreshing svg { animation: ptr-spin .8s linear infinite; }
+.ptr-refreshing .ptr-arc { animation: ptr-breathe 1.4s ease-in-out infinite; }
+
+/* Done: the ring fills to a plum dot and a white check draws in. */
+.ptr-done { background: #9b5364; box-shadow: 0 10px 30px rgba(155, 83, 100, .35); animation: ptr-pop .4s cubic-bezier(.2, .9, .25, 1.4); }
+.ptr-done .ptr-track, .ptr-done .ptr-arc { stroke: transparent; }
+.ptr-done .ptr-check { animation: ptr-draw .35s .05s ease-out forwards; }
+
+@keyframes ptr-spin { to { transform: rotate(360deg); } }
+@keyframes ptr-breathe { 0%, 100% { stroke-dashoffset: 52; } 50% { stroke-dashoffset: 30; } }
+@keyframes ptr-draw { to { stroke-dashoffset: 0; } }
+@keyframes ptr-pop { 0% { transform: translate3d(-50%, 8px, 0) scale(.85); } 60% { transform: translate3d(-50%, 8px, 0) scale(1.12); } 100% { transform: translate3d(-50%, 8px, 0) scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ptr-bubble, .ptr-bubble svg, .ptr-arc { transition: none; }
+  .ptr-refreshing svg, .ptr-refreshing .ptr-arc { animation-duration: 2.4s; }
+  .ptr-done { animation: none; }
+}

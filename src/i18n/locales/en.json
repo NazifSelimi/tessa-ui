@@ -1255,5 +1255,11 @@
     "failed": "Failed",
     "refunded": "Refunded",
     "partiallyRefunded": "Partial refund"
+  },
+  "pullRefresh": {
+    "pull": "Pull to refresh",
+    "release": "Release to refresh",
+    "refreshing": "Refreshing…",
+    "updated": "Updated"
   }
 }
