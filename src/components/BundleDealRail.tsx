@@ -5,7 +5,7 @@ import { GiftOutlined, ShoppingCartOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import { useGetBundlesQuery } from '@/features/products/api';
 import { AdminBundleShortcuts } from './storefront/AdminShortcuts';
-import ColourDealPicker, { TierGiftPhotos, dealContext, useDealCount, useTierReward } from './ColourDealPicker';
+import ColourDealPicker, { dealContext, useDealCount, useTierReward } from './ColourDealPicker';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import type { StoreBundle } from '@/types';
@@ -93,7 +93,7 @@ export default function BundleDealRail({ showEmpty = false, bundleIds }: { showE
                 <h4 className="bundle-card__title">{bundle.name}</h4>
                 <p className="bundle-card__lead">{deal.isColour ? t('bundles.pickAny') : bundle.description}{deal.isColour && bundle.familyName && !(bundle.familyLines?.length && bundle.familyLines.length > 1) ? ` · ${bundle.familyName}` : ''}</p>
                 <ol className="bundle-card__steps">
-                  {(bundle.tiers ?? []).map((tier) => <li key={tier.min}><strong>{countLabel(tier.min, deal.isColour)}</strong><span>{reward(tier, deal)}<TierGiftPhotos tier={tier} bundle={bundle} /></span></li>)}
+                  {(bundle.tiers ?? []).map((tier) => <li key={tier.min}><strong>{countLabel(tier.min, deal.isColour)}</strong><span>{reward(tier, deal)}</span></li>)}
                 </ol>
                 <Button type="primary" block size="large" shape="round" className="bundle-card__add" icon={<GiftOutlined />} onClick={() => setPicking(bundle)}>{deal.isColour ? t('bundles.pickColours') : t('bundles.pickProducts')}</Button>
               </div>

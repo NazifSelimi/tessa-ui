@@ -5117,11 +5117,6 @@ h1, h2, h3, h4, .ant-typography h1, .ant-typography h2, .ant-typography h3, .ant
 .colour-deal__step { flex: 1 1 150px; padding: 10px 12px; border-radius: 12px; border: 1px solid #eee3e6; background: #fdf9fa; display: grid; gap: 2px; font-size: 12.5px; transition: background .2s, border-color .2s; }
 .colour-deal__step strong { font-size: 14px; }
 .colour-deal__step.is-reached { background: #733a49; border-color: #733a49; color: #fff; }
-/* Gift photos next to each offer step (card and picker). */
-.tier-gifts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.bundle-card__steps .tier-gifts { justify-content: flex-end; }
-.tier-gifts img { width: 46px; height: 46px; object-fit: contain; padding: 3px; border-radius: 10px; background: #fff; border: 1px solid #eee3e6; }
-.colour-deal__step.is-reached .tier-gifts img { border-color: transparent; }
 .colour-deal__status { display: block; font-weight: 700; color: #733a49; }
 .colour-deal__shades { max-height: min(46vh, 440px); min-height: 160px; overflow-y: auto; padding-right: 4px; }
 /* Brand tabs + "Види PDF палета" on one row; on phones the button goes under the tabs, full width. */
