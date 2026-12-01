@@ -4,12 +4,18 @@ import type { CapacitorConfig } from '@capacitor/cli';
  * Tessa mobile app (iPhone + Android). The app ships the built shop (dist/)
  * inside it and talks to the same API as the website.
  * Build:  npm run mobile:staging  (test app, staging.tessa.mk)
+ *         npm run mobile:live     (test app that loads from this Mac: changes show at once)
  *         npm run mobile:prod     (store app, tessa.mk — only after the OK)
  */
+// Set only by `npm run mobile:live`. Any other build/sync leaves it out,
+// so the app goes back to its own built copy.
+const liveUrl = process.env.CAP_LIVE_URL;
+
 const config: CapacitorConfig = {
   appId: 'mk.tessa.app',
   appName: 'Tessa',
   webDir: 'dist',
+  ...(liveUrl ? { server: { url: liveUrl, cleartext: true } } : {}),
   backgroundColor: '#20312b',
   ios: {
     contentInset: 'never',
