@@ -1279,5 +1279,31 @@
     "failed": "Dështoi",
     "refunded": "E rimbursuar",
     "partiallyRefunded": "Rimbursim i pjesshëm"
+  },
+  "pullRefresh": {
+    "pull": "Tërhiq për të rifreskuar",
+    "release": "Lësho për të rifreskuar",
+    "refreshing": "Duke rifreskuar…",
+    "updated": "U rifreskua"
+  },
+  "welcome": {
+    "label": "Mirë se vini",
+    "skip": "Kapërce",
+    "back": "Prapa",
+    "step": "Hapi {{n}} nga {{total}}",
+    "introEyebrow": "Mirë se vini në Tessa",
+    "introTitle": "Kujdes sallonor për flokët, deri te dera juaj.",
+    "chooseLanguage": "Zgjidhni gjuhën",
+    "continue": "Vazhdo",
+    "whoTitle": "Për kë po blini?",
+    "whoMe": "Për flokët e mi",
+    "whoMeCopy": "Kujdes, ngjyrë dhe stilim të zgjedhura për ju.",
+    "whoSalon": "Për sallonin tim",
+    "whoSalonCopy": "Çmime profesionale dhe oferta për sallone.",
+    "needsTitle": "Çfarë u nevojitet flokëve tuaj?",
+    "needsHint": "Zgjidhni një ose më shumë.",
+    "showProducts": "Më trego produktet",
+    "takeQuiz": "Nuk jeni të sigurt? Bëni kuizin për flokët",
+    "justBrowse": "Vetëm po shfletoj"
   }
 }
