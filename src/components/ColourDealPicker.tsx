@@ -15,6 +15,7 @@ import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { groupShades } from '@/shared/utils/shadeGroups';
 import { formatPrice } from '@/shared/utils/formatPrice';
+import { CART_MAX_QUANTITY } from '@/shared/utils/stockLimit';
 import type { BundleProduct, BundleTier, Product, ProductShade, StoreBundle } from '@/types';
 
 const { Text } = Typography;
@@ -68,7 +69,7 @@ export default function ColourDealPicker({ bundle, open, onClose }: { bundle: St
   const { t } = useTranslation();
   const reward = useTierReward();
   const countLabel = useDealCount();
-  const { addItem, applyBundle } = useCart();
+  const { addItem, addGift, applyBundle } = useCart();
   const { isProfessional } = useAuth();
   const deal = dealContext(bundle);
   const lines = bundle.familyLines?.length ? bundle.familyLines
@@ -100,7 +101,7 @@ export default function ColourDealPicker({ bundle, open, onClose }: { bundle: St
   const change = (id: string, value: number, product?: Product) => setPicked((current) => {
     const { [id]: existing, ...rest } = current;
     const item = product ?? existing?.product;
-    return value > 0 && item ? { ...rest, [id]: { product: item, qty: Math.min(value, 99) } } : rest;
+    return value > 0 && item ? { ...rest, [id]: { product: item, qty: Math.min(value, CART_MAX_QUANTITY) } } : rest;
   });
   // Every shade of a line has the line's price; the cart shows the swatch.
   const shadeProduct = (shade: ProductShade) => ({ ...line, id: shade.id, name: shade.name, image: shade.swatch ?? line?.image, shades: undefined, shadeCode: shade.shadeCode, shadeName: shade.shadeName } as Product);
@@ -112,9 +113,10 @@ export default function ColourDealPicker({ bundle, open, onClose }: { bundle: St
       const gift = choiceGifts.find((item) => item.id === giftId);
       if (gift) addItem(asCartProduct(gift), reached.gift_qty ?? 1);
     }
+    // Step gifts: one of each, never twice (already in the cart = left as it is).
     (reached?.gift_ids ?? []).forEach((id) => {
       const gift = gifts.find((item) => item.id === id);
-      if (gift) addItem(asCartProduct(gift), 1);
+      if (gift) addGift(asCartProduct(gift), bundle.id);
     });
     // Only picked offers count in the cart: adding from the picker picks this deal.
     applyBundle(bundle.id);
@@ -126,7 +128,7 @@ export default function ColourDealPicker({ bundle, open, onClose }: { bundle: St
   const stepper = (id: string, amount: number, product?: Product) => (
     <span className="colour-deal__qty">
       <Button size="small" type="text" icon={<MinusOutlined />} onClick={() => change(id, amount - 1)} aria-label={t('bundles.removeShade')} disabled={amount === 0} />
-      <InputNumber size="small" min={0} max={99} value={amount} onChange={(value) => change(id, Number(value ?? 0), product)} controls={false} style={{ width: 38 }} />
+      <InputNumber size="small" min={0} max={CART_MAX_QUANTITY} value={amount} onChange={(value) => change(id, Number(value ?? 0), product)} controls={false} style={{ width: 48 }} />
       <Button size="small" type="text" icon={<PlusOutlined />} onClick={() => change(id, amount + 1, product)} aria-label={t('bundles.addShade')} />
     </span>
   );

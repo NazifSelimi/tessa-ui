@@ -28,6 +28,7 @@ import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { useDiscounts } from '@/hooks/useDiscounts';
 import { useTranslation } from 'react-i18next';
+import { useOfferGiftSync } from '@/hooks/useOfferGiftSync';
 import { useCreateOrderMutation, useGetCartQuoteQuery } from '@/features/orders/api';
 import { useGetBundlesQuery } from '@/features/products/api';
 import { isProfileComplete } from '@/features/auth/profile';
@@ -142,6 +143,12 @@ export default function CheckoutPage() {
   // Once the server's prices are in, every figure shown comes from them, so the
   // lines and the subtotal add up to the total the customer pays (#12).
   const shownSubtotal = quote ? quote.subtotal : subtotal;
+  // Gifts the cart no longer earns leave it (before the order is sent).
+  useOfferGiftSync(orderComplete ? undefined : quote);
+  const giftText = (item: (typeof items)[number]) => {
+    const free = quote?.lines?.find((quoted) => String(quoted.productId) === String(item.productId))?.giftQty ?? 0;
+    return free > 0 ? ` · ${free >= item.quantity ? t('cart.gift') : t('cart.giftPieces', { count: free })}` : '';
+  };
   const lineTotal = (item: (typeof items)[number]) => {
     const line = quote?.lines?.find((quoted) => String(quoted.productId) === String(item.productId));
     return line ? line.lineTotal : getItemTotal(item);
@@ -494,7 +501,7 @@ export default function CheckoutPage() {
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <Text strong ellipsis style={{ display: 'block' }}>{item.product.name}</Text>
                         <Text type="secondary" style={{ fontSize: 'var(--font-size-xs)' }}>
-                          {item.quantity} × {item.product.name}
+                          {item.quantity} × {item.product.name}{giftText(item)}
                         </Text>
                       </div>
                       <Text strong>{formatPrice(lineTotal(item))}</Text>
@@ -550,7 +557,7 @@ export default function CheckoutPage() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <Text ellipsis style={{ fontSize: 'var(--font-size-sm)' }}>{item.product.name}</Text>
                     <Text type="secondary" style={{ fontSize: 'var(--font-size-xs)', display: 'block' }}>
-                      {item.quantity} × {item.product.name}
+                      {item.quantity} × {item.product.name}{giftText(item)}
                     </Text>
                   </div>
                   <Text style={{ fontSize: 'var(--font-size-sm)' }}>{formatPrice(lineTotal(item))}</Text>

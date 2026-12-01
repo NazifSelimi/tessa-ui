@@ -70,6 +70,22 @@ const cartSlice = createSlice({
       }
     },
 
+    /** A gift of a picked offer: one piece, added once. Already in the cart: left as it is. */
+    addGift: (
+      state,
+      action: PayloadAction<{ product: Product; bundleId: string; unitPrice: number; retailPrice: number; rolePrice: number }>
+    ) => {
+      const { product, bundleId, unitPrice, retailPrice, rolePrice } = action.payload;
+      if (state.items.some((item) => String(item.productId) === String(product.id))) return;
+      state.items.push({ productId: product.id, quantity: 1, product, unitPrice, retailPrice, rolePrice, giftOf: String(bundleId) });
+    },
+
+    /** Take out the gifts of an offer that it no longer gives (fewer colours, or the offer was removed). */
+    removeGifts: (state, action: PayloadAction<{ bundleId: string; keep?: string[] }>) => {
+      const keep = new Set((action.payload.keep ?? []).map(String));
+      state.items = state.items.filter((item) => item.giftOf !== String(action.payload.bundleId) || keep.has(String(item.productId)));
+    },
+
     removeItem: (
       state,
       action: PayloadAction<{ productId: string | number }>
@@ -111,7 +127,8 @@ const cartSlice = createSlice({
 
       if (item) {
         // No 50-piece limit: "50" means "50 or more"; checkout checks the real stock (#11).
-        item.quantity = Math.min(quantity, cartLimit(item.product.quantity));
+        // A gift stays one piece.
+        item.quantity = item.giftOf ? 1 : Math.min(quantity, cartLimit(item.product.quantity));
       }
     },
 
@@ -129,7 +146,10 @@ const cartSlice = createSlice({
     },
 
     removeBundle: (state, action: PayloadAction<{ bundleId: string }>) => {
-      state.bundleIds = state.bundleIds.filter((bundleId) => bundleId !== String(action.payload.bundleId));
+      const id = String(action.payload.bundleId);
+      state.bundleIds = state.bundleIds.filter((bundleId) => bundleId !== id);
+      // Its gifts go too: without the offer they are not free.
+      state.items = state.items.filter((item) => item.giftOf !== id);
     },
 
     /** "No thanks": no discount, and the shop stops asking about this offer. */
@@ -187,6 +207,8 @@ const cartSlice = createSlice({
 // Export actions
 export const {
   addItem,
+  addGift,
+  removeGifts,
   removeItem,
   updateQuantity,
   setRolePrice,

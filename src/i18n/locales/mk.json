@@ -212,7 +212,13 @@
     "searchingCatalogue": "Пребарување…",
     "noMatches": "Нема соодветни производи.",
     "offerLine": "Понуда: {{name}}",
-    "otherProducts": "Други производи"
+    "otherProducts": "Други производи",
+    "gift": "Подарок",
+    "giftPieces_one": "{{count}} подарок",
+    "giftPieces_other": "{{count}} подароци",
+    "giftsFree_one": "{{count}} подарок бесплатно",
+    "giftsFree_other": "{{count}} подароци бесплатно",
+    "giftRemoved": "{{name}} е отстранет: веќе не го достигнувате бројот бои за овој подарок."
   },
   "checkout": {
     "title": "Наплата",

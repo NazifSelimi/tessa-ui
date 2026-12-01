@@ -9,6 +9,8 @@ import { useCallback, useMemo } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import {
   addItem,
+  addGift,
+  removeGifts,
   removeItem,
   updateQuantity,
   clearCart,
@@ -58,6 +60,17 @@ export function useCart() {
 
     dispatch(addItem({ product, quantity, unitPrice, retailPrice, rolePrice }));
   }, [dispatch, isProfessional]);
+
+  // A picked offer's gift: one piece, added once
+  const handleAddGift = useCallback((product: Product, bundleId: string) => {
+    const retailPrice = toSafePrice(product.price);
+    const rolePrice = toSafePrice(product.stylistPrice);
+    dispatch(addGift({ product, bundleId, unitPrice: isProfessional ? rolePrice : retailPrice, retailPrice, rolePrice }));
+  }, [dispatch, isProfessional]);
+
+  const handleRemoveGifts = useCallback((bundleId: string, keep: string[] = []) => {
+    dispatch(removeGifts({ bundleId, keep }));
+  }, [dispatch]);
 
   // Remove item from cart
   const handleRemoveItem = useCallback((productId: string | number) => {
@@ -138,6 +151,8 @@ export function useCart() {
     
     // Operations
     addItem: handleAddItem,
+    addGift: handleAddGift,
+    removeGifts: handleRemoveGifts,
     removeItem: handleRemoveItem,
     updateQuantity: handleUpdateQuantity,
     clearCart: handleClearCart,

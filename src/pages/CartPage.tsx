@@ -21,6 +21,7 @@ import {
   Image,
   Popconfirm,
   message,
+  Tag,
 } from 'antd';
 import {
   DeleteOutlined,
@@ -46,6 +47,7 @@ import QuantityStepper from '@/components/QuantityStepper';
 import { useGetCartQuoteQuery } from '@/features/orders/api';
 import { useDealCount, useTierReward } from '@/components/ColourDealPicker';
 import CartOffers, { OfferPriceRows } from '@/components/CartOffers';
+import { useOfferGiftSync } from '@/hooks/useOfferGiftSync';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -66,6 +68,12 @@ const CartPage: React.FC = () => {
     // Always priced on the server: it also says which offers the cart matches ("Use offer X?").
     { skip: items.length === 0 },
   );
+  // Gifts the cart no longer earns leave it.
+  useOfferGiftSync(quote);
+  // The server's line: earned gift pieces are 0 (giftQty) and left out of lineTotal.
+  const quotedLine = (item: (typeof items)[number]) => quote?.lines?.find((line) => String(line.productId) === String(item.productId));
+  const lineTotal = (item: (typeof items)[number]) => quotedLine(item)?.lineTotal ?? getItemTotal(item);
+  const freeGifts = (item: (typeof items)[number]) => quotedLine(item)?.giftQty ?? 0;
   const [quickSearch, setQuickSearch] = useState('');
   const [quickAdded, setQuickAdded] = useState<string | null>(null);
   const debouncedQuickSearch = useDebounce(quickSearch.trim(), 250);
@@ -102,7 +110,8 @@ const CartPage: React.FC = () => {
 
   const priced = Boolean(quote);
   const savings = priced ? Number(quote?.bundleDiscount ?? 0) : 0;
-  const totals = { subtotal, itemCount, savings };
+  // The server's subtotal leaves out earned gifts, so it matches the lines.
+  const totals = { subtotal: priced ? Number(quote?.subtotal ?? subtotal) : subtotal, itemCount, savings };
   const shippingSettings = useShippingSettings();
   const shipping = priced
     ? Number(quote?.shipping ?? 0)
@@ -190,20 +199,32 @@ const CartPage: React.FC = () => {
                         <Text type="secondary" className="cart-item__meta">
                           {storefrontBrandName(item.product)}
                         </Text>
-                        <Text className="cart-item__unit-price">
-                          {formatPrice(getItemPrice(item))} {t('cart.each')}
-                        </Text>
+                        {freeGifts(item) >= item.quantity ? (
+                          <Text className="cart-item__unit-price">
+                            <Tag color="green" icon={<GiftOutlined />}>{t('cart.gift')}</Tag>
+                            <Text delete type="secondary">{formatPrice(getItemPrice(item))}</Text> {formatPrice(0)}
+                          </Text>
+                        ) : (
+                          <Text className="cart-item__unit-price">
+                            {formatPrice(getItemPrice(item))} {t('cart.each')}
+                            {freeGifts(item) > 0 && <> · <Tag color="green" icon={<GiftOutlined />}>{t('cart.giftPieces', { count: freeGifts(item) })}</Tag></>}
+                          </Text>
+                        )}
                       </div>
                       
                       <div className="cart-item__actions">
-                        <QuantityStepper
-                          max={cartLimit(item.product.quantity)}
-                          value={item.quantity}
-                          onChange={(val) => handleQuantityChange(item.productId, val)}
-                          name={item.product.name}
-                        />
+                        {item.giftOf ? (
+                          <Text type="secondary">1 ×</Text>
+                        ) : (
+                          <QuantityStepper
+                            max={cartLimit(item.product.quantity)}
+                            value={item.quantity}
+                            onChange={(val) => handleQuantityChange(item.productId, val)}
+                            name={item.product.name}
+                          />
+                        )}
                         <Text strong className="cart-item__total">
-                          {formatPrice(getItemTotal(item))}
+                          {formatPrice(lineTotal(item))}
                         </Text>
                         <Popconfirm
                           title={t('cart.removeItem')}

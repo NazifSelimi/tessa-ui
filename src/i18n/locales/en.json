@@ -212,7 +212,13 @@
     "searchingCatalogue": "Searching catalogue…",
     "noMatches": "No matching products.",
     "offerLine": "Offer: {{name}}",
-    "otherProducts": "Other products"
+    "otherProducts": "Other products",
+    "gift": "Gift",
+    "giftPieces_one": "{{count}} free as a gift",
+    "giftPieces_other": "{{count}} free as gifts",
+    "giftsFree_one": "{{count}} free gift",
+    "giftsFree_other": "{{count}} free gifts",
+    "giftRemoved": "{{name}} was removed: you no longer have enough colours for this gift."
   },
   "checkout": {
     "title": "Checkout",

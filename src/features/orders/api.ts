@@ -52,7 +52,10 @@ export interface CartQuoteRequest {
 /** The server's price for a cart: the same numbers checkout will charge. */
 export interface CartQuote {
   /** One per cart line, priced by the server (salon price, sale, …). */
-  lines?: Array<{ productId: string | number; qty: number; unitPrice: number; lineTotal: number }>;
+  /** giftQty: pieces of this line that are an earned gift, at 0 (lineTotal leaves them out). */
+  lines?: Array<{ productId: string | number; qty: number; unitPrice: number; lineTotal: number; giftQty?: number }>;
+  /** What the earned gifts are worth; not in subtotal or bundleDiscount (they are lines at 0). */
+  giftDiscount?: number;
   subtotal: number;
   bundleDiscount: number;
   couponDiscount: number;
@@ -69,7 +72,7 @@ export interface CartQuote {
   /** Picked offers a later pick took the products of: the cart removes them. */
   replacedBundles?: Array<{ bundleId: string; name: string; byBundleId: string | null; byName: string | null }>;
   /** "Offer used: <name> −<saving>", one per picked offer that gives a discount. */
-  offersUsed?: Array<{ bundleId: string; name: string; saving: number; regular?: number; price?: number }>;
+  offersUsed?: Array<{ bundleId: string; name: string; saving: number; regular?: number; price?: number; gifts?: number }>;
   /** Offers the cart matches that were not picked: "Use offer X and save Y?". */
   suggestedOffers?: Array<{ bundleId: string; name: string; saving: number; replaces: string[] }>;
   /** "Pick any colours" offers the cart counts towards. */
@@ -77,7 +80,7 @@ export interface CartQuote {
     bundleId: string; name: string; familyName: string | null; count: number;
     reached: BundleTier | null;
     next: (BundleTier & { need: number }) | null;
-    saving: number; giftProductId: string | null; giftOptions: string[]; giftMissing: boolean;
+    saving: number; giftProductId: string | null; giftProductIds?: string[]; giftOptions: string[]; giftMissing: boolean;
     isColour?: boolean; giftNames?: Record<string, string>;
   }>;
   couponCode: string | null;

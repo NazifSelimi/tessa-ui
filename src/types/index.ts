@@ -193,6 +193,8 @@ export interface CartItem {
   retailPrice?: number;
   /** Professional/stylist price snapshot at time of add */
   rolePrice?: number;
+  /** Added as a gift of this picked offer: always 1, and it leaves the cart when the offer no longer gives it. */
+  giftOf?: string;
 }
 
 // ==================== ORDERS ====================
