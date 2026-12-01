@@ -14,9 +14,9 @@
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "build:check": "tsc -b --noEmit",
     "lint": "eslint .",
-    "mobile:staging": "tsc -b && vite build --mode mobile-staging && cap sync",
-    "mobile:live": "CAP_LIVE_URL=http://$(ipconfig getifaddr en0 || ipconfig getifaddr en1):5182 cap sync ios && vite --mode mobile-live",
-    "mobile:prod": "tsc -b && vite build --mode mobile && cap sync",
+    "mobile:staging": "sh scripts/ios-local-network.sh off && tsc -b && vite build --mode mobile-staging && cap sync",
+    "mobile:live": "sh scripts/ios-local-network.sh on && CAP_LIVE_URL=http://$(ipconfig getifaddr en0 || ipconfig getifaddr en1):5182 cap sync ios && vite --mode mobile-live",
+    "mobile:prod": "sh scripts/ios-local-network.sh off && tsc -b && vite build --mode mobile && cap sync",
     "mobile:icons": "capacitor-assets generate --iconBackgroundColor \"#20312b\" --iconBackgroundColorDark \"#20312b\" --splashBackgroundColor \"#20312b\" --splashBackgroundColorDark \"#20312b\"",
     "mobile:android": "cap open android",
     "mobile:ios": "cap open ios"
