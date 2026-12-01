@@ -18,6 +18,20 @@ describe('cart quantity limit (#11, owner rule Q4)', () => {
     expect(state.items[0].quantity).toBe(7);
   });
 
+  it('adding the same product again stops at the real stock', () => {
+    const product = { id: '9', name: 'Toner', price: 300, quantity: 3 } as unknown as Product;
+    let state = cartReducer(undefined, addItem({ product, quantity: 2, unitPrice: 300, retailPrice: 300, rolePrice: 0 }));
+    state = cartReducer(state, addItem({ product, quantity: 2, unitPrice: 300, retailPrice: 300, rolePrice: 0 }));
+    expect(state.items[0].quantity).toBe(3);
+  });
+
+  it('an offer product with unknown stock is not limited by the offer amount', () => {
+    const product = { id: '10', name: 'Shampoo', price: 300, quantity: undefined } as unknown as Product;
+    let state = cartReducer(undefined, addItem({ product, quantity: 2, unitPrice: 300, retailPrice: 300, rolePrice: 0 }));
+    state = cartReducer(state, updateQuantity({ productId: '10', quantity: 5 }));
+    expect(state.items[0].quantity).toBe(5);
+  });
+
   it('gives the quantity pickers a real maximum', () => {
     expect(cartLimit(7)).toBe(7);
     expect(cartLimit(50)).toBe(999);

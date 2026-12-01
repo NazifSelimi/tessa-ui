@@ -66,6 +66,11 @@
     "sessionExpired": "Вашата сесија истече. Ве молиме најавете се повторно.",
     "orContinueWith": "ИЛИ ПРОДОЛЖЕТЕ СО",
     "continueWithGoogle": "Продолжи со Google",
+    "socialFailed": "Најавата преку социјална мрежа не успеа.",
+    "socialUnreadable": "Не можевме да го прочитаме одговорот од најавата.",
+    "socialSignedIn": "Успешно сте најавени.",
+    "socialFinishing": "Ја завршуваме најавата",
+    "socialConnecting": "Го поврзуваме вашиот профил со Tessa.",
     "continueWithFacebook": "Продолжи со Facebook",
     "googleSoon": "Најава со Google ќе биде достапна наскоро",
     "facebookSoon": "Најава со Facebook ќе биде достапна наскоро",
@@ -183,6 +188,7 @@
     "closeImage": "Затвори слика"
   },
   "cart": {
+    "stockCount": "{{count}} на залиха",
     "maxDiscountReached": "Достигнат е најголемиот попуст",
     "shoppingCart": "Кошничка",
     "yourCartIsEmpty": "Вашата кошничка е празна",
@@ -497,7 +503,9 @@
     "submit": "Испрати",
     "language": "Јазик",
     "required": "Задолжително",
-    "changeLanguage": "Промени јазик"
+    "changeLanguage": "Промени јазик",
+    "noResults": "Нема резултати",
+    "clear": "Исчисти"
   },
   "homeLanding": {
     "eyebrow": "Персонализирана нега за коса",
@@ -548,6 +556,7 @@
     "step3": "Нарачувајте и нарачувајте повторно онлајн — доставено до вас"
   },
   "newLook": {
+    "brandTagline": "Професионална нега",
     "home": "Почетна",
     "products": "Производи",
     "orders": "Нарачки",
@@ -1235,5 +1244,16 @@
     "name": "Категорија",
     "isHairColour": "Боја за коса",
     "saved": "Категоријата е зачувана"
+  },
+  "statusBadge": {
+    "pending": "Во чекање",
+    "confirmed": "Потврдена",
+    "shipped": "Испратена",
+    "cancelled": "Откажана",
+    "paymentPending": "Сè уште неплатено",
+    "paid": "Платено",
+    "failed": "Неуспешно",
+    "refunded": "Вратени пари",
+    "partiallyRefunded": "Делумно вратени пари"
   }
 }

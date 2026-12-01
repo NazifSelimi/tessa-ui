@@ -115,7 +115,7 @@ function BundleCard({ bundle }: { bundle: RecommendedBundle }) {
 
   const handleAddBundle = () => {
     bundle.products.forEach((bp: BundleProduct) => {
-      addItem({ id: bp.id, name: bp.name, brand: null, category: null, description: '', price: bp.price, stylistPrice: bp.stylistPrice ?? bp.price, image: bp.image, inStock: true, quantity: bp.quantity }, bp.quantity);
+      addItem({ id: bp.id, name: bp.name, brand: null, category: null, description: '', price: bp.price, stylistPrice: bp.stylistPrice ?? bp.price, image: bp.image, inStock: true, quantity: undefined }, bp.quantity); // stock unknown; bp.quantity is the bundle amount
     });
     message.success(t('recommendations.bundleAdded', { name: bundle.name, count: bundle.products.length }));
   };
