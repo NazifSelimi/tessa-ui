@@ -124,6 +124,8 @@ export interface DeliverabilityResult {
 export type EmailSegment = 'customers' | 'business' | 'all' | 'recent_buyers' | 'inactive_buyers' | 'users' | 'emails';
 
 export interface ComposePayload {
+  /** Subject, heading, body and button text per language; each person gets theirs (empty -> English). */
+  translations?: import('./TranslatedFields').Translations;
   segment: EmailSegment;
   days?: number;
   user_ids?: number[];

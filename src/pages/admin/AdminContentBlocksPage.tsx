@@ -12,6 +12,7 @@ import {
   useUpdateContentBlockMutation,
 } from '@/features/admin/api';
 import { extractErrorMessage } from '@/shared/utils/error';
+import TranslatedFields, { fallbackText, translationsFormValue, type Translations } from '@/features/admin/TranslatedFields';
 
 const { Title, Text } = Typography;
 
@@ -20,11 +21,8 @@ type ContentBlockForm = {
   page: string;
   section: string;
   kind: ContentBlockKind;
-  eyebrow?: string;
-  title?: string;
-  body?: string;
+  translations?: Translations;
   image_url?: string;
-  action_label?: string;
   action_url?: string;
   items_json?: string;
   is_published: boolean;
@@ -59,11 +57,10 @@ export default function AdminContentBlocksPage() {
       page: block.page,
       section: block.section,
       kind: block.kind,
-      eyebrow: block.eyebrow ?? undefined,
-      title: block.title ?? undefined,
-      body: block.body ?? undefined,
+      translations: translationsFormValue(block.translations, {
+        eyebrow: block.eyebrow, title: block.title, body: block.body, action_label: block.actionLabel,
+      }),
       image_url: block.imageUrl ?? undefined,
-      action_label: block.actionLabel ?? undefined,
       action_url: block.actionUrl ?? undefined,
       items_json: JSON.stringify(block.items ?? [], null, 2),
       is_published: block.isPublished,
@@ -95,11 +92,12 @@ export default function AdminContentBlocksPage() {
       page: values.page.trim(),
       section: values.section.trim(),
       kind: values.kind,
-      eyebrow: nullIfEmpty(values.eyebrow),
-      title: nullIfEmpty(values.title),
-      body: nullIfEmpty(values.body),
+      eyebrow: fallbackText(values.translations, 'eyebrow'),
+      title: fallbackText(values.translations, 'title'),
+      body: fallbackText(values.translations, 'body'),
+      translations: values.translations ?? {},
       image_url: nullIfEmpty(values.image_url),
-      action_label: nullIfEmpty(values.action_label),
+      action_label: fallbackText(values.translations, 'action_label'),
       action_url: nullIfEmpty(values.action_url),
       items,
       is_published: Boolean(values.is_published),
@@ -151,15 +149,15 @@ export default function AdminContentBlocksPage() {
           <Form.Item name="sort_order" label="Order" rules={[{ required: true }]}><InputNumber min={0} max={10000} /></Form.Item>
         </Space>
         <Form.Item name="kind" label="Section type" rules={[{ required: true }]}><Select options={kindOptions} /></Form.Item>
-        <Form.Item name="eyebrow" label="Eyebrow / small label"><Input placeholder="SALON FAVOURITES" /></Form.Item>
-        <Form.Item name="title" label="Title"><Input placeholder="Build your autumn hair routine" /></Form.Item>
-        <Form.Item name="body" label="Description"><Input.TextArea rows={4} placeholder="A short explanation that helps shoppers choose." /></Form.Item>
+        <TranslatedFields fields={[
+          { name: 'eyebrow', label: 'Eyebrow / small label', input: <Input placeholder="SALON FAVOURITES" /> },
+          { name: 'title', label: 'Title', input: <Input placeholder="Build your autumn hair routine" /> },
+          { name: 'body', label: 'Description', input: <Input.TextArea rows={4} placeholder="A short explanation that helps shoppers choose." /> },
+          { name: 'action_label', label: 'Button label', input: <Input placeholder="Shop the routine" /> },
+        ]} />
         <Form.Item name="image_url" label="Image URL"><Input placeholder="https://…" /></Form.Item>
-        <Space style={{ display: 'flex' }} size={12}>
-          <Form.Item name="action_label" label="Button label" style={{ flex: 1 }}><Input placeholder="Shop the routine" /></Form.Item>
-          <Form.Item name="action_url" label="Button link" style={{ flex: 1 }}><Input placeholder="/shop" /></Form.Item>
-        </Space>
-        <Form.Item name="items_json" label="Grid cards (optional)" extra={'For card grids, paste a JSON list. Example: [{"title":"Salon restock","body":"Save with a bundle","actionLabel":"See offer","actionUrl":"/shop"}]'}>
+        <Form.Item name="action_url" label="Button link"><Input placeholder="/shop" /></Form.Item>
+        <Form.Item name="items_json" label="Grid cards (optional)" extra={'For card grids, paste a JSON list. Example: [{"title":"Salon restock","body":"Save with a bundle","actionLabel":"See offer","actionUrl":"/shop","translations":{"mk":{"title":"Залиха за салон"},"shq":{"title":"Furnizim për sallon"}}}]. "translations" is optional: an empty language shows the English text.'}>
           <Input.TextArea rows={9} spellCheck={false} />
         </Form.Item>
         <Form.Item name="is_published" valuePropName="checked" label="Published"><Switch /></Form.Item>

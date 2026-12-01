@@ -16,6 +16,7 @@ import OfferProfitPanel from '@/components/OfferProfitPanel';
 import BundlePicture from '@/features/admin/BundlePicture';
 import { AUDIENCES, toApiDate } from '@/features/admin/bundleOptions';
 import { useClashWarnings } from '@/features/admin/useClashWarnings';
+import TranslatedFields, { fallbackText, translationsFormValue, type Translations } from './TranslatedFields';
 
 const { Text } = Typography;
 const { RangePicker } = DatePicker;
@@ -32,8 +33,7 @@ const RULES: { value: BundlePromotionType; label: string }[] = [
 const DEFAULT_TIERS = [{ min: 10, free: 0, gift: true }, { min: 20, free: 1, gift: true }, { min: 30, free: 3, gift: true }];
 
 type BundleForm = {
-  name: string;
-  description?: string;
+  translations?: Translations;
   audience: BundleAudience;
   promotion_type: BundlePromotionType;
   discount_percentage?: number;
@@ -106,9 +106,12 @@ export default function BundleEditorDrawer({ open, bundle, copy = false, onClose
     label: `${product.name} (${Number(product.price).toFixed(0)} / salon ${Number(product.stylistPrice ?? 0).toFixed(0)} MKD)`,
   }));
 
+  /** A copy gets "(copy)" after its name in every language. */
+  const copyName = (translations: Translations, copy: boolean): Translations => !copy ? translations
+    : Object.fromEntries(Object.entries(translations).map(([code, text]) => [code, text?.name ? { ...text, name: `${text.name} (copy)` } : text]));
+
   const formValues = (bundle: StoreBundle, copy = false): BundleForm => ({
-    name: copy ? `${bundle.name} (copy)` : bundle.name,
-    description: bundle.description ?? undefined,
+    translations: copyName(translationsFormValue(bundle.translations, { name: bundle.name, description: bundle.description }), copy),
     audience: bundle.audience,
     promotion_type: bundle.promotionType,
     discount_percentage: bundle.discountPercentage ?? undefined,
@@ -135,13 +138,15 @@ export default function BundleEditorDrawer({ open, bundle, copy = false, onClose
 
   /** Only the field that defines the offer is saved; dates go as start / end. */
   const payload = (values: BundleForm) => {
-    const { dates, ...rest } = values;
+    const { dates, translations, ...rest } = values;
+    // Plain name/description = English (or the first written language): carts, invoices and lists use it.
+    const text = { translations: translations ?? {}, name: fallbackText(translations, 'name') ?? '', description: fallbackText(translations, 'description') ?? undefined };
     const prices = rest.promotion_type === 'percentage' ? { bundle_price: undefined }
       : rest.promotion_type === 'fixed_price' ? { discount_percentage: undefined } : {};
     const colours = rest.promotion_type === 'mix_match'
       ? { tiers: rest.tiers ?? [], products: (rest.products ?? []).filter((line) => line?.product_id).map((line) => ({ product_id: line.product_id, quantity: 1, bonus_quantity: line.bonus_quantity ?? 1 })) }
       : { product_family_id: null, tiers: null };
-    return { ...rest, ...prices, ...colours, starts_at: toApiDate(dates?.[0]), ends_at: toApiDate(dates?.[1]?.endOf('day')) };
+    return { ...rest, ...text, ...prices, ...colours, starts_at: toApiDate(dates?.[0]), ends_at: toApiDate(dates?.[1]?.endOf('day')) };
   };
 
   const submit = async (values: BundleForm) => {
@@ -160,8 +165,10 @@ export default function BundleEditorDrawer({ open, bundle, copy = false, onClose
   return (
   <Drawer title={editing ? 'Edit offer' : 'New offer'} width={760} open={open} onClose={onClose} destroyOnHidden>
     <Form form={form} layout="vertical" onFinish={submit} onValuesChange={syncPrices}>
-      <Form.Item name="name" label="Offer name" rules={[{ required: true }]}><Input placeholder="No Yellow salon restock 5+1" /></Form.Item>
-      <Form.Item name="description" label="What makes this worthwhile?"><Input.TextArea rows={2} placeholder="Six salon-size shampoos, with one free." /></Form.Item>
+      <TranslatedFields fields={[
+        { name: 'name', label: 'Offer name', required: true, input: <Input placeholder="No Yellow salon restock 5+1" /> },
+        { name: 'description', label: 'What makes this worthwhile?', input: <Input.TextArea rows={2} placeholder="Six salon-size shampoos, with one free." /> },
+      ]} />
       <Space style={{ display: 'flex' }} size={12} align="start">
         <Form.Item name="audience" label="Who sees it" rules={[{ required: true }]} style={{ flex: 1 }}>
           <Select options={AUDIENCES.map((item) => ({ value: item.value, label: item.label, title: item.hint }))} />

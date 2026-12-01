@@ -551,6 +551,8 @@ export interface StoreBundle {
   id: string;
   name: string;
   description: string | null;
+  /** Name and description per language as the admin wrote them (mk, shq, en). */
+  translations?: Partial<Record<'mk' | 'shq' | 'en', Record<string, string | null | undefined>>> | null;
   /** Picture made in Post Studio → Bundles (null until saved). */
   image?: string | null;
   /** "Pick any colours" offers (mix_match): the colour line, one of its shades, and the reward steps. Products = gift choices. */

@@ -23,6 +23,7 @@ import {
 } from '@/features/admin/platformApi';
 import { formatPrice } from '@/shared/utils/formatPrice';
 import { formatDateTime } from '@/shared/utils/formatDate';
+import TranslatedFields, { fallbackText } from '@/features/admin/TranslatedFields';
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -218,6 +219,18 @@ const IDEAS: { label: string; subject: string; heading: string; body: string; se
   { label: 'We miss you', segment: 'inactive_buyers', subject: 'We miss you, here is something for you', heading: 'It has been a while', body: 'Hi {name},\n\nWe have new products you may like. Come back and see what is new.' },
 ];
 
+/** Plain subject/heading/body/button = English, else the first written language (subject line in lists, old servers). */
+function withPlainText(values: ComposePayload): ComposePayload {
+  const t = values.translations;
+  return {
+    ...values,
+    subject: fallbackText(t, 'subject') ?? '',
+    heading: fallbackText(t, 'heading') ?? undefined,
+    body: fallbackText(t, 'body') ?? '',
+    button_text: fallbackText(t, 'button_text') ?? undefined,
+  };
+}
+
 function Compose() {
   const { message, modal } = App.useApp();
   const [form] = Form.useForm<ComposePayload>();
@@ -238,7 +251,7 @@ function Compose() {
       try {
         const parsed = JSON.parse(decodeURIComponent(escape(atob(draft))));
         form.setFieldsValue({
-          segment: parsed.audience ?? 'customers', subject: parsed.subject, heading: parsed.heading, body: parsed.body,
+          segment: parsed.audience ?? 'customers', translations: { en: { subject: parsed.subject, heading: parsed.heading, body: parsed.body } },
           product_ids: parsed.product_ids,
         });
         message.info('Draft from your AI assistant loaded. Check it, then send.');
@@ -270,7 +283,7 @@ function Compose() {
   useEffect(() => {
     if (!values?.segment) return;
     const timer = setTimeout(() => {
-      preview({ ...values, segment: values.segment });
+      preview({ ...withPlainText(values), segment: values.segment });
     }, 700);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -281,7 +294,8 @@ function Compose() {
     label: `${product.name}${Number(product.price) > 0 ? ` · ${formatPrice(product.price)}` : ''}`,
   })), [catalogue]);
 
-  const submit = (payload: ComposePayload) => {
+  const submit = (values: ComposePayload) => {
+    const payload = withPlainText(values);
     const count = audience?.count ?? 0;
     modal.confirm({
       title: `Send “${payload.subject}” to ${count} ${count === 1 ? 'person' : 'people'}?`,
@@ -299,7 +313,7 @@ function Compose() {
           message.success(result.spreadDays > 0
             ? `Sending to ${result.recipients}, spread over ${result.spreadDays + 1} days to stay inside the daily limit. Follow it in the Outbox.`
             : `Sending to ${result.recipients}. Follow it in the Outbox.`);
-          form.resetFields(['subject', 'heading', 'body', 'button_text', 'button_url', 'product_ids']);
+          form.resetFields(['translations', 'button_url', 'product_ids']);
         } catch (error: any) {
           message.error(error?.data?.message ?? 'Could not send');
         }
@@ -314,7 +328,7 @@ function Compose() {
           <Space wrap style={{ marginBottom: 12 }}>
             <Text type="secondary">Ideas:</Text>
             {IDEAS.map((idea) => (
-              <Button key={idea.label} size="small" onClick={() => form.setFieldsValue({ segment: idea.segment, subject: idea.subject, heading: idea.heading, body: idea.body })}>
+              <Button key={idea.label} size="small" onClick={() => form.setFieldsValue({ segment: idea.segment, translations: { en: { subject: idea.subject, heading: idea.heading, body: idea.body } } })}>
                 {idea.label}
               </Button>
             ))}
@@ -351,18 +365,17 @@ function Compose() {
                 </>
               )}
             />
-            <Form.Item name="subject" label="Subject" rules={[{ required: true, message: 'Write a subject' }]}><Input maxLength={190} showCount /></Form.Item>
-            <Form.Item name="heading" label="Big title inside (optional)"><Input maxLength={190} /></Form.Item>
-            <Form.Item name="body" label="Text" rules={[{ required: true, message: 'Write the text' }]} extra="Blank line = new paragraph · {name} = first name · **bold** · links become clickable">
-              <TextArea autoSize={{ minRows: 6, maxRows: 16 }} maxLength={10000} />
-            </Form.Item>
+            <TranslatedFields fields={[
+              { name: 'subject', label: 'Subject', required: true, input: <Input maxLength={190} showCount /> },
+              { name: 'heading', label: 'Big title inside (optional)', input: <Input maxLength={190} /> },
+              { name: 'body', label: 'Text', required: true, extra: 'Blank line = new paragraph · {name} = first name · **bold** · links become clickable', input: <TextArea autoSize={{ minRows: 6, maxRows: 16 }} maxLength={10000} /> },
+              { name: 'button_text', label: 'Button text', input: <Input maxLength={60} placeholder="Shop now" /> },
+            ]} />
+            <Text type="secondary" style={{ display: 'block', marginTop: -8, marginBottom: 16, fontSize: 12 }}>Each person gets the email in the language they use in the shop.</Text>
             <Form.Item name="product_ids" label="Show products (optional, up to 8)">
               <Select mode="multiple" showSearch allowClear maxCount={8} optionFilterProp="label" options={productOptions} placeholder="Search products…" />
             </Form.Item>
-            <Row gutter={12}>
-              <Col span={10}><Form.Item name="button_text" label="Button text"><Input maxLength={60} placeholder="Shop now" /></Form.Item></Col>
-              <Col span={14}><Form.Item name="button_url" label="Button link" rules={[{ type: 'url', message: 'Start with https://' }]}><Input placeholder="https://…" /></Form.Item></Col>
-            </Row>
+            <Form.Item name="button_url" label="Button link" rules={[{ type: 'url', message: 'Start with https://' }]}><Input placeholder="https://…" /></Form.Item>
             <Button type="primary" htmlType="submit" icon={<SendOutlined />} loading={sending} disabled={(audience?.count ?? 0) === 0} size="large">
               Send to {audience?.count ?? 0}
             </Button>

@@ -140,6 +140,7 @@ export type OfferSimulation = {
 type BundlePayload = {
   name?: string;
   description?: string;
+  translations?: import('./TranslatedFields').Translations;
   audience?: BundleAudience;
   promotion_type?: 'percentage' | 'fixed_price' | 'bonus_items' | 'mix_match';
   /** mix_match only: the colour line and its reward steps (products = gift choices). */
@@ -166,6 +167,8 @@ export type ContentBlockItem = {
   actionLabel?: string;
   actionUrl?: string;
   bundleId?: string;
+  /** Card text per language (title, body, actionLabel); empty -> English. */
+  translations?: import('./TranslatedFields').Translations;
 };
 
 export type ContentBlock = {
@@ -181,6 +184,7 @@ export type ContentBlock = {
   actionLabel?: string | null;
   actionUrl?: string | null;
   items: ContentBlockItem[];
+  translations?: import('./TranslatedFields').Translations | null;
   isPublished: boolean;
   sortOrder: number;
   updatedAt?: string | null;
@@ -198,6 +202,7 @@ export type ContentBlockPayload = {
   action_label?: string | null;
   action_url?: string | null;
   items?: ContentBlockItem[];
+  translations?: import('./TranslatedFields').Translations;
   is_published?: boolean;
   sort_order?: number;
 };
