@@ -90,3 +90,39 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .nl-topbar, .nl-mobile-nav { background: #fffffff7; }
 }
+
+/* 2026-12-01: the open tab gets a round pink circle, the same as the Quick Order button,
+ * and the Quick Order cart bar floats as its own card above the tab bar. */
+@media (max-width: 760px) {
+  /* The sliding pill becomes a circle centred in the open tab's slot. */
+  .nl-tab-indicator { background: none; box-shadow: none; }
+  .nl-tab-indicator::before {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
+    background: var(--nl-pink); box-shadow: 0 4px 12px rgba(155, 83, 100, .28);
+  }
+  /* Every icon sits in the same 40px circle on one line: no raised Quick Order. */
+  .nl-mobile-nav a { padding: 0; }
+  .nl-mobile-nav a svg,
+  .nl-mobile-nav .nl-quick-link svg {
+    width: 40px; height: 40px; padding: 9px; margin: 0; border-radius: 50%;
+    box-sizing: border-box; transform: none;
+  }
+  .nl-mobile-nav a.is-active { color: #24171b; }
+  .nl-mobile-nav a.is-active svg { transform: none; stroke-width: 2.2; }
+  /* Quick Order: dark circle when closed, the pink circle shows through when open. */
+  .nl-mobile-nav .nl-quick-link svg { background: #242124; color: #fff; box-shadow: 0 4px 12px rgba(36, 33, 36, .25); }
+  .nl-mobile-nav .nl-quick-link.is-active svg { background: transparent; box-shadow: none; color: #24171b; }
+
+  /* Quick Order cart bar: a floating glass card that sits above the tab bar, never under it. */
+  .nl-quick-mobile-summary {
+    left: 0; right: 0; margin: 0 auto; width: min(calc(100% - 24px), 420px);
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 10px 10px 18px; border: 1px solid var(--glass-border); border-radius: 22px;
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+  }
+  .nl-quick-mobile-summary .nl-button { border-radius: 999px; padding: 12px 16px; }
+  .nl-quick-page { padding-bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
+}

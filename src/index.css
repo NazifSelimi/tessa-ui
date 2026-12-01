@@ -1,2 +1,14 @@
 /* CSS is now consolidated in App.css for better maintainability */
 @import url('./App.css');
+
+/* In the iPhone/Android app: fields use 16px text so the phone doesn't zoom in when you tap them. */
+.native-app input,
+.native-app textarea,
+.native-app select,
+.native-app .ant-input,
+.native-app .ant-input-number-input,
+.native-app .ant-select-selector,
+.native-app .ant-select-selection-search-input,
+.native-app .ant-picker-input > input {
+  font-size: 16px !important;
+}

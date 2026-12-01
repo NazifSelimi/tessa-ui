@@ -66,6 +66,8 @@
     "sessionExpired": "Seanca juaj ka skaduar. Ju lutemi hyni përsëri.",
     "orContinueWith": "OSE VAZHDO ME",
     "continueWithGoogle": "Vazhdo me Google",
+    "continueWithApple": "Vazhdo me Apple",
+    "appleSignInFailed": "Hyrja me Apple nuk funksionoi. Provoni përsëri.",
     "socialFailed": "Hyrja me rrjet social nuk u përfundua.",
     "socialUnreadable": "Nuk mundëm të lexojmë përgjigjen e hyrjes.",
     "socialSignedIn": "U kyçët me sukses.",
@@ -379,7 +381,22 @@
     "enterSalonAddress": "Ju lutem shkruani adresën e sallonit",
     "enterSalonMunicipality": "Ju lutem zgjidhni komunën e sallonit",
     "enterSalonPhone": "Ju lutem shkruani telefonin e sallonit",
-    "stylistRequestFailed": "Profili u ruajt, por kërkesa për stilist nuk u dërgua."
+    "stylistRequestFailed": "Profili u ruajt, por kërkesa për stilist nuk u dërgua.",
+    "deleteAccount": "Fshij llogarinë time",
+    "deleteAccountHint": "Emri, email-i, telefoni dhe adresa juaj fshihen dhe dilni nga të gjitha pajisjet. Porositë e mëparshme mbeten në regjistrat e dyqanit.",
+    "deleteAccountConfirmTitle": "Ta fshini llogarinë tuaj?",
+    "deleteAccountConfirmText": "Kjo nuk mund të kthehet.",
+    "deleteAccountConfirm": "Fshij",
+    "deleteAccountDone": "Llogaria juaj u fshi.",
+    "notifications": "Njoftimet",
+    "notificationsHint": "Më njoftoni kur porosia ime niset, si dhe për oferta dhe produkte të reja.",
+    "notificationsBlocked": "Njoftimet për Tessa janë të fikura te Cilësimet e telefonit. Ndizini atje dhe provoni përsëri.",
+    "linkedTitle": "Hyrjet e lidhura",
+    "linkedHint": "Mund të hyni me këto shërbime. Nëse e shkëputni, ai shërbim nuk ju fut më këtu; nuk ruajmë të dhëna të tjera prej tij.",
+    "linkedDisconnect": "Shkëput",
+    "linkedConfirmTitle": "Të shkëputet {{name}}?",
+    "linkedConfirmText": "{{name}} nuk do t’ju fusë më. Hyni me email ose telefon dhe fjalëkalim (përdorni „Keni harruar fjalëkalimin“ nëse nuk keni vendosur një).",
+    "linkedRemoved": "{{name}} u shkëput."
   },
   "orders": {
     "couponCanBeUsedAgain": "Kuponi juaj mund të përdoret përsëri.",
@@ -1244,6 +1261,13 @@
     "name": "Kategoria",
     "isHairColour": "Ngjyrë flokësh",
     "saved": "Kategoria u ruajt"
+  },
+  "app": {
+    "offline": "Nuk ka lidhje me internetin. Kontrolloni lidhjen dhe provoni përsëri.",
+    "pushAskTitle": "Njoftime nga Tessa?",
+    "pushAskText": "Do t’ju njoftojmë kur porosia juaj niset, si dhe për oferta dhe produkte të reja. Mund ta fikni kur të doni te Llogaria ime.",
+    "pushAskYes": "Po, më njoftoni",
+    "pushAskNo": "Jo tani"
   },
   "statusBadge": {
     "pending": "Në pritje",

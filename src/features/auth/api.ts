@@ -99,6 +99,19 @@ export const authApi = baseApi.injectEndpoints({
       invalidatesTags: [API_TAGS.Auth],
     }),
 
+    // The customer deletes their own account (App Store / Google Play rule).
+    deleteAccount: builder.mutation<{ deleted: boolean }, void>({
+      query: () => ({ url: '/v1/auth/account', method: 'DELETE', body: { confirm: true } }),
+      transformResponse: (response: { data: { deleted: boolean } }) => response.data,
+    }),
+
+    // Disconnect Google / Facebook / Apple from the account (App Store rule 5.1.1(v)).
+    unlinkSocial: builder.mutation<User, 'google' | 'facebook' | 'apple'>({
+      query: (provider) => ({ url: `/v1/auth/social/${provider}`, method: 'DELETE' }),
+      transformResponse: (response: { data: User }) => response.data,
+      invalidatesTags: [API_TAGS.User],
+    }),
+
     logoutOthers: builder.mutation<{ signed_out: number }, void>({
       query: () => ({ url: '/v1/auth/logout-others', method: 'POST' }),
       transformResponse: (response: any) => response.data,
@@ -171,6 +184,8 @@ export const {
   useRegisterMutation,
   useLogoutMutation,
   useLogoutOthersMutation,
+  useUnlinkSocialMutation,
+  useDeleteAccountMutation,
   useGetCurrentUserQuery,
   useLazyGetCurrentUserQuery,
   useUpdateProfileMutation,

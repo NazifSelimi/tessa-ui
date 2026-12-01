@@ -16,6 +16,7 @@ import { urlLocaleFromPathname } from '@/i18n/routing';
 import LoadingScreen from './components/LoadingScreen';
 import ErrorBoundary from './components/ErrorBoundary';
 import ProtectedRoute from './shared/components/ProtectedRoute';
+import NativeAppBridge from './shared/native/NativeAppBridge';
 
 // Lazy loaded layouts & providers (defers antd + component imports until route matches)
 const AntdProvider = lazyWithReload(() => import('./components/AntdProvider'));
@@ -130,6 +131,7 @@ function App() {
               basename={localePrefix ? `/${localePrefix}` : undefined}
             >
               <AuthBootstrap />
+              <NativeAppBridge />
               <ScrollToTop />
               <RouteTitle />
               <Suspense fallback={<LoadingScreen />}>
@@ -155,6 +157,12 @@ function App() {
                 {/* /quiz is the canonical, shareable alias for the hair survey */}
                 <Route path="/quiz" element={<FeatureGate feature="hair_quiz"><HairSurveyPage /></FeatureGate>} />
                 <Route path="/recommendations" element={<FeatureGate feature="hair_quiz"><RecommendationsPage /></FeatureGate>} />
+
+                {/* Sign-in screens keep the top and bottom bar, so there is always a way back */}
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/stylist/activate/:token" element={<ActivateStylistInvitationPage />} />
 
                 {/* Account routes (auth required) */}
                 <Route path="/account" element={
@@ -208,15 +216,13 @@ function App() {
                     </ProtectedRoute>
                   </FeatureGate>
                 } />
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
 
               {/* Design Lab (standalone, no nav/footer) — design exploration only */}
               {import.meta.env.DEV && <Route path="/design-lab" element={<DesignLabPage />} />}
 
-              {/* Auth routes (standalone, no nav/footer) */}
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              {/* One-job screens (no nav/footer): finish the profile, set a new password */}
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/auth/social/callback" element={<SocialAuthCallbackPage />} />
               <Route path="/complete-profile" element={
@@ -224,7 +230,6 @@ function App() {
                   <CompleteProfilePage />
                 </ProtectedRoute>
               } />
-              <Route path="/stylist/activate/:token" element={<ActivateStylistInvitationPage />} />
 
 
               {/* Admin routes – layout + pages are lazy-loaded */}
@@ -263,8 +268,6 @@ function App() {
                 <Route path="/admin/business" element={<AdminBusinessPage />} />
               </Route>
 
-              {/* Catch-all */}
-              <Route path="*" element={<NotFoundPage />}  />
             </Routes>
               </AntdProvider>
             </Suspense>

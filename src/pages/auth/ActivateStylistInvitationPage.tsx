@@ -5,7 +5,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useAppDispatch } from '@/app/hooks';
 import { setCredentials } from '@/features/auth/slice';
 import type { User } from '@/types';
-import AuthPageHeader from '@/components/AuthPageHeader';
 import { resolveActivationField } from '@/shared/utils/activationFields';
 import { useTranslation } from 'react-i18next';
 
@@ -129,9 +128,8 @@ export default function ActivateStylistInvitationPage() {
   };
 
   return (
-    <div className="auth-page" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <AuthPageHeader />
-      <Card style={{ width: '100%', maxWidth: 560, borderRadius: 16 }} styles={{ body: { padding: 32 } }}>
+    <div className="auth-page">
+      <Card style={{ width: '100%', maxWidth: 560 }}>
         {loading && <div style={{ textAlign: 'center', padding: 40 }}><Spin size="large" /></div>}
         {!loading && error && <Alert type="error" showIcon message={t('pages.invite.unavailable')} description={error} />}
         {!loading && invitation && (

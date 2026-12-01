@@ -854,13 +854,45 @@ a {
 /* =============================================================================
    FORM STYLES
    ============================================================================= */
+/* Sign-in screens: a bar at the top (Back + language), the form below it.
+   The bar is part of the page, so it never covers the form, and the page
+   scrolls normally when the form is taller than the screen (keyboard open). */
 .auth-page {
+  --auth-bg: #faf8f5;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
-  padding: var(--spacing-xl);
+  background: var(--auth-bg);
+  padding: 0 var(--spacing-md) var(--spacing-2xl);
+}
+
+/* Inside the shop layout (login, register, …): the shop's bars are around it. */
+.nl-content .auth-page {
+  min-height: 0;
+  background: transparent;
+  padding-top: var(--spacing-xl);
+}
+
+.auth-page > .ant-card,
+.auth-page > .auth-card {
+  width: 100%;
+  max-width: 480px;
+  margin-block: auto;
+  border: 1px solid #ece6dd;
+  border-radius: 16px;
+  box-shadow: none !important;
+}
+
+.auth-page > .ant-card > .ant-card-body {
+  padding: 32px;
+}
+
+.auth-page h3.ant-typography {
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .auth-card {
@@ -895,44 +927,52 @@ a {
   margin-top: var(--spacing-sm);
 }
 
+/* Two fields side by side (first/last name, municipality/postcode); one per line on phones. */
+.register-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.register-form__row > .ant-form-item {
+  min-width: 0;
+}
+
 .auth-page-header {
-  position: fixed;
-  top: max(12px, env(safe-area-inset-top));
-  left: 0;
-  right: 0;
+  position: sticky;
+  top: 0;
   z-index: var(--z-fixed);
+  width: 100%;
+  max-width: 480px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
-  pointer-events: none;
+  padding: max(12px, env(safe-area-inset-top)) 0 12px;
+  margin-bottom: var(--spacing-sm);
+  background: var(--auth-bg);
 }
 
-.auth-page-header > * {
-  pointer-events: auto;
+.auth-page-header .ant-btn-text {
+  padding-inline: 4px;
 }
 
 @media (max-width: 575px) {
-  .auth-page {
-    align-items: flex-start !important;
-    padding: 72px 12px 24px !important;
-  }
-
-  .auth-page .ant-card {
-    border-radius: 18px !important;
+  /* Phones: no box around the form, just the form on the page. */
+  .auth-page > .ant-card,
+  .auth-page > .auth-card {
+    margin-block: 0 auto;
+    border: 0;
+    border-radius: 0 !important;
+    background: transparent;
   }
 
   .auth-page .ant-card-body {
-    padding: 20px !important;
+    padding: 4px 4px 24px !important;
   }
 
   .register-form__row {
-    flex-direction: column;
-    gap: 0 !important;
-  }
-
-  .register-form__row .ant-form-item {
-    width: 100%;
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 }
 
@@ -2957,15 +2997,6 @@ h1, h2, h3, h4, .ant-typography h1, .ant-typography h2, .ant-typography h3, .ant
 .order-summary { background: #fffaf4; }
 
 @media (max-width: 575px) {
-  .auth-page {
-    align-items: flex-start !important;
-    padding: 72px 16px 24px !important;
-  }
-
-  .auth-page .ant-card-body {
-    padding: 24px !important;
-  }
-
   .auth-page .ant-input-lg,
   .auth-page .ant-input-affix-wrapper-lg,
   .auth-page .ant-select-single.ant-select-lg .ant-select-selector,
@@ -5092,6 +5123,11 @@ h1, h2, h3, h4, .ant-typography h1, .ant-typography h2, .ant-typography h3, .ant
 .colour-deal__tabs { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
 .colour-deal__brands { flex: 1; min-width: 0; }
 .colour-deal__palette-btn { flex: none; }
+/* PDF palette button: the shop's pink button. */
+.colour-deal__tabs .colour-deal__palette-btn.ant-btn { min-height: 44px; padding: 0 18px; border: 0; border-radius: 11px; background: var(--nl-pink, #e99aa9); color: #24171b; font-weight: 800; box-shadow: none; }
+.colour-deal__tabs .colour-deal__palette-btn.ant-btn:not(:disabled):hover,
+.colour-deal__tabs .colour-deal__palette-btn.ant-btn:not(:disabled):focus-visible { background: #e5899b; color: #24171b; }
+.colour-deal__tabs .colour-deal__palette-btn.ant-btn:not(:disabled):active { background: #dc7d90; color: #24171b; }
 .colour-deal__palette { margin-top: 12px; }
 .colour-deal__palette .catalogue-book__stage { --catalogue-page-h: min(52vh, 520px); min-height: 200px; }
 @media (max-width: 640px) {

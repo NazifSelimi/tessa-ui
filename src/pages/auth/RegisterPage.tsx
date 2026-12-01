@@ -32,8 +32,8 @@ import { useTranslation } from 'react-i18next';
 import { withCurrentLocalePrefix } from '@/i18n/routing';
 import { useAuth } from '@/hooks/useAuth';
 import Logo from '@/components/Logo';
-import AuthPageHeader from '@/components/AuthPageHeader';
 import { startSocialAuth, type SocialProvider } from '@/features/auth/social';
+import AppleSignInButton from '@/features/auth/AppleSignInButton';
 import {
   MACEDONIA_CITY_OPTIONS,
   MACEDONIA_POSTCODE_OPTIONS,
@@ -98,6 +98,8 @@ const RegisterPage: React.FC = () => {
     }
   };
 
+  const watchedAccountType = Form.useWatch('accountType', form) as RegisterFormValues['accountType'] | undefined;
+
   const handleSocialRegister = (provider: SocialProvider) => {
     const accountType = form.getFieldValue('accountType') as RegisterFormValues['accountType'] | undefined;
     const target = accountType === 'stylist' ? '/stylist/request' : clientTarget;
@@ -110,15 +112,7 @@ const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="auth-page" style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      background: 'linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%)',
-      padding: '24px',
-    }}>
-      <AuthPageHeader />
+    <div className="auth-page">
       <Card
         style={{
           width: '100%',
@@ -147,12 +141,11 @@ const RegisterPage: React.FC = () => {
           initialValues={{ accountType: 'customer' }}
         >
           {/* Name Fields */}
-          <Space className="register-form__row" style={{ width: '100%', display: 'flex' }} size={12}>
+          <div className="register-form__row">
             <Form.Item
               name="firstName"
               label={t('auth.firstName')}
               rules={[{ required: true, message: t('common.required') }]}
-              style={{ flex: 1, marginBottom: 16 }}
             >
               <Input
                 prefix={<UserOutlined style={{ color: '#bfbfbf' }} />}
@@ -166,15 +159,15 @@ const RegisterPage: React.FC = () => {
               name="lastName"
               label={t('auth.lastName')}
               rules={[{ required: true, message: t('common.required') }]}
-              style={{ flex: 1, marginBottom: 16 }}
             >
               <Input
+                prefix={<UserOutlined style={{ color: '#bfbfbf' }} />}
                 placeholder="Doe"
                 size="large"
                 autoComplete="family-name"
               />
             </Form.Item>
-          </Space>
+          </div>
 
           <Form.Item
             name="email"
@@ -218,12 +211,11 @@ const RegisterPage: React.FC = () => {
             />
           </Form.Item>
 
-          <Space className="register-form__row" style={{ width: '100%', display: 'flex' }} size={12}>
+          <div className="register-form__row">
             <Form.Item
               name="city"
               label={t('checkout.municipality')}
               rules={[{ required: true, message: t('account.enterMunicipality') }]}
-              style={{ flex: 1, marginBottom: 16 }}
             >
               <Select
                 size="large"
@@ -245,7 +237,6 @@ const RegisterPage: React.FC = () => {
               name="postcode"
               label={t('checkout.zip')}
               rules={[{ required: true, message: t('account.enterPostcode') }]}
-              style={{ flex: 1, marginBottom: 16 }}
             >
               <Select
                 size="large"
@@ -261,7 +252,7 @@ const RegisterPage: React.FC = () => {
                 }}
               />
             </Form.Item>
-          </Space>
+          </div>
 
           <Form.Item
             name="accountType"
@@ -358,6 +349,10 @@ const RegisterPage: React.FC = () => {
 
         {/* OAuth Buttons */}
         <Space direction="vertical" size={12} style={{ width: '100%' }}>
+          <AppleSignInButton
+            redirect={watchedAccountType === 'stylist' ? '/stylist/request' : clientTarget}
+            accountType={watchedAccountType === 'stylist' ? 'stylist' : 'customer'}
+          />
           <Button
             size="large"
             block

@@ -26,8 +26,8 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { extractErrorMessage } from '@/shared/utils/error';
 import Logo from '@/components/Logo';
-import AuthPageHeader from '@/components/AuthPageHeader';
 import { startSocialAuth, type SocialProvider } from '@/features/auth/social';
+import AppleSignInButton from '@/features/auth/AppleSignInButton';
 
 const { Text, Title } = Typography;
 
@@ -77,23 +77,12 @@ const LoginPage: React.FC = () => {
   }
 
   return (
-    <div className="auth-page" style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      background: 'linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%)',
-      padding: '24px',
-    }}>
-      <AuthPageHeader />
+    <div className="auth-page">
       <Card
         style={{
           width: '100%',
           maxWidth: 420,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-          borderRadius: 12,
         }}
-        styles={{ body: { padding: 32 } }}
       >
         {/* Logo & Header */}
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
@@ -174,6 +163,7 @@ const LoginPage: React.FC = () => {
 
         {/* OAuth Buttons */}
         <Space direction="vertical" size={12} style={{ width: '100%' }}>
+          <AppleSignInButton redirect={from} />
           <Button
             size="large"
             block

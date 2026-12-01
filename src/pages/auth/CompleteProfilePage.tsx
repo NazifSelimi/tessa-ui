@@ -42,6 +42,39 @@ function getContinuePath(search: string): string {
   return safeContinuePath(continueTo);
 }
 
+/*
+ * What the person has typed so far, kept for this tab only. Changing the
+ * language reloads the page; without this the half-filled form came back empty.
+ */
+const DRAFT_KEY = 'tessa.completeProfileDraft';
+
+function readDraft(userId: string | undefined): Partial<CompleteProfileValues> {
+  if (!userId) return {};
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
+    return saved?.userId === userId ? saved.values ?? {} : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveDraft(userId: string | undefined, values: Partial<CompleteProfileValues>): void {
+  if (!userId) return;
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ userId, values }));
+  } catch {
+    // Storage full or blocked: the form still works, it just isn't remembered.
+  }
+}
+
+function clearDraft(): void {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 function getRequestedAccountType(search: string): 'customer' | 'stylist' {
   const params = new URLSearchParams(search);
   return params.get('account_type') === 'stylist' ? 'stylist' : 'customer';
@@ -113,6 +146,7 @@ export default function CompleteProfilePage() {
           message: stylistMessage,
         });
       }
+      clearDraft();
       message.success(t('account.profileCompleted'));
       navigate(target, { replace: true });
     } catch (error: unknown) {
@@ -121,23 +155,13 @@ export default function CompleteProfilePage() {
   };
 
   return (
-    <div className="auth-page" style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      background: 'linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%)',
-      padding: '24px',
-    }}>
+    <div className="auth-page">
       <AuthPageHeader />
       <Card
         style={{
           width: '100%',
           maxWidth: 520,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-          borderRadius: 12,
         }}
-        styles={{ body: { padding: 32 } }}
       >
         <Title level={3} style={{ marginBottom: 8 }}>
           {t('account.completeProfileTitle')}
@@ -160,7 +184,9 @@ export default function CompleteProfilePage() {
             account_type: requestedAccountType,
             salon_city: user?.city || '',
             salon_phone: user?.phone || '',
+            ...readDraft(user?.id),
           }}
+          onValuesChange={(_, allValues) => saveDraft(user?.id, allValues)}
           onFinish={handleSubmit}
           requiredMark={false}
         >

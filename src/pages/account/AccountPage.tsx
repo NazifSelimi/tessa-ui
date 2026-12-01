@@ -8,8 +8,13 @@
  */
 
 import { Link, useNavigate } from 'react-router-dom';
-import { Typography, Card, Form, Input, Button, Row, Col, message, Avatar, Divider, Select, Popconfirm } from 'antd';
-import { useLogoutOthersMutation } from '@/features/auth/api';
+import { useState } from 'react';
+import { Typography, Card, Form, Input, Button, Row, Col, message, Avatar, Divider, Select, Popconfirm, Switch } from 'antd';
+import { useDeleteAccountMutation, useLogoutOthersMutation, useUnlinkSocialMutation } from '@/features/auth/api';
+import { pushChoice, pushEnabled, turnOffPush, turnOnPush } from '@/shared/native/push';
+import { useAppDispatch, useAppSelector } from '@/app/hooks';
+import { logout as logoutAction } from '@/features/auth/slice';
+import { clearCart } from '@/features/cart/slice';
 import { UserOutlined, MailOutlined, PhoneOutlined, ShoppingOutlined, ScissorOutlined, ThunderboltOutlined, HomeOutlined, PushpinOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
@@ -31,6 +36,52 @@ export default function AccountPage() {
   const navigate = useNavigate();
   const { user, currentRole, updateProfile, changePassword, isLoading, logout } = useAuth();
   const [logoutOthers, { isLoading: signingOutOthers }] = useLogoutOthersMutation();
+  const [deleteAccount, { isLoading: deletingAccount }] = useDeleteAccountMutation();
+  const dispatch = useAppDispatch();
+  const authToken = useAppSelector((state) => state.auth.token);
+  const [unlinkSocial, { isLoading: unlinking }] = useUnlinkSocialMutation();
+  const [pushOn, setPushOn] = useState(() => pushChoice() === 'yes');
+  const [pushBusy, setPushBusy] = useState(false);
+
+  // App Store rule 4.5.4: notifications only after a yes here, and can be turned off here.
+  const handlePushSwitch = async (on: boolean) => {
+    setPushBusy(true);
+    try {
+      if (on) {
+        const result = authToken ? await turnOnPush(authToken, (path) => navigate(path)) : 'denied';
+        setPushOn(result === 'on');
+        if (result === 'denied') message.warning(t('account.notificationsBlocked'));
+      } else {
+        await turnOffPush(authToken);
+        setPushOn(false);
+      }
+    } catch {
+      message.error(t('common.error'));
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const linked = user?.linkedAccounts;
+  const linkedProviders = (['google', 'facebook', 'apple'] as const).filter((p) => linked?.[p]);
+  const providerName = { google: 'Google', facebook: 'Facebook', apple: 'Apple' } as const;
+  const handleUnlink = (provider: 'google' | 'facebook' | 'apple') =>
+    unlinkSocial(provider).unwrap().then(
+      () => message.success(t('account.linkedRemoved', { name: providerName[provider] })),
+      () => message.error(t('common.error')),
+    );
+
+  const handleDeleteAccount = async () => {
+    try {
+      await deleteAccount().unwrap();
+      dispatch(clearCart());
+      dispatch(logoutAction());
+      message.success(t('account.deleteAccountDone'));
+      navigate('/');
+    } catch {
+      message.error(t('common.error'));
+    }
+  };
   const [form] = Form.useForm();
 
   const handleUpdateProfile = async (values: {
@@ -230,6 +281,53 @@ export default function AccountPage() {
               <Button type="primary" htmlType="submit" loading={isLoading}>{t('account.updatePassword')}</Button>
             </Form>
           </Card>
+
+          {pushEnabled() && (
+            <Card title={t('account.notifications')} style={{ marginTop: 24 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16, justifyContent: 'space-between' }}>
+                <p style={{ margin: 0 }}>{t('account.notificationsHint')}</p>
+                <Switch checked={pushOn} loading={pushBusy} onChange={(on) => void handlePushSwitch(on)} aria-label={t('account.notifications')} />
+              </div>
+            </Card>
+          )}
+
+          {linkedProviders.length > 0 && (
+            <Card title={t('account.linkedTitle')} style={{ marginTop: 24 }}>
+              <p style={{ marginTop: 0 }}>{t('account.linkedHint')}</p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {linkedProviders.map((provider) => (
+                  <div key={provider} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                    <span>{providerName[provider]}</span>
+                    <Popconfirm
+                      title={t('account.linkedConfirmTitle', { name: providerName[provider] })}
+                      description={t('account.linkedConfirmText', { name: providerName[provider] })}
+                      okText={t('account.linkedDisconnect')}
+                      cancelText={t('common.cancel', 'Cancel')}
+                      onConfirm={() => handleUnlink(provider)}
+                    >
+                      <Button loading={unlinking}>{t('account.linkedDisconnect')}</Button>
+                    </Popconfirm>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          {currentRole !== 'admin' && (
+            <Card title={t('account.deleteAccount')} style={{ marginTop: 24 }}>
+              <p style={{ marginTop: 0 }}>{t('account.deleteAccountHint')}</p>
+              <Popconfirm
+                title={t('account.deleteAccountConfirmTitle')}
+                description={t('account.deleteAccountConfirmText')}
+                okText={t('account.deleteAccountConfirm')}
+                cancelText={t('common.cancel', 'Cancel')}
+                okButtonProps={{ danger: true }}
+                onConfirm={handleDeleteAccount}
+              >
+                <Button danger loading={deletingAccount}>{t('account.deleteAccount')}</Button>
+              </Popconfirm>
+            </Card>
+          )}
         </Col>
       </Row>
     </div>
