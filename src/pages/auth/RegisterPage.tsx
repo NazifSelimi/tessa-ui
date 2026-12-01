@@ -32,7 +32,6 @@ import { useTranslation } from 'react-i18next';
 import { withCurrentLocalePrefix } from '@/i18n/routing';
 import { useAuth } from '@/hooks/useAuth';
 import Logo from '@/components/Logo';
-import AuthPageHeader from '@/components/AuthPageHeader';
 import { startSocialAuth, type SocialProvider } from '@/features/auth/social';
 import AppleSignInButton from '@/features/auth/AppleSignInButton';
 import {
@@ -114,7 +113,6 @@ const RegisterPage: React.FC = () => {
 
   return (
     <div className="auth-page">
-      <AuthPageHeader />
       <Card
         style={{
           width: '100%',

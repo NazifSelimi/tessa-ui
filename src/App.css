@@ -868,6 +868,13 @@ a {
   padding: 0 var(--spacing-md) var(--spacing-2xl);
 }
 
+/* Inside the shop layout (login, register, …): the shop's bars are around it. */
+.nl-content .auth-page {
+  min-height: 0;
+  background: transparent;
+  padding-top: var(--spacing-xl);
+}
+
 .auth-page > .ant-card,
 .auth-page > .auth-card {
   width: 100%;

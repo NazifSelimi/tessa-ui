@@ -158,6 +158,12 @@ function App() {
                 <Route path="/quiz" element={<FeatureGate feature="hair_quiz"><HairSurveyPage /></FeatureGate>} />
                 <Route path="/recommendations" element={<FeatureGate feature="hair_quiz"><RecommendationsPage /></FeatureGate>} />
 
+                {/* Sign-in screens keep the top and bottom bar, so there is always a way back */}
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/stylist/activate/:token" element={<ActivateStylistInvitationPage />} />
+
                 {/* Account routes (auth required) */}
                 <Route path="/account" element={
                   <ProtectedRoute>
@@ -210,15 +216,13 @@ function App() {
                     </ProtectedRoute>
                   </FeatureGate>
                 } />
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
 
               {/* Design Lab (standalone, no nav/footer) — design exploration only */}
               {import.meta.env.DEV && <Route path="/design-lab" element={<DesignLabPage />} />}
 
-              {/* Auth routes (standalone, no nav/footer) */}
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              {/* One-job screens (no nav/footer): finish the profile, set a new password */}
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/auth/social/callback" element={<SocialAuthCallbackPage />} />
               <Route path="/complete-profile" element={
@@ -226,7 +230,6 @@ function App() {
                   <CompleteProfilePage />
                 </ProtectedRoute>
               } />
-              <Route path="/stylist/activate/:token" element={<ActivateStylistInvitationPage />} />
 
 
               {/* Admin routes – layout + pages are lazy-loaded */}
@@ -265,8 +268,6 @@ function App() {
                 <Route path="/admin/business" element={<AdminBusinessPage />} />
               </Route>
 
-              {/* Catch-all */}
-              <Route path="*" element={<NotFoundPage />}  />
             </Routes>
               </AntdProvider>
             </Suspense>

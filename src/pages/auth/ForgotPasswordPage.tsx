@@ -13,7 +13,6 @@ import { Typography, Form, Input, Button, Card, Result, message } from 'antd';
 import { MailOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
-import AuthPageHeader from '@/components/AuthPageHeader';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -39,7 +38,6 @@ const ForgotPasswordPage: React.FC = () => {
   if (submitted) {
     return (
       <div className="auth-page">
-        <AuthPageHeader />
         <Card
           style={{
             width: '100%',
@@ -63,7 +61,6 @@ const ForgotPasswordPage: React.FC = () => {
 
   return (
     <div className="auth-page">
-      <AuthPageHeader />
       <Card
         style={{
           width: '100%',
