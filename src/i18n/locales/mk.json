@@ -1210,7 +1210,10 @@
     "coloursAdded": "{{count}} бои се додадени во кошничка",
     "reachedNow": "Добивате: {{reward}}",
     "addGift": "Додајте го гратис оксидантот во кошничка",
-    "from": "Од {{count}} бои"
+    "from": "Од {{count}} бои",
+    "viewPalette": "Види PDF палета",
+    "backToColours": "Назад на боите",
+    "shadePicked": "{{code}} е додадена"
   },
   "adminStock": {
     "title": "Нема доволно залиха",

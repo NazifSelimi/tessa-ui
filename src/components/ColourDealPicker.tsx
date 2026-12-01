@@ -9,7 +9,9 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Empty, Input, InputNumber, Modal, Progress, Radio, Segmented, Spin, Typography, message } from 'antd';
-import { GiftOutlined, MinusOutlined, PlusOutlined, SearchOutlined, ShoppingCartOutlined } from '@ant-design/icons';
+import { BgColorsOutlined, FilePdfOutlined, GiftOutlined, MinusOutlined, PlusOutlined, SearchOutlined, ShoppingCartOutlined } from '@ant-design/icons';
+import CatalogueBook from '@/components/CatalogueBook';
+import { useFeatureStates } from '@/shared/hooks/useFeature';
 import { useGetProductByIdQuery } from '@/features/products/api';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
@@ -79,6 +81,12 @@ export default function ColourDealPicker({ bundle, open, onClose }: { bundle: St
   // Picked items across every colour line / listed product: id -> cart product + amount.
   const [picked, setPicked] = useState<Record<string, { product: Product; qty: number }>>({});
   const [search, setSearch] = useState('');
+  // "Види PDF палета": the selected brand's colour chart inside the popup, so the picks stay.
+  // Off until Admin -> Features switches 'offer_pdf_palette' on (also off while the switches load).
+  const paletteOn = useFeatureStates()?.offer_pdf_palette?.enabled === true;
+  const [showPalette, setShowPalette] = useState(false);
+  const catalogue = paletteOn && line && String(line.id) === String(lineId) ? line?.shadeFamily?.catalogue ?? null : null;
+  const paletteOpen = showPalette && Boolean(catalogue);
   const listed = bundle.products.filter((item) => item.isBonus === false);
   const gifts = bundle.products.filter((item) => item.isBonus !== false);
   const tiers = bundle.tiers ?? [];
@@ -105,6 +113,13 @@ export default function ColourDealPicker({ bundle, open, onClose }: { bundle: St
   });
   // Every shade of a line has the line's price; the cart shows the swatch.
   const shadeProduct = (shade: ProductShade) => ({ ...line, id: shade.id, name: shade.name, image: shade.swatch ?? line?.image, shades: undefined, shadeCode: shade.shadeCode, shadeName: shade.shadeName } as Product);
+  // A shade tapped in the colour chart goes into the picks, like a tapped swatch.
+  const pickFromPalette = (productId: string) => {
+    const shade = line?.shades?.find((item) => String(item.id) === productId && item.inStock);
+    if (!shade) return;
+    change(shade.id, (picked[shade.id]?.qty ?? 0) + 1, shadeProduct(shade));
+    message.success(t('bundles.shadePicked', { code: shadeLabel(shade) }), 1.5);
+  };
 
   const addAll = () => {
     if (count === 0) return;
@@ -152,10 +167,29 @@ export default function ColourDealPicker({ bundle, open, onClose }: { bundle: St
           : reached ? t('bundles.topReached', { reward: reward(reached, deal) }) : ''}
       </Text>
 
-      {lines.length > 1 && (
-        <Segmented block value={lineId} onChange={(value) => setLineId(String(value))} options={lines.map((item) => ({ value: item.productId, label: item.name }))} style={{ marginTop: 14 }} />
+      {(lines.length > 1 || catalogue) && (
+        <div className="colour-deal__tabs">
+          {lines.length > 1 && (
+            <Segmented block value={lineId} onChange={(value) => setLineId(String(value))} options={lines.map((item) => ({ value: item.productId, label: item.name }))} className="colour-deal__brands" />
+          )}
+          {catalogue && (
+            <Button
+              className="colour-deal__palette-btn"
+              icon={paletteOpen ? <BgColorsOutlined /> : <FilePdfOutlined />}
+              onClick={() => setShowPalette((open) => !open)}
+              aria-pressed={paletteOpen}
+            >
+              {paletteOpen ? t('bundles.backToColours') : t('bundles.viewPalette')}
+            </Button>
+          )}
+        </div>
       )}
-      {lines.length > 0 && (<>
+      {paletteOpen && catalogue && (
+        <div className="colour-deal__palette">
+          <CatalogueBook key={lineId} catalogue={catalogue} currentId="" onPick={pickFromPalette} />
+        </div>
+      )}
+      {lines.length > 0 && !paletteOpen && (<>
       <Input allowClear prefix={<SearchOutlined />} placeholder={t('bundles.searchShade')} value={search} onChange={(event) => setSearch(event.target.value)} style={{ margin: '14px 0 8px' }} />
       <div className="colour-deal__shades">
         {isFetching && !line ? <Spin /> : !shades.length ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> : groups.map((group) => (

@@ -1210,7 +1210,10 @@
     "coloursAdded": "{{count}} colours added to your cart",
     "reachedNow": "You get: {{reward}}",
     "addGift": "Add your free oxidant to the cart",
-    "from": "From {{count}} colours"
+    "from": "From {{count}} colours",
+    "viewPalette": "View PDF palette",
+    "backToColours": "Back to colours",
+    "shadePicked": "{{code}} added"
   },
   "adminStock": {
     "title": "Not enough stock",

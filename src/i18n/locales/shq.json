@@ -1210,7 +1210,10 @@
     "coloursAdded": "{{count}} ngjyra u shtuan në shportë",
     "reachedNow": "Merrni: {{reward}}",
     "addGift": "Shtoni oksidantin falas në shportë",
-    "from": "Nga {{count}} ngjyra"
+    "from": "Nga {{count}} ngjyra",
+    "viewPalette": "Shiko paletën PDF",
+    "backToColours": "Kthehu te ngjyrat",
+    "shadePicked": "{{code}} u shtua"
   },
   "adminStock": {
     "title": "Nuk ka stok të mjaftueshëm",
