@@ -45,7 +45,7 @@ export default function ForProfessionalsPage() {
     ? { to: '/stylist/quick-order', label: t('forPros.ctaQuickOrder') }
     : isAuthenticated
       ? { to: '/stylist/request', label: t('forPros.ctaApply') }
-      : { to: '/register', label: t('forPros.ctaCreateAccount') };
+      : { to: '/register?as=stylist', label: t('forPros.ctaCreateAccount') };
 
   return (
     <div className="for-pros">
@@ -65,7 +65,7 @@ export default function ForProfessionalsPage() {
         {!isStylist && (
           <div className="for-pros__signin">
             <Text type="secondary">{t('forPros.alreadyPro')} </Text>
-            <Link to={isAuthenticated ? '/stylist/request' : '/login'}>{t('forPros.signIn')}</Link>
+            <Link to={isAuthenticated ? '/stylist/request' : '/login?continue=%2Fstylist%2Frequest'}>{t('forPros.signIn')}</Link>
           </div>
         )}
       </section>

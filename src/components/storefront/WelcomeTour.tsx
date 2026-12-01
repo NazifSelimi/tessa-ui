@@ -18,6 +18,7 @@ import './welcome-tour.css';
 const SEEN_KEY = 'tessa.welcome.v1';
 const STEP_KEY = 'tessa.welcome.step';   // survives the reload a language change needs
 const GOALS_KEY = 'tessa.hairGoals';
+const AUDIENCE_KEY = 'tessa.welcome.audience'; // 'salon' makes Register start on Stylist
 const TOTAL = 3;
 
 const CONCERNS = [
@@ -155,12 +156,12 @@ export default function WelcomeTour() {
           <div className="tw-pad">
             <span className="tw-eyebrow tw-dark">{t('welcome.step', { n: 2, total: TOTAL })}</span>
             <h2>{t('welcome.whoTitle')}</h2>
-            <button className="tw-choice" onClick={() => go(2)} tabIndex={step === 1 ? 0 : -1}>
+            <button className="tw-choice" onClick={() => { write(window.localStorage, AUDIENCE_KEY, 'me'); go(2); }} tabIndex={step === 1 ? 0 : -1}>
               <span className="tw-choice-icon"><Sparkles size={24} /></span>
               <span><strong>{t('welcome.whoMe')}</strong><small>{t('welcome.whoMeCopy')}</small></span>
               <ArrowRight size={20} />
             </button>
-            <button className="tw-choice tw-choice-pro" onClick={() => finish('/for-professionals')} tabIndex={step === 1 ? 0 : -1}>
+            <button className="tw-choice tw-choice-pro" onClick={() => { write(window.localStorage, AUDIENCE_KEY, 'salon'); finish('/for-professionals'); }} tabIndex={step === 1 ? 0 : -1}>
               <span className="tw-choice-icon"><Scissors size={24} /></span>
               <span><strong>{t('welcome.whoSalon')}</strong><small>{t('welcome.whoSalonCopy')}</small></span>
               <ArrowRight size={20} />

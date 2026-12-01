@@ -69,6 +69,11 @@ const RegisterPage: React.FC = () => {
   // Where a client goes after signing up, e.g. back to checkout to use a stylist's code.
   const requested = new URLSearchParams(location.search).get('continue') || '/';
   const clientTarget = requested.startsWith('/') && !requested.startsWith('//') ? requested : '/';
+  // Start on 'Stylist' when the visitor came from the salon path: ?as=stylist, a /stylist page to
+  // return to, or 'For my salon' picked in the welcome screens.
+  const startAsStylist = new URLSearchParams(location.search).get('as') === 'stylist'
+    || clientTarget.startsWith('/stylist')
+    || (() => { try { return window.localStorage.getItem('tessa.welcome.audience') === 'salon'; } catch { return false; } })();
 
   const handleSubmit = async (values: RegisterFormValues) => {
     if (!values.agreeToTerms) {
@@ -138,7 +143,7 @@ const RegisterPage: React.FC = () => {
           layout="vertical"
           onFinish={handleSubmit}
           requiredMark={false}
-          initialValues={{ accountType: 'customer' }}
+          initialValues={{ accountType: startAsStylist ? 'stylist' : 'customer' }}
         >
           {/* Name Fields */}
           <div className="register-form__row">
