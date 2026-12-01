@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '@/app/hooks';
 import { appPathFromUrl, isNativeApp } from './platform';
-import { registerForPush } from './push';
+import { Modal } from 'antd';
+import { pushChoice, pushEnabled, registerForPush, turnOffPush, turnOnPush } from './push';
 
 /**
  * Everything that only matters inside the iPhone / Android app:
@@ -74,15 +75,43 @@ export default function NativeAppBridge() {
     };
   }, [navigate]);
 
-  // After sign-in, offer notifications (only when push is switched on for the build).
+  // After sign-in: re-register if the customer said yes before; ask once if they never answered.
+  const [pushAnswered, setPushAnswered] = useState(false);
+  const askPush = !!token && !pushAnswered && pushEnabled() && pushChoice() === null;
   useEffect(() => {
     if (!isNativeApp() || !token) return;
     void registerForPush(token, (path) => navigate(path)).catch(() => undefined);
   }, [token, navigate]);
 
-  if (!isNativeApp() || !offline) return null;
+  if (!isNativeApp()) return null;
+
+  const pushQuestion = (
+    <Modal
+      open={askPush}
+      title={t('app.pushAskTitle', 'Notifications from Tessa?')}
+      okText={t('app.pushAskYes', 'Yes, notify me')}
+      cancelText={t('app.pushAskNo', 'Not now')}
+      closable={false}
+      maskClosable={false}
+      centered
+      onOk={() => {
+        setPushAnswered(true);
+        if (token) void turnOnPush(token, (path) => navigate(path)).catch(() => undefined);
+      }}
+      onCancel={() => {
+        setPushAnswered(true);
+        void turnOffPush(token).catch(() => undefined);
+      }}
+    >
+      {t('app.pushAskText', "We'll tell you when your order is on its way, and about offers and new products. You can turn this off at any time in My account.")}
+    </Modal>
+  );
+
+  if (!offline) return pushQuestion;
 
   return (
+    <>
+    {pushQuestion}
     <div
       role="status"
       style={{
@@ -101,5 +130,6 @@ export default function NativeAppBridge() {
     >
       {t('app.offline', 'No internet connection. Check your connection and try again.')}
     </div>
+    </>
   );
 }

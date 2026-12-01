@@ -25,6 +25,8 @@ export interface User {
   postcode?: string;
   createdAt: string;
   updatedAt?: string;
+  /** Sign-in services linked to the account (Account page offers "Disconnect"). */
+  linkedAccounts?: { google: boolean; facebook: boolean; apple: boolean };
 }
 
 // ==================== PRODUCTS ====================

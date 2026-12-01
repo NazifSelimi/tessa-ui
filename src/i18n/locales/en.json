@@ -387,7 +387,16 @@
     "deleteAccountConfirmTitle": "Delete your account?",
     "deleteAccountConfirmText": "This cannot be undone.",
     "deleteAccountConfirm": "Delete",
-    "deleteAccountDone": "Your account was deleted."
+    "deleteAccountDone": "Your account was deleted.",
+    "notifications": "Notifications",
+    "notificationsHint": "Tell me when my order is on its way, and about offers and new products.",
+    "notificationsBlocked": "Notifications are turned off for Tessa in your phone Settings. Turn them on there, then try again.",
+    "linkedTitle": "Connected sign-ins",
+    "linkedHint": "You can sign in with these services. Disconnecting stops that service from signing you in here; we keep no other data from it.",
+    "linkedDisconnect": "Disconnect",
+    "linkedConfirmTitle": "Disconnect {{name}}?",
+    "linkedConfirmText": "{{name}} will no longer sign you in. Sign in with your email or phone and password instead (use \"Forgot password\" if you never set one).",
+    "linkedRemoved": "{{name}} is disconnected."
   },
   "orders": {
     "couponCanBeUsedAgain": "Your coupon can be used again.",
@@ -1254,7 +1263,11 @@
     "saved": "Category saved"
   },
   "app": {
-    "offline": "No internet connection. Check your connection and try again."
+    "offline": "No internet connection. Check your connection and try again.",
+    "pushAskTitle": "Notifications from Tessa?",
+    "pushAskText": "We'll tell you when your order is on its way, and about offers and new products. You can turn this off at any time in My account.",
+    "pushAskYes": "Yes, notify me",
+    "pushAskNo": "Not now"
   },
   "statusBadge": {
     "pending": "Pending",
