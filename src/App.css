@@ -5113,6 +5113,17 @@ h1, h2, h3, h4, .ant-typography h1, .ant-typography h2, .ant-typography h3, .ant
 .bundle-card__steps strong { color: var(--color-accent-dark, #733a49); white-space: nowrap; }
 .bundle-card__steps span { text-align: right; color: var(--color-text, #242124); }
 .bundle-card--colours .bundle-card__add { margin-top: auto; }
+/* Offer cards: each card keeps its own height (a long card no longer stretches the others),
+ * the button sits right under the content, and on phones the picture is shorter. */
+.bundle-deal-rail__scroller { align-items: flex-start; }
+.bundle-card__price { margin-top: 4px; }
+.bundle-card--colours .bundle-card__add { margin-top: 4px; }
+@media (max-width: 760px) {
+  .bundle-card__media { aspect-ratio: 1 / 1; }
+  .bundle-card__media--picture > img { object-fit: contain; }
+  .bundle-card__body { padding: 14px 16px 16px; }
+  .bundle-card__title { font-size: 19px; }
+}
 .colour-deal__steps { display: flex; gap: 8px; flex-wrap: wrap; }
 .colour-deal__step { flex: 1 1 150px; padding: 10px 12px; border-radius: 12px; border: 1px solid #eee3e6; background: #fdf9fa; display: grid; gap: 2px; font-size: 12.5px; transition: background .2s, border-color .2s; }
 .colour-deal__step strong { font-size: 14px; }
