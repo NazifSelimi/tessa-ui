@@ -141,12 +141,11 @@ const RegisterPage: React.FC = () => {
           initialValues={{ accountType: 'customer' }}
         >
           {/* Name Fields */}
-          <Space className="register-form__row" style={{ width: '100%', display: 'flex' }} size={12}>
+          <div className="register-form__row">
             <Form.Item
               name="firstName"
               label={t('auth.firstName')}
               rules={[{ required: true, message: t('common.required') }]}
-              style={{ flex: 1, marginBottom: 16 }}
             >
               <Input
                 prefix={<UserOutlined style={{ color: '#bfbfbf' }} />}
@@ -160,15 +159,15 @@ const RegisterPage: React.FC = () => {
               name="lastName"
               label={t('auth.lastName')}
               rules={[{ required: true, message: t('common.required') }]}
-              style={{ flex: 1, marginBottom: 16 }}
             >
               <Input
+                prefix={<UserOutlined style={{ color: '#bfbfbf' }} />}
                 placeholder="Doe"
                 size="large"
                 autoComplete="family-name"
               />
             </Form.Item>
-          </Space>
+          </div>
 
           <Form.Item
             name="email"
@@ -212,12 +211,11 @@ const RegisterPage: React.FC = () => {
             />
           </Form.Item>
 
-          <Space className="register-form__row" style={{ width: '100%', display: 'flex' }} size={12}>
+          <div className="register-form__row">
             <Form.Item
               name="city"
               label={t('checkout.municipality')}
               rules={[{ required: true, message: t('account.enterMunicipality') }]}
-              style={{ flex: 1, marginBottom: 16 }}
             >
               <Select
                 size="large"
@@ -239,7 +237,6 @@ const RegisterPage: React.FC = () => {
               name="postcode"
               label={t('checkout.zip')}
               rules={[{ required: true, message: t('account.enterPostcode') }]}
-              style={{ flex: 1, marginBottom: 16 }}
             >
               <Select
                 size="large"
@@ -255,7 +252,7 @@ const RegisterPage: React.FC = () => {
                 }}
               />
             </Form.Item>
-          </Space>
+          </div>
 
           <Form.Item
             name="accountType"

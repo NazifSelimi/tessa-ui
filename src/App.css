@@ -927,6 +927,17 @@ a {
   margin-top: var(--spacing-sm);
 }
 
+/* Two fields side by side (first/last name, municipality/postcode); one per line on phones. */
+.register-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.register-form__row > .ant-form-item {
+  min-width: 0;
+}
+
 .auth-page-header {
   position: sticky;
   top: 0;
@@ -960,12 +971,8 @@ a {
   }
 
   .register-form__row {
-    flex-direction: column;
-    gap: 0 !important;
-  }
-
-  .register-form__row .ant-form-item {
-    width: 100%;
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 }
 
