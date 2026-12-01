@@ -24,9 +24,11 @@ const PHONE_ZOOM = 1.5;
 interface CatalogueBookProps {
   catalogue: ShadeCatalogue;
   currentId: string | number;
+  /** Inside an offer picker: a shade goes into the picker (not the cart) and there is no "view product" link. */
+  onPick?: (productId: string) => void;
 }
 
-function SpotCard({ spot, onDone }: { spot: Spot; onDone: () => void }) {
+function SpotCard({ spot, onDone, onPick }: { spot: Spot; onDone: () => void; onPick?: (productId: string) => void }) {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { addItem } = useCart();
@@ -46,20 +48,25 @@ function SpotCard({ spot, onDone }: { spot: Spot; onDone: () => void }) {
           disabled={!product || !inStock}
           onClick={() => {
             if (!product) return;
+            if (onPick) {
+              onPick(String(product.id));
+              onDone();
+              return;
+            }
             addItem(product, 1);
             message.success(`${product.name} ${t('product.addedToCart')}`);
             onDone();
           }}
         >
-          {inStock ? t('product.addToCart') : t('product.outOfStock')}
+          {!inStock ? t('product.outOfStock') : onPick ? t('bundles.addShade') : t('product.addToCart')}
         </Button>
-        <Link to={`/product/${spot.productId}`} onClick={onDone}>{t('product.catalogue.viewProduct')}</Link>
+        {!onPick && <Link to={`/product/${spot.productId}`} onClick={onDone}>{t('product.catalogue.viewProduct')}</Link>}
       </div>
     </div>
   );
 }
 
-export default function CatalogueBook({ catalogue, currentId }: CatalogueBookProps) {
+export default function CatalogueBook({ catalogue, currentId, onPick }: CatalogueBookProps) {
   const { t } = useTranslation();
   const pages = catalogue.pages;
   const currentPage = useMemo(
@@ -154,7 +161,7 @@ export default function CatalogueBook({ catalogue, currentId }: CatalogueBookPro
                 trigger="click"
                 open={openSpot === key}
                 onOpenChange={(open) => setOpenSpot(open ? key : null)}
-                content={<SpotCard spot={spot} onDone={() => setOpenSpot(null)} />}
+                content={<SpotCard spot={spot} onDone={() => setOpenSpot(null)} onPick={onPick} />}
                 destroyOnHidden
               >
                 <button

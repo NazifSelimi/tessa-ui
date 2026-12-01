@@ -212,7 +212,13 @@
     "searchingCatalogue": "Duke kërkuar…",
     "noMatches": "Nuk ka produkte që përputhen.",
     "offerLine": "Oferta: {{name}}",
-    "otherProducts": "Produkte të tjera"
+    "otherProducts": "Produkte të tjera",
+    "gift": "Dhuratë",
+    "giftPieces_one": "{{count}} falas si dhuratë",
+    "giftPieces_other": "{{count}} falas si dhurata",
+    "giftsFree_one": "{{count}} dhuratë falas",
+    "giftsFree_other": "{{count}} dhurata falas",
+    "giftRemoved": "{{name}} u hoq: nuk keni më mjaft ngjyra për këtë dhuratë."
   },
   "checkout": {
     "title": "Pagesa",
@@ -1204,7 +1210,10 @@
     "coloursAdded": "{{count}} ngjyra u shtuan në shportë",
     "reachedNow": "Merrni: {{reward}}",
     "addGift": "Shtoni oksidantin falas në shportë",
-    "from": "Nga {{count}} ngjyra"
+    "from": "Nga {{count}} ngjyra",
+    "viewPalette": "Shiko paletën PDF",
+    "backToColours": "Kthehu te ngjyrat",
+    "shadePicked": "{{code}} u shtua"
   },
   "adminStock": {
     "title": "Nuk ka stok të mjaftueshëm",
