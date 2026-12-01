@@ -5,6 +5,7 @@
  * API Integration complete for registration.
  */
 
+import { extractErrorMessage } from '@/shared/utils/error';
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -96,8 +97,18 @@ const RegisterPage: React.FC = () => {
       message.success(t('auth.accountCreated'));
       navigate(values.accountType === 'stylist' ? '/stylist/request' : clientTarget);
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : t('auth.registrationFailed');
-      message.error(errorMessage);
+      // Show the server's reason (e.g. email or phone already used) under the field it belongs to.
+      const fieldErrors = (error as { data?: { errors?: Record<string, string[]> } })?.data?.errors;
+      const fieldName: Record<string, keyof RegisterFormValues> = { first_name: 'firstName', last_name: 'lastName' };
+      if (fieldErrors) {
+        const fields = Object.entries(fieldErrors)
+          .map(([key, errors]) => ({ name: fieldName[key] ?? (key as keyof RegisterFormValues), errors }));
+        if (fields.length) {
+          form.setFields(fields);
+          form.scrollToField(fields[0].name);
+        }
+      }
+      message.error(extractErrorMessage(error) || t('auth.registrationFailed'));
     } finally {
       setLoading(false);
     }
