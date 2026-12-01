@@ -1,5 +1,5 @@
 /*
- * Glass navigation (2026-12): floating tab bar on phones, glass top bar, pill links on computers.
+ * Glass navigation (2026-12): floating icon-only tab bar on phones, glass top bar, pill links on computers.
  * Loaded after new-look.css and overrides only the navigation rules there.
  */
 .tessa-design {
@@ -37,61 +37,51 @@
   .nl-icon-button { width: 42px; height: 42px; border-radius: 50%; }
   .nl-cart-button { padding: 0 13px; }
 
-  /* Phones: floating glass tab bar. */
+  /* Phones: floating glass tab bar, icons only (names stay for screen readers). */
   .nl-mobile-nav {
     --n: 5;
     position: fixed; z-index: 90;
-    left: 12px; right: 12px; margin: 0 auto; max-width: 460px;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 0; right: 0; margin: 0 auto; width: min(calc(100% - 40px), 340px);
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-    padding: 6px; border-radius: 32px;
+    padding: 6px; border-radius: 999px;
     background: var(--glass-bg);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 var(--glass-edge);
-    transition: padding .35s var(--tab-ease), border-radius .35s var(--tab-ease), max-width .35s var(--tab-ease);
   }
   /* The pill behind the open tab slides between tabs. */
   .nl-tab-indicator {
     position: absolute; top: 6px; bottom: 6px; left: 6px;
     width: calc((100% - 12px) / var(--n));
     transform: translateX(calc(var(--i, 0) * 100%));
-    border-radius: 26px;
-    background: rgba(155, 83, 100, .12);
+    border-radius: 999px;
+    background: rgba(155, 83, 100, .13);
     box-shadow: inset 0 0 0 1px rgba(155, 83, 100, .1);
-    transition: transform .45s var(--tab-ease), opacity .2s, top .35s var(--tab-ease), bottom .35s var(--tab-ease);
+    transition: transform .45s var(--tab-ease), opacity .2s;
     pointer-events: none;
   }
   .nl-mobile-nav[data-active="-1"] .nl-tab-indicator { opacity: 0; }
   .nl-mobile-nav a {
-    position: relative; z-index: 1;
-    min-height: 54px; padding: 0 2px; gap: 3px;
-    display: flex; flex-direction: column; justify-content: center; align-items: center;
-    color: #6f6763; font-size: 10.5px; font-weight: 650; line-height: 1.15; letter-spacing: -.005em; text-align: center;
-    -webkit-tap-highlight-color: transparent;
-    transition: color .25s, min-height .35s var(--tab-ease), transform .15s;
+    position: relative; z-index: 1; min-height: 46px;
+    display: grid; place-items: center;
+    color: #6f6763; -webkit-tap-highlight-color: transparent;
+    transition: color .25s, transform .15s;
   }
-  .nl-mobile-nav a:active { transform: scale(.92); }
-  .nl-mobile-nav a.is-active { color: #9b5364; font-weight: 800; }
-  .nl-mobile-nav a svg { transition: transform .35s var(--tab-ease); }
-  .nl-mobile-nav a.is-active svg { transform: translateY(-1px) scale(1.06); }
-  .nl-mobile-nav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-height: 14px; transition: opacity .2s, max-height .35s var(--tab-ease); }
+  .nl-mobile-nav a:active { transform: scale(.9); }
+  .nl-mobile-nav a.is-active { color: #9b5364; }
+  .nl-mobile-nav a svg { width: 23px; height: 23px; transition: transform .35s var(--tab-ease); }
+  .nl-mobile-nav a.is-active svg { transform: scale(1.08); stroke-width: 2.3; }
+  .nl-mobile-nav a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   .nl-mobile-nav em {
-    position: absolute; top: 4px; left: calc(50% + 5px); right: auto;
+    position: absolute; top: 3px; left: calc(50% + 4px); right: auto;
     min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center;
     font-style: normal; font-size: 10px; font-weight: 800; line-height: 1;
     background: #242124; color: #fff; border-radius: 99px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .9);
   }
-  .nl-mobile-nav .nl-quick-link svg { width: 36px; height: 36px; margin-top: -2px; padding: 8px; border-radius: 50%; background: #242124; color: #fff; box-shadow: 0 4px 12px rgba(36, 33, 36, .25); }
+  .nl-mobile-nav .nl-quick-link svg { width: 34px; height: 34px; padding: 8px; border-radius: 50%; background: #242124; color: #fff; box-shadow: 0 4px 12px rgba(36, 33, 36, .25); }
   .nl-mobile-nav .nl-quick-link.is-active svg { background: var(--nl-pink); color: #24171b; }
-
-  /* Scrolling down shrinks the bar to icons; scrolling up brings the labels back. */
-  .nl-nav-compact .nl-mobile-nav { padding: 4px; max-width: 330px; }
-  .nl-nav-compact .nl-tab-indicator { top: 4px; bottom: 4px; }
-  .nl-nav-compact .nl-mobile-nav a { min-height: 44px; }
-  .nl-nav-compact .nl-mobile-nav a span { opacity: 0; max-height: 0; }
-  .nl-nav-compact .nl-mobile-nav .nl-quick-link svg { width: 32px; height: 32px; padding: 7px; }
 
   .nl-footer { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 }

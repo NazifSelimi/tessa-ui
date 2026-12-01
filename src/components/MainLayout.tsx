@@ -40,23 +40,14 @@ export default function MainLayout() {
   useEffect(() => { setMenuOpen(false); }, [location.pathname, location.search]);
   useEffect(() => { captureReferralCode(location.search); }, [location.search]);
 
-  // Glass bars: top bar gets its hairline once scrolled; phone tab bar shrinks to icons while scrolling down.
+  // Glass top bar shows its hairline once the page has scrolled under it.
   const [scrolled, setScrolled] = useState(false);
-  const [navCompact, setNavCompact] = useState(false);
   useEffect(() => {
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 4);
-      if (y < 120) setNavCompact(false);
-      else if (Math.abs(y - lastY) > 8) setNavCompact(y > lastY);
-      if (Math.abs(y - lastY) > 8 || y < 120) lastY = y;
-    };
+    const onScroll = () => setScrolled(window.scrollY > 4);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  useEffect(() => { setNavCompact(false); }, [location.pathname]);
 
   const quizOn = useFeature('hair_quiz');
   const quickOrderOn = useFeature('quick_order');
@@ -81,7 +72,7 @@ export default function MainLayout() {
   const isOpenTab = (to: string) => to === '/' || to === home ? location.pathname === to : location.pathname === to || location.pathname.startsWith(`${to}/`);
   const activeTab = mobileNavigation.findIndex(({ to }) => isOpenTab(to));
   const navLinks = (items = navigation) => items.map(({ to, label, icon: Icon }) => (
-    <NavLink key={to} to={to} end={to === '/' || to === home} className={({ isActive }) => `${isActive ? 'is-active ' : ''}${to.includes('quick-order') ? 'nl-quick-link' : ''}`}>
+    <NavLink key={to} to={to} end={to === '/' || to === home} aria-label={label} title={label} className={({ isActive }) => `${isActive ? 'is-active ' : ''}${to.includes('quick-order') ? 'nl-quick-link' : ''}`}>
       <Icon size={20} /><span>{label}</span>
       {to === '/cart' && itemCount > 0 && <em>{itemCount}</em>}
     </NavLink>
@@ -107,7 +98,7 @@ export default function MainLayout() {
   ];
 
   return <ConfigProvider theme={{ token: { colorPrimary: '#9b5364', colorText: '#242124', colorBgContainer: '#ffffff', colorBorder: '#e8e2dc', borderRadius: 12, fontFamily: "'Manrope', 'DM Sans', sans-serif" }, components: { Button: { primaryColor: '#ffffff', controlHeight: 44 }, Card: { borderRadiusLG: 18 }, Input: { controlHeight: 44 }, Select: { controlHeight: 44 } } }}>
-    <div className={`tessa-design ${professionalShell ? 'nl-professional' : 'nl-consumer'}${scrolled ? ' nl-scrolled' : ''}${navCompact ? ' nl-nav-compact' : ''}`}>
+    <div className={`tessa-design ${professionalShell ? 'nl-professional' : 'nl-consumer'}${scrolled ? ' nl-scrolled' : ''}`}>
       <a className="nl-skip-link" href="#page-content">{t('newLook.skipContent')}</a>
       {professionalShell && <aside className="nl-sidebar">{sidebar}</aside>}
       <div className="nl-main-area">
