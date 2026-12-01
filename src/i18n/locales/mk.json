@@ -68,6 +68,11 @@
     "continueWithGoogle": "Продолжи со Google",
     "continueWithApple": "Продолжи со Apple",
     "appleSignInFailed": "Најавата со Apple не успеа. Обидете се повторно.",
+    "socialFailed": "Најавата преку социјална мрежа не успеа.",
+    "socialUnreadable": "Не можевме да го прочитаме одговорот од најавата.",
+    "socialSignedIn": "Успешно сте најавени.",
+    "socialFinishing": "Ја завршуваме најавата",
+    "socialConnecting": "Го поврзуваме вашиот профил со Tessa.",
     "continueWithFacebook": "Продолжи со Facebook",
     "googleSoon": "Најава со Google ќе биде достапна наскоро",
     "facebookSoon": "Најава со Facebook ќе биде достапна наскоро",
@@ -185,6 +190,7 @@
     "closeImage": "Затвори слика"
   },
   "cart": {
+    "stockCount": "{{count}} на залиха",
     "maxDiscountReached": "Достигнат е најголемиот попуст",
     "shoppingCart": "Кошничка",
     "yourCartIsEmpty": "Вашата кошничка е празна",
@@ -214,7 +220,13 @@
     "searchingCatalogue": "Пребарување…",
     "noMatches": "Нема соодветни производи.",
     "offerLine": "Понуда: {{name}}",
-    "otherProducts": "Други производи"
+    "otherProducts": "Други производи",
+    "gift": "Подарок",
+    "giftPieces_one": "{{count}} подарок",
+    "giftPieces_other": "{{count}} подароци",
+    "giftsFree_one": "{{count}} подарок бесплатно",
+    "giftsFree_other": "{{count}} подароци бесплатно",
+    "giftRemoved": "{{name}} е отстранет: веќе не го достигнувате бројот бои за овој подарок."
   },
   "checkout": {
     "title": "Наплата",
@@ -499,7 +511,9 @@
     "submit": "Испрати",
     "language": "Јазик",
     "required": "Задолжително",
-    "changeLanguage": "Промени јазик"
+    "changeLanguage": "Промени јазик",
+    "noResults": "Нема резултати",
+    "clear": "Исчисти"
   },
   "homeLanding": {
     "eyebrow": "Персонализирана нега за коса",
@@ -550,6 +564,7 @@
     "step3": "Нарачувајте и нарачувајте повторно онлајн — доставено до вас"
   },
   "newLook": {
+    "brandTagline": "Професионална нега",
     "home": "Почетна",
     "products": "Производи",
     "orders": "Нарачки",
@@ -1212,7 +1227,10 @@
     "coloursAdded": "{{count}} бои се додадени во кошничка",
     "reachedNow": "Добивате: {{reward}}",
     "addGift": "Додајте го гратис оксидантот во кошничка",
-    "from": "Од {{count}} бои"
+    "from": "Од {{count}} бои",
+    "viewPalette": "Види PDF палета",
+    "backToColours": "Назад на боите",
+    "shadePicked": "{{code}} е додадена"
   },
   "adminStock": {
     "title": "Нема доволно залиха",
@@ -1237,5 +1255,16 @@
   },
   "app": {
     "offline": "Нема интернет врска. Проверете ја врската и обидете се повторно."
+  },
+  "statusBadge": {
+    "pending": "Во чекање",
+    "confirmed": "Потврдена",
+    "shipped": "Испратена",
+    "cancelled": "Откажана",
+    "paymentPending": "Сè уште неплатено",
+    "paid": "Платено",
+    "failed": "Неуспешно",
+    "refunded": "Вратени пари",
+    "partiallyRefunded": "Делумно вратени пари"
   }
 }

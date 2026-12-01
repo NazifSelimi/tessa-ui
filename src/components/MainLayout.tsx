@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState, type CSSProperties } from 'react';
 import { lazyWithReload } from '@/shared/utils/chunkReload';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import PageOutlet from './PageOutlet';
@@ -15,6 +15,7 @@ import LanguageSwitcher from './LanguageSwitcher';
 import SearchSuggest from './storefront/SearchSuggest';
 import SiteTextOverrides from './storefront/SiteText';
 import './storefront/new-look.css';
+import './storefront/nav-glass.css';
 import { viberUrl, whatsappUrl } from '@/shared/utils/messaging';
 import { useFeature } from '@/shared/hooks/useFeature';
 import { captureReferralCode } from '@/shared/utils/referral';
@@ -39,6 +40,15 @@ export default function MainLayout() {
   useEffect(() => { setMenuOpen(false); }, [location.pathname, location.search]);
   useEffect(() => { captureReferralCode(location.search); }, [location.search]);
 
+  // Glass top bar shows its hairline once the page has scrolled under it.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const quizOn = useFeature('hair_quiz');
   const quickOrderOn = useFeature('quick_order');
   const referralsOn = useFeature('referrals');
@@ -59,8 +69,10 @@ export default function MainLayout() {
   ].filter(({ to }) => to !== '/quiz' || quizOn);
   // Phone bottom bar stays short: Orders lives in the sidebar and on the account page.
   const mobileNavigation = navigation.filter(({ to }) => to !== '/account/orders');
+  const isOpenTab = (to: string) => to === '/' || to === home ? location.pathname === to : location.pathname === to || location.pathname.startsWith(`${to}/`);
+  const activeTab = mobileNavigation.findIndex(({ to }) => isOpenTab(to));
   const navLinks = (items = navigation) => items.map(({ to, label, icon: Icon }) => (
-    <NavLink key={to} to={to} end={to === '/' || to === home} className={({ isActive }) => `${isActive ? 'is-active ' : ''}${to.includes('quick-order') ? 'nl-quick-link' : ''}`}>
+    <NavLink key={to} to={to} end={to === '/' || to === home} aria-label={label} title={label} className={({ isActive }) => `${isActive ? 'is-active ' : ''}${to.includes('quick-order') ? 'nl-quick-link' : ''}`}>
       <Icon size={20} /><span>{label}</span>
       {to === '/cart' && itemCount > 0 && <em>{itemCount}</em>}
     </NavLink>
@@ -86,7 +98,7 @@ export default function MainLayout() {
   ];
 
   return <ConfigProvider theme={{ token: { colorPrimary: '#9b5364', colorText: '#242124', colorBgContainer: '#ffffff', colorBorder: '#e8e2dc', borderRadius: 12, fontFamily: "'Manrope', 'DM Sans', sans-serif" }, components: { Button: { primaryColor: '#ffffff', controlHeight: 44 }, Card: { borderRadiusLG: 18 }, Input: { controlHeight: 44 }, Select: { controlHeight: 44 } } }}>
-    <div className={`tessa-design ${professionalShell ? 'nl-professional' : 'nl-consumer'}`}>
+    <div className={`tessa-design ${professionalShell ? 'nl-professional' : 'nl-consumer'}${scrolled ? ' nl-scrolled' : ''}`}>
       <a className="nl-skip-link" href="#page-content">{t('newLook.skipContent')}</a>
       {professionalShell && <aside className="nl-sidebar">{sidebar}</aside>}
       <div className="nl-main-area">
@@ -116,7 +128,10 @@ export default function MainLayout() {
           <small>© {new Date().getFullYear()} Tessa Hair Care<span className="nl-social-links">{site.social.facebook && <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FacebookIcon size={18} /></a>}{site.social.instagram && <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><InstagramIcon size={18} /></a>}</span></small>
         </footer>
       </div>
-      <nav className="nl-mobile-nav" aria-label={t('newLook.mobileNavigation')}>{navLinks(mobileNavigation)}</nav>
+      <nav className="nl-mobile-nav" aria-label={t('newLook.mobileNavigation')} data-active={activeTab} style={{ '--n': mobileNavigation.length, '--i': Math.max(activeTab, 0) } as CSSProperties}>
+        <span className="nl-tab-indicator" aria-hidden="true" />
+        {navLinks(mobileNavigation)}
+      </nav>
       {professionalShell && <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} placement="left" width={280} title={t('newLook.navigation')}><div className="tessa-design nl-drawer-sidebar">{sidebar}</div></Drawer>}
       <Suspense fallback={null}><CartDrawer /></Suspense>
       <SiteTextOverrides />

@@ -5119,6 +5119,18 @@ h1, h2, h3, h4, .ant-typography h1, .ant-typography h2, .ant-typography h3, .ant
 .colour-deal__step.is-reached { background: #733a49; border-color: #733a49; color: #fff; }
 .colour-deal__status { display: block; font-weight: 700; color: #733a49; }
 .colour-deal__shades { max-height: min(46vh, 440px); min-height: 160px; overflow-y: auto; padding-right: 4px; }
+/* Brand tabs + "Види PDF палета" on one row; on phones the button goes under the tabs, full width. */
+.colour-deal__tabs { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
+.colour-deal__brands { flex: 1; min-width: 0; }
+.colour-deal__palette-btn { flex: none; }
+.colour-deal__palette { margin-top: 12px; }
+.colour-deal__palette .catalogue-book__stage { --catalogue-page-h: min(52vh, 520px); min-height: 200px; }
+@media (max-width: 640px) {
+  .colour-deal__tabs { flex-wrap: wrap; }
+  .colour-deal__brands { flex-basis: 100%; }
+  .colour-deal__palette-btn { width: 100%; }
+  .colour-deal__palette .catalogue-book__stage { --catalogue-page-h: min(48vh, 440px); }
+}
 .colour-deal__shades h5 { margin: 12px 0 6px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #8a7f83; }
 .colour-deal__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 10px 8px; }
 .colour-deal__shade { display: flex; flex-direction: column; align-items: center; gap: 3px; }

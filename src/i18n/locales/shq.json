@@ -68,6 +68,11 @@
     "continueWithGoogle": "Vazhdo me Google",
     "continueWithApple": "Vazhdo me Apple",
     "appleSignInFailed": "Hyrja me Apple nuk funksionoi. Provoni përsëri.",
+    "socialFailed": "Hyrja me rrjet social nuk u përfundua.",
+    "socialUnreadable": "Nuk mundëm të lexojmë përgjigjen e hyrjes.",
+    "socialSignedIn": "U kyçët me sukses.",
+    "socialFinishing": "Po përfundojmë hyrjen",
+    "socialConnecting": "Po e lidhim llogarinë tuaj me Tessa.",
     "continueWithFacebook": "Vazhdo me Facebook",
     "googleSoon": "Kyçja me Google do të jetë e disponueshme së shpejti",
     "facebookSoon": "Kyçja me Facebook do të jetë e disponueshme së shpejti",
@@ -185,6 +190,7 @@
     "closeImage": "Mbyll foton"
   },
   "cart": {
+    "stockCount": "{{count}} në stok",
     "maxDiscountReached": "U arrit zbritja maksimale",
     "shoppingCart": "Shporta e blerjeve",
     "yourCartIsEmpty": "Shporta juaj është e zbrazët",
@@ -214,7 +220,13 @@
     "searchingCatalogue": "Duke kërkuar…",
     "noMatches": "Nuk ka produkte që përputhen.",
     "offerLine": "Oferta: {{name}}",
-    "otherProducts": "Produkte të tjera"
+    "otherProducts": "Produkte të tjera",
+    "gift": "Dhuratë",
+    "giftPieces_one": "{{count}} falas si dhuratë",
+    "giftPieces_other": "{{count}} falas si dhurata",
+    "giftsFree_one": "{{count}} dhuratë falas",
+    "giftsFree_other": "{{count}} dhurata falas",
+    "giftRemoved": "{{name}} u hoq: nuk keni më mjaft ngjyra për këtë dhuratë."
   },
   "checkout": {
     "title": "Pagesa",
@@ -499,7 +511,9 @@
     "submit": "Dërgo",
     "language": "Gjuha",
     "required": "E detyrueshme",
-    "changeLanguage": "Ndrysho gjuhën"
+    "changeLanguage": "Ndrysho gjuhën",
+    "noResults": "Nuk ka rezultate",
+    "clear": "Pastro"
   },
   "homeLanding": {
     "eyebrow": "Kujdes për flokët, i personalizuar",
@@ -550,6 +564,7 @@
     "step3": "Porositni dhe riporositni online — dërguar te ju"
   },
   "newLook": {
+    "brandTagline": "Kujdes profesional",
     "home": "Ballina",
     "products": "Produktet",
     "orders": "Porositë",
@@ -1212,7 +1227,10 @@
     "coloursAdded": "{{count}} ngjyra u shtuan në shportë",
     "reachedNow": "Merrni: {{reward}}",
     "addGift": "Shtoni oksidantin falas në shportë",
-    "from": "Nga {{count}} ngjyra"
+    "from": "Nga {{count}} ngjyra",
+    "viewPalette": "Shiko paletën PDF",
+    "backToColours": "Kthehu te ngjyrat",
+    "shadePicked": "{{code}} u shtua"
   },
   "adminStock": {
     "title": "Nuk ka stok të mjaftueshëm",
@@ -1237,5 +1255,16 @@
   },
   "app": {
     "offline": "Nuk ka lidhje me internetin. Kontrolloni lidhjen dhe provoni përsëri."
+  },
+  "statusBadge": {
+    "pending": "Në pritje",
+    "confirmed": "Konfirmuar",
+    "shipped": "Dërguar",
+    "cancelled": "Anuluar",
+    "paymentPending": "Ende e papaguar",
+    "paid": "E paguar",
+    "failed": "Dështoi",
+    "refunded": "E rimbursuar",
+    "partiallyRefunded": "Rimbursim i pjesshëm"
   }
 }

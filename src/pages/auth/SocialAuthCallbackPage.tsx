@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Card, Spin, Typography, message } from 'antd';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch } from '@/app/hooks';
 import { setCredentials } from '@/features/auth/slice';
 import { safeContinuePath } from '@/i18n/routing';
@@ -39,6 +40,7 @@ export default function SocialAuthCallbackPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const hasProcessedRef = useRef(false);
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (location.pathname !== '/auth/social/callback') {
@@ -65,7 +67,7 @@ export default function SocialAuthCallbackPage() {
 
     if (!token || !encodedUser) {
       hasProcessedRef.current = true;
-      message.error('Social login could not be completed.');
+      message.error(t('auth.socialFailed'));
       navigate('/login', { replace: true });
       return;
     }
@@ -74,21 +76,21 @@ export default function SocialAuthCallbackPage() {
 
     if (!user) {
       hasProcessedRef.current = true;
-      message.error('Could not read the social login response.');
+      message.error(t('auth.socialUnreadable'));
       navigate('/login', { replace: true });
       return;
     }
 
     hasProcessedRef.current = true;
     dispatch(setCredentials({ user, token }));
-    message.success('Signed in successfully.');
+    message.success(t('auth.socialSignedIn'));
     navigate(
       isProfileComplete(user)
         ? redirect
         : `/complete-profile?continue=${encodeURIComponent(redirect)}&account_type=${encodeURIComponent(accountType)}`,
       { replace: true }
     );
-  }, [dispatch, location.pathname, navigate]);
+  }, [dispatch, location.pathname, navigate, t]);
 
   return (
     <div style={{
@@ -111,10 +113,10 @@ export default function SocialAuthCallbackPage() {
       >
         <Spin size="large" />
         <Title level={4} style={{ marginTop: 24, marginBottom: 8 }}>
-          Finishing sign-in
+          {t('auth.socialFinishing')}
         </Title>
         <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-          We&apos;re connecting your social account to Tessa.
+          {t('auth.socialConnecting')}
         </Paragraph>
       </Card>
     </div>

@@ -68,6 +68,11 @@
     "continueWithGoogle": "Continue with Google",
     "continueWithApple": "Continue with Apple",
     "appleSignInFailed": "Apple sign-in did not work. Please try again.",
+    "socialFailed": "Social login could not be completed.",
+    "socialUnreadable": "Could not read the social login response.",
+    "socialSignedIn": "Signed in successfully.",
+    "socialFinishing": "Finishing sign-in",
+    "socialConnecting": "We're connecting your social account to Tessa.",
     "continueWithFacebook": "Continue with Facebook",
     "googleSoon": "Google login will be available soon",
     "facebookSoon": "Facebook login will be available soon",
@@ -185,6 +190,7 @@
     "closeImage": "Close image"
   },
   "cart": {
+    "stockCount": "{{count}} in stock",
     "maxDiscountReached": "Maximum discount reached",
     "shoppingCart": "Shopping Cart",
     "yourCartIsEmpty": "Your cart is empty",
@@ -214,7 +220,13 @@
     "searchingCatalogue": "Searching catalogue…",
     "noMatches": "No matching products.",
     "offerLine": "Offer: {{name}}",
-    "otherProducts": "Other products"
+    "otherProducts": "Other products",
+    "gift": "Gift",
+    "giftPieces_one": "{{count}} free as a gift",
+    "giftPieces_other": "{{count}} free as gifts",
+    "giftsFree_one": "{{count}} free gift",
+    "giftsFree_other": "{{count}} free gifts",
+    "giftRemoved": "{{name}} was removed: you no longer have enough colours for this gift."
   },
   "checkout": {
     "title": "Checkout",
@@ -499,7 +511,9 @@
     "submit": "Submit",
     "language": "Language",
     "required": "Required",
-    "changeLanguage": "Change language"
+    "changeLanguage": "Change language",
+    "noResults": "No results",
+    "clear": "Clear"
   },
   "homeLanding": {
     "eyebrow": "Hair care, personalised",
@@ -550,6 +564,7 @@
     "step3": "Order and reorder online — delivered to you"
   },
   "newLook": {
+    "brandTagline": "Professional care",
     "home": "Home",
     "products": "Products",
     "orders": "Orders",
@@ -1212,7 +1227,10 @@
     "coloursAdded": "{{count}} colours added to your cart",
     "reachedNow": "You get: {{reward}}",
     "addGift": "Add your free oxidant to the cart",
-    "from": "From {{count}} colours"
+    "from": "From {{count}} colours",
+    "viewPalette": "View PDF palette",
+    "backToColours": "Back to colours",
+    "shadePicked": "{{code}} added"
   },
   "adminStock": {
     "title": "Not enough stock",
@@ -1237,5 +1255,16 @@
   },
   "app": {
     "offline": "No internet connection. Check your connection and try again."
+  },
+  "statusBadge": {
+    "pending": "Pending",
+    "confirmed": "Confirmed",
+    "shipped": "Shipped",
+    "cancelled": "Cancelled",
+    "paymentPending": "Not paid yet",
+    "paid": "Paid",
+    "failed": "Failed",
+    "refunded": "Refunded",
+    "partiallyRefunded": "Partial refund"
   }
 }

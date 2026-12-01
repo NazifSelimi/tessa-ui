@@ -55,7 +55,8 @@ export default function CartOffers({ quote, askToUse = true }: { quote?: Quote |
           <GiftOutlined style={{ color: 'var(--color-success)' }} />
           <Text style={{ flex: 1 }}>
             {t('bundles.offerUsed', { name: offer.name })}{' '}
-            <Text strong style={{ color: 'var(--color-success)' }}>−{formatPrice(offer.saving)}</Text>
+            {(offer.saving > 0 || !offer.gifts) && <Text strong style={{ color: 'var(--color-success)' }}>−{formatPrice(offer.saving)}</Text>}
+            {!!offer.gifts && <Text strong style={{ color: 'var(--color-success)' }}>{offer.saving > 0 ? ' + ' : ''}{t('cart.giftsFree', { count: offer.gifts })}</Text>}
           </Text>
           <Button
             type="text" size="small" icon={<CloseOutlined />}

@@ -9,12 +9,15 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Empty, Input, InputNumber, Modal, Progress, Radio, Segmented, Spin, Typography, message } from 'antd';
-import { GiftOutlined, MinusOutlined, PlusOutlined, SearchOutlined, ShoppingCartOutlined } from '@ant-design/icons';
+import { BgColorsOutlined, FilePdfOutlined, GiftOutlined, MinusOutlined, PlusOutlined, SearchOutlined, ShoppingCartOutlined } from '@ant-design/icons';
+import CatalogueBook from '@/components/CatalogueBook';
+import { useFeatureStates } from '@/shared/hooks/useFeature';
 import { useGetProductByIdQuery } from '@/features/products/api';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { groupShades } from '@/shared/utils/shadeGroups';
 import { formatPrice } from '@/shared/utils/formatPrice';
+import { CART_MAX_QUANTITY } from '@/shared/utils/stockLimit';
 import type { BundleProduct, BundleTier, Product, ProductShade, StoreBundle } from '@/types';
 
 const { Text } = Typography;
@@ -61,14 +64,15 @@ export function useDealCount() {
 
 const asCartProduct = (item: BundleProduct) => ({
   id: item.id, name: item.name, price: item.price, stylistPrice: item.stylistPrice ?? item.price,
-  brand: null, category: null, description: '', image: item.image, quantity: 1, inStock: true,
+  // Stock unknown here (not the offer amount): the cart sets no limit and checkout checks real stock.
+  brand: null, category: null, description: '', image: item.image, quantity: undefined, inStock: true,
 } as unknown as Product);
 
 export default function ColourDealPicker({ bundle, open, onClose }: { bundle: StoreBundle; open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const reward = useTierReward();
   const countLabel = useDealCount();
-  const { addItem, applyBundle } = useCart();
+  const { addItem, addGift, applyBundle } = useCart();
   const { isProfessional } = useAuth();
   const deal = dealContext(bundle);
   const lines = bundle.familyLines?.length ? bundle.familyLines
@@ -78,6 +82,12 @@ export default function ColourDealPicker({ bundle, open, onClose }: { bundle: St
   // Picked items across every colour line / listed product: id -> cart product + amount.
   const [picked, setPicked] = useState<Record<string, { product: Product; qty: number }>>({});
   const [search, setSearch] = useState('');
+  // "Види PDF палета": the selected brand's colour chart inside the popup, so the picks stay.
+  // Off until Admin -> Features switches 'offer_pdf_palette' on (also off while the switches load).
+  const paletteOn = useFeatureStates()?.offer_pdf_palette?.enabled === true;
+  const [showPalette, setShowPalette] = useState(false);
+  const catalogue = paletteOn && line && String(line.id) === String(lineId) ? line?.shadeFamily?.catalogue ?? null : null;
+  const paletteOpen = showPalette && Boolean(catalogue);
   const listed = bundle.products.filter((item) => item.isBonus === false);
   const gifts = bundle.products.filter((item) => item.isBonus !== false);
   const tiers = bundle.tiers ?? [];
@@ -100,10 +110,18 @@ export default function ColourDealPicker({ bundle, open, onClose }: { bundle: St
   const change = (id: string, value: number, product?: Product) => setPicked((current) => {
     const { [id]: existing, ...rest } = current;
     const item = product ?? existing?.product;
-    return value > 0 && item ? { ...rest, [id]: { product: item, qty: Math.min(value, 99) } } : rest;
+    return value > 0 && item ? { ...rest, [id]: { product: item, qty: Math.min(value, CART_MAX_QUANTITY) } } : rest;
   });
   // Every shade of a line has the line's price; the cart shows the swatch.
-  const shadeProduct = (shade: ProductShade) => ({ ...line, id: shade.id, name: shade.name, image: shade.swatch ?? line?.image, shades: undefined, shadeCode: shade.shadeCode, shadeName: shade.shadeName } as Product);
+  // quantity: undefined, because the line's stock is not this shade's stock.
+  const shadeProduct = (shade: ProductShade) => ({ ...line, id: shade.id, quantity: undefined, name: shade.name, image: shade.swatch ?? line?.image, shades: undefined, shadeCode: shade.shadeCode, shadeName: shade.shadeName } as Product);
+  // A shade tapped in the colour chart goes into the picks, like a tapped swatch.
+  const pickFromPalette = (productId: string) => {
+    const shade = line?.shades?.find((item) => String(item.id) === productId && item.inStock);
+    if (!shade) return;
+    change(shade.id, (picked[shade.id]?.qty ?? 0) + 1, shadeProduct(shade));
+    message.success(t('bundles.shadePicked', { code: shadeLabel(shade) }), 1.5);
+  };
 
   const addAll = () => {
     if (count === 0) return;
@@ -112,9 +130,10 @@ export default function ColourDealPicker({ bundle, open, onClose }: { bundle: St
       const gift = choiceGifts.find((item) => item.id === giftId);
       if (gift) addItem(asCartProduct(gift), reached.gift_qty ?? 1);
     }
+    // Step gifts: one of each, never twice (already in the cart = left as it is).
     (reached?.gift_ids ?? []).forEach((id) => {
       const gift = gifts.find((item) => item.id === id);
-      if (gift) addItem(asCartProduct(gift), 1);
+      if (gift) addGift(asCartProduct(gift), bundle.id);
     });
     // Only picked offers count in the cart: adding from the picker picks this deal.
     applyBundle(bundle.id);
@@ -126,7 +145,7 @@ export default function ColourDealPicker({ bundle, open, onClose }: { bundle: St
   const stepper = (id: string, amount: number, product?: Product) => (
     <span className="colour-deal__qty">
       <Button size="small" type="text" icon={<MinusOutlined />} onClick={() => change(id, amount - 1)} aria-label={t('bundles.removeShade')} disabled={amount === 0} />
-      <InputNumber size="small" min={0} max={99} value={amount} onChange={(value) => change(id, Number(value ?? 0), product)} controls={false} style={{ width: 38 }} />
+      <InputNumber size="small" min={0} max={CART_MAX_QUANTITY} value={amount} onChange={(value) => change(id, Number(value ?? 0), product)} controls={false} style={{ width: 48 }} />
       <Button size="small" type="text" icon={<PlusOutlined />} onClick={() => change(id, amount + 1, product)} aria-label={t('bundles.addShade')} />
     </span>
   );
@@ -150,10 +169,29 @@ export default function ColourDealPicker({ bundle, open, onClose }: { bundle: St
           : reached ? t('bundles.topReached', { reward: reward(reached, deal) }) : ''}
       </Text>
 
-      {lines.length > 1 && (
-        <Segmented block value={lineId} onChange={(value) => setLineId(String(value))} options={lines.map((item) => ({ value: item.productId, label: item.name }))} style={{ marginTop: 14 }} />
+      {(lines.length > 1 || catalogue) && (
+        <div className="colour-deal__tabs">
+          {lines.length > 1 && (
+            <Segmented block value={lineId} onChange={(value) => setLineId(String(value))} options={lines.map((item) => ({ value: item.productId, label: item.name }))} className="colour-deal__brands" />
+          )}
+          {catalogue && (
+            <Button
+              className="colour-deal__palette-btn"
+              icon={paletteOpen ? <BgColorsOutlined /> : <FilePdfOutlined />}
+              onClick={() => setShowPalette((open) => !open)}
+              aria-pressed={paletteOpen}
+            >
+              {paletteOpen ? t('bundles.backToColours') : t('bundles.viewPalette')}
+            </Button>
+          )}
+        </div>
       )}
-      {lines.length > 0 && (<>
+      {paletteOpen && catalogue && (
+        <div className="colour-deal__palette">
+          <CatalogueBook key={lineId} catalogue={catalogue} currentId="" onPick={pickFromPalette} />
+        </div>
+      )}
+      {lines.length > 0 && !paletteOpen && (<>
       <Input allowClear prefix={<SearchOutlined />} placeholder={t('bundles.searchShade')} value={search} onChange={(event) => setSearch(event.target.value)} style={{ margin: '14px 0 8px' }} />
       <div className="colour-deal__shades">
         {isFetching && !line ? <Spin /> : !shades.length ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> : groups.map((group) => (
