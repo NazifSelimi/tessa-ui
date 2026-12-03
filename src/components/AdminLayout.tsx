@@ -12,7 +12,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import PageOutlet from './PageOutlet';
 import { Layout, Menu, Typography, Button, Space, Avatar, Dropdown, Badge, Drawer } from 'antd';
-import { ToolOutlined, FilterOutlined,
+import { ToolOutlined, FilterOutlined, EditOutlined,
   DashboardOutlined,
   ShoppingOutlined,
   FileTextOutlined,
@@ -55,6 +55,7 @@ const { Title, Text } = Typography;
 const pageTitles: Record<string, string> = {
   '/admin': 'Dashboard',
   '/admin/products': 'Products',
+  '/admin/quick-edit': 'Брзо уредување',
   '/admin/import': 'Excel import',
   '/admin/orders': 'Orders',
   '/admin/users': 'Users',
@@ -97,6 +98,7 @@ export default function AdminLayout() {
   const menuItems = useMemo(() => [
     { key: '/admin', icon: <DashboardOutlined />, label: <Link to="/admin">Dashboard</Link> },
     { key: '/admin/products', icon: <ShoppingOutlined />, label: <Link to="/admin/products">Products</Link> },
+    { key: '/admin/quick-edit', icon: <EditOutlined />, label: <Link to="/admin/quick-edit">Брзо уредување</Link> },
     { key: '/admin/import', icon: <FileExcelOutlined />, label: <Link to="/admin/import">Excel import</Link> },
     {
       key: '/admin/orders',
@@ -160,7 +162,7 @@ export default function AdminLayout() {
   // The same links under short headings, so a long list is easy to scan.
   const groupedMenuItems = useMemo(() => {
     const sections: { label: string; keys: string[] }[] = [
-      { label: 'Daily work', keys: ['/admin', '/admin/orders', '/admin/products', '/admin/product-fixes', '/admin/query', '/admin/customers'] },
+      { label: 'Daily work', keys: ['/admin', '/admin/orders', '/admin/products', '/admin/quick-edit', '/admin/product-fixes', '/admin/query', '/admin/customers'] },
       { label: 'Sales & documents', keys: ['/admin/reports', '/admin/documents', '/admin/import'] },
       { label: 'Offers & codes', keys: ['/admin/bundles', '/admin/coupons', '/admin/referrals'] },
       { label: 'Marketing', keys: ['/admin/studio', '/admin/emails', '/admin/messages'] },

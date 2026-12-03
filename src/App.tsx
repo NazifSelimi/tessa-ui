@@ -76,6 +76,7 @@ const StylistReferralPage = lazyWithReload(() => import('./pages/stylist/Stylist
 const AdminReferralsPage = lazyWithReload(() => import('./pages/admin/AdminReferralsPage'));
 const AdminCustomersPage = lazyWithReload(() => import('./pages/admin/AdminCustomersPage'));
 const AdminImportPage = lazyWithReload(() => import('./pages/admin/AdminImportPage'));
+const AdminQuickEditPage = lazyWithReload(() => import('./pages/admin/AdminQuickEditPage'));
 const AdminDocumentsPage = lazyWithReload(() => import('./pages/admin/AdminDocumentsPage'));
 const AdminReportsPage = lazyWithReload(() => import('./pages/admin/AdminReportsPage'));
 const AdminMessagesPage = lazyWithReload(() => import('./pages/admin/AdminMessagesPage'));
@@ -243,6 +244,7 @@ function App() {
                 <Route path="/admin" element={<AdminDashboardPage />} />
                 <Route path="/admin/products" element={<AdminProductsPage />} />
                 <Route path="/admin/query" element={<AdminQueryPage />} />
+                <Route path="/admin/quick-edit" element={<AdminQuickEditPage />} />
                 <Route path="/admin/import" element={<FeatureGate feature="excel_import" fallback="/admin/features"><AdminImportPage /></FeatureGate>} />
                 <Route path="/admin/orders" element={<AdminOrdersPage />} />
                 <Route path="/admin/documents" element={<FeatureGate feature="pdf_documents" fallback="/admin/features"><AdminDocumentsPage /></FeatureGate>} />
