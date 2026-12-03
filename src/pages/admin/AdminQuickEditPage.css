@@ -55,11 +55,38 @@
 .qe-pair { width: 100%; }
 
 @media (max-width: 900px) {
+  .qe-head { margin-bottom: 6px; }
+  .qe-head h1 { display: none; }
+  .qe-head p, .qe-list-info small { display: none; }
+  .qe-list-info { flex-direction: row; align-items: center; justify-content: space-between; width: 100%; font-size: 12px; }
+  .qe-toolbar { margin: 0 -12px; padding: 6px 12px 8px; gap: 8px; }
+  .qe-search input { font-size: 16px; padding: 9px 0; }
+  .qe-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+  .qe-pills::-webkit-scrollbar { display: none; }
+  .qe-pills button { white-space: nowrap; flex: none; }
+  .qe-list { border-radius: 12px; }
   .qe-list-head { display: none; }
-  .qe-row { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .qe-product, .qe-actions { grid-column: 1 / -1; }
-  .qe-actions { flex-direction: row; align-items: center; flex-wrap: wrap; }
+  .qe-row {
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-areas: 'prod prod vis' 'r s q' 'act act act';
+    gap: 8px 8px; padding: 12px; align-items: start;
+  }
+  .qe-product { grid-area: prod; }
+  .qe-product img { width: 40px; height: 40px; }
+  .qe-name strong { font-size: 14px; }
+  .qe-row > .qe-field:nth-of-type(2) { grid-area: r; }
+  .qe-row > .qe-field:nth-of-type(3) { grid-area: s; }
+  .qe-row > .qe-field:nth-of-type(4) { grid-area: q; }
+  .qe-visible { grid-area: vis; align-items: flex-end; justify-self: end; align-self: center; }
+  .qe-product { align-self: center; }
   .qe-field label { display: block; }
-  .qe-unmatched { grid-template-columns: 1fr; }
-  .qe-list-info { align-items: flex-start; }
+  .qe-price { font-size: 16px; padding: 8px; }
+  .qe-stock { width: 100%; }
+  .qe-stock button { width: 28px; height: 38px; flex: none; }
+  .qe-stock input { width: 100%; min-width: 0; font-size: 16px; }
+  .qe-actions { grid-area: act; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .qe-actions:empty { display: none; }
+  .qe-take { padding: 8px 12px; font-size: 13px; }
+  .qe-undo { padding: 7px 10px; font-size: 13px; }
+  .qe-unmatched { grid-template-columns: 1fr; padding: 12px; }
 }

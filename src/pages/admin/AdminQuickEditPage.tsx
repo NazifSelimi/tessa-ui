@@ -254,7 +254,7 @@ function ProductRow({ product: p, token, onSaved }: { product: QuickEditProduct;
       <div className="qe-actions">
         {listDiffers(p) && <button className="qe-take" onClick={takeList}>Земи од ценовник</button>}
         {p.lastEditAt && <button className="qe-undo" onClick={() => void undo()}><RotateCcw size={13} /> Врати</button>}
-        <span className="qe-state" aria-live="polite">{state === 'saving' ? <Spin size="small" /> : state === 'saved' ? <><Check size={14} /> Зачувано</> : null}</span>
+        {state !== 'idle' && <span className="qe-state" aria-live="polite">{state === 'saving' ? <Spin size="small" /> : <><Check size={14} /> Зачувано</>}</span>}
       </div>
     </article>
   );
