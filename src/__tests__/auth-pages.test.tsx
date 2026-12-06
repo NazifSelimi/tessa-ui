@@ -10,7 +10,7 @@ import { customer, fakeServer, makeStore, ok, renderWithStore, signedIn } from '
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string, options?: Record<string, unknown>) => (options && 'count' in options ? `${key}:${options.count}` : key),
+    t: (key: string, options?: unknown) => (options && typeof options === 'object' && 'count' in options ? `${key}:${(options as { count: unknown }).count}` : key),
     i18n: { language: 'en', changeLanguage: vi.fn(), t: (key: string) => key, resolvedLanguage: 'en' },
   }),
   Trans: ({ children }: { children: unknown }) => children,
@@ -75,7 +75,7 @@ describe('Register', () => {
     await userEvent.click(screen.getByRole('button', { name: 'auth.createAccount' }));
 
     expect(await screen.findByText('auth.passwordsNoMatch')).toBeInTheDocument();
-    expect(screen.getByText('auth.mustAgreeTerms')).toBeInTheDocument();
+    expect(await screen.findByText('auth.mustAgreeTerms')).toBeInTheDocument();
     expect(server.calls).toHaveLength(0);
   });
 

@@ -108,7 +108,7 @@ describe('useAuth', () => {
     expect(user).toMatchObject({ email: 'ana@example.com' });
     expect(store.getState().auth.token).toBe('new-token');
     expect(result.current.isAuthenticated).toBe(true);
-    expect(result.current.hasRole('customer')).toBe(true);
+    expect(result.current.hasRole('user')).toBe(true);
     expect(result.current.hasRole(['admin', 'stylist'])).toBe(false);
   });
 

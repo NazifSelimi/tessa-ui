@@ -43,7 +43,7 @@ export type TestStore = ReturnType<typeof makeStore>;
 
 export const customer = {
   id: '7', firstName: 'Ana', lastName: 'Petrova', email: 'ana@example.com', phone: '070 111 222',
-  address: 'Street 1', city: 'Skopje', postcode: '1000', role: 'customer',
+  address: 'Street 1', city: 'Skopje', postcode: '1000', role: 'user',
 } as const;
 
 export function signedIn(user: Record<string, unknown> = customer, token = 'test-token'): Partial<TestState> {
