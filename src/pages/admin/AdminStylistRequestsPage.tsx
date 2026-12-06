@@ -271,6 +271,8 @@ export default function AdminStylistRequestsPage() {
           onChange={(e) => setRejectReason(e.target.value)}
           placeholder="e.g., Insufficient experience, incomplete application"
           rows={4}
+          maxLength={1000}
+          showCount
         />
       </Modal>
 
