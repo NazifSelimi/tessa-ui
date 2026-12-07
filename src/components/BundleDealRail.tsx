@@ -66,7 +66,7 @@ export default function BundleDealRail({ showEmpty = false, bundleIds }: { showE
   if (!visibleBundles.length) return showEmpty ? <p className="nl-no-offers">{t('newLook.noOffers')}</p> : null;
 
   return (
-    <section className="bundle-deal-rail" aria-label="Current offers">
+    <section className="bundle-deal-rail" aria-label={t('bundles.title')}>
       <div className="bundle-deal-rail__heading">
         <div><Text className="bundle-deal-rail__eyebrow">{t('bundles.eyebrow')}</Text><Title level={3}>{t('bundles.title')}</Title></div>
         <Text type="secondary">{t('bundles.subtitle')}</Text>
