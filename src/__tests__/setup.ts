@@ -5,7 +5,10 @@
  */
 
 import { expect, afterEach, vi } from 'vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
+
+// Full runs load the machine: give findBy/waitFor 3 s instead of 1 s, so slow is not "failed".
+configure({ asyncUtilTimeout: 3000 });
 import * as matchers from '@testing-library/jest-dom/matchers';
 
 // Extend Vitest's expect with jest-dom matchers

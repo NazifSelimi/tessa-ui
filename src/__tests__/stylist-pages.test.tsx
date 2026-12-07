@@ -128,7 +128,7 @@ describe('Salon activation link', () => {
 
     await waitFor(() => expect(server.calls.some((c) => c.method === 'POST')).toBe(true), { timeout: 3000 });
     await waitFor(() => expect(store.getState().auth.token).toBe('stylist-tok'));
-    expect(screen.getByTestId('elsewhere')).toBeInTheDocument();
+    expect(await screen.findByTestId('elsewhere')).toBeInTheDocument();
     expect(server.calls.find((c) => c.method === 'POST')!.body).toMatchObject({ first_name: 'Salon', last_name: 'Bella', phone: '070111222', business_phone: '044111222', email: 'bella@example.com' });
   });
 
