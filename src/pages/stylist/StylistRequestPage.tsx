@@ -172,7 +172,7 @@ export default function StylistRequestPage() {
             subTitle={t('pages.stylistRequest.rejectedText')}
             extra={
               <Button type="primary" onClick={() => setAllowResubmit(true)}>
-                Submit a New Application
+                {t('pages.stylistRequest.submitNew')}
               </Button>
             }
           />
@@ -196,8 +196,7 @@ export default function StylistRequestPage() {
         <ScissorOutlined style={{ fontSize: 48, color: '#1a1a1a', marginBottom: 16 }} />
         <Title level={2}>{t('pages.stylistRequest.title')}</Title>
         <Text type="secondary">
-          Join our professional network and enjoy exclusive pricing, early access to new products, 
-          and special promotions.
+          {t('pages.stylistRequest.intro')}
         </Text>
       </div>
 
@@ -283,13 +282,12 @@ export default function StylistRequestPage() {
           </Form.Item>
 
           <Button type="primary" htmlType="submit" block size="large" loading={loading}>
-            Submit Application
+            {t('pages.stylistRequest.submit')}
           </Button>
         </Form>
 
         <Paragraph type="secondary" style={{ marginTop: 16, textAlign: 'center', fontSize: 12 }}>
-          Applications are typically reviewed within 1-2 business days. 
-          You'll receive an email notification once your application has been processed.
+          {t('pages.stylistRequest.reviewNote')}
         </Paragraph>
       </Card>
     </div>
