@@ -4,7 +4,6 @@
  * Extracts a human-readable error message from any error shape
  * encountered in the application:
  *   - RTK Query FetchBaseQueryError (numeric & string statuses)
- *   - AxiosError
  *   - Laravel API { success: false, message, errors? } shape
  *   - Plain Error / string
  *   - Fallback generic message
@@ -34,10 +33,9 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
  *
  * Handles:
  *   1. RTK Query `FetchBaseQueryError` (status number → body, string status → .error)
- *   2. AxiosError (`isAxiosError` flag, response.data)
- *   3. Plain `Error` instances
- *   4. Raw strings
- *   5. Fallback generic message
+ *   2. Plain `Error` instances
+ *   3. Raw strings
+ *   4. Fallback generic message
  */
 export function extractErrorMessage(error: unknown): string {
   // 1. RTK Query FetchBaseQueryError
@@ -76,27 +74,7 @@ export function extractErrorMessage(error: unknown): string {
   }
 
   // ------------------------------------------------------------------
-  // 2. AxiosError
-  // ------------------------------------------------------------------
-  if (
-    typeof error === 'object' &&
-    error !== null &&
-    'isAxiosError' in error
-  ) {
-    const axiosErr = error as { response?: { data?: unknown }; message?: string };
-    if (axiosErr.response?.data && isApiErrorBody(axiosErr.response.data)) {
-      const body = axiosErr.response.data;
-      if (body.errors) {
-        const messages = Object.values(body.errors).flat();
-        if (messages.length) return messages.join('. ');
-      }
-      if (body.message) return body.message;
-    }
-    if (typeof axiosErr.message === 'string') return axiosErr.message;
-  }
-
-  // ------------------------------------------------------------------
-  // 3. Plain Error
+  // 2. Plain Error
   // ------------------------------------------------------------------
   if (error instanceof Error) return error.message;
 
