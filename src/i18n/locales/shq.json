@@ -827,6 +827,8 @@
     "products": "Produkte",
     "safePairing": "Kombinim i sigurt",
     "verifiedPairings": "Kombinime teknike të verifikuara",
+    "pairingsNote": "Kombinime që katalogu i shënon si të përputhshme. Raportet dhe kohën kontrollojini në fletën e prodhuesit.",
+    "viewTechnicalProduct": "Shiko produktin teknik",
     "pairOnlyWith": "Kombinoni vetëm me",
     "findRoutine": "Gjej rutinën time",
     "technicalProduct": "Produkt teknik"

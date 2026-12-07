@@ -827,6 +827,8 @@
     "products": "Products",
     "safePairing": "Safe pairing",
     "verifiedPairings": "Verified technical pairings",
+    "pairingsNote": "Pairings the catalogue marks as compatible. Check the manufacturer sheet for ratios and timing.",
+    "viewTechnicalProduct": "View technical product",
     "pairOnlyWith": "Pair only with",
     "findRoutine": "Find my routine",
     "technicalProduct": "Technical product"
