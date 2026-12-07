@@ -8,6 +8,7 @@
  */
 
 import { Typography, Space } from 'antd';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { formatPrice } from '@/shared/utils/formatPrice';
 import type { Product } from '@/types';
@@ -27,6 +28,7 @@ export default function PriceDisplay({
   large = false,
   showSavings = false,
 }: PriceDisplayProps) {
+  const { t } = useTranslation();
   const { isProfessional, isAdmin, isStylistPreview, isDistributor } = useAuth();
   
   const primaryFontSize = large ? 'var(--font-size-2xl)' : 'var(--font-size-lg)';
@@ -44,7 +46,7 @@ export default function PriceDisplay({
     return (
       <div className="price-display">
         <Text style={{ fontSize: secondaryFontSize }} type="secondary">
-          Retail: {formatPrice(retailPrice)}
+          {t('product.retailPrice', { price: formatPrice(retailPrice) })}
         </Text>
         <Space size={8} align="baseline">
           <Text 
@@ -55,12 +57,12 @@ export default function PriceDisplay({
           </Text>
           {showSavings && savingsPercent > 0 && (
             <span className="price-display__savings">
-              Save {savingsPercent}%
+              {t('recommendations.save', { percent: savingsPercent })}
             </span>
           )}
         </Space>
         <Text type="secondary" style={{ fontSize: 'var(--font-size-xs)' }}>
-          Stylist Price
+          {t('product.salonPrice')}
         </Text>
       </div>
     );

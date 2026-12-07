@@ -95,13 +95,13 @@ export class ErrorBoundary extends Component<Props, State> {
           </div>
           {!newVersion && this.state.error && (
             <p style={{ marginTop: 16, color: '#999', fontSize: 12 }}>
-              Error: {String(this.state.error.message || this.state.error).slice(0, 200)}{' '}
+              {translate('errorScreen.error', 'Error')}: {String(this.state.error.message || this.state.error).slice(0, 200)}{' '}
               <button
                 type="button"
                 onClick={() => { void navigator.clipboard?.writeText(`${this.state.error?.stack ?? this.state.error}\n${this.state.errorInfo?.componentStack ?? ''}`); }}
                 style={{ border: 0, background: 'none', color: '#1a1a2e', textDecoration: 'underline', cursor: 'pointer', fontSize: 12 }}
               >
-                Copy details
+                {translate('errorScreen.copyDetails', 'Copy details')}
               </button>
             </p>
           )}

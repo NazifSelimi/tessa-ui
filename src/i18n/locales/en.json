@@ -114,6 +114,8 @@
     "streetPlaceholder": "Street and number"
   },
   "product": {
+    "retailPrice": "Retail: {{price}}",
+    "salonPrice": "Salon price",
     "priceNote": "<strong>Note:</strong> Prices follow our customer price-protection policy.",
     "addToCart": "Add to Cart",
     "add": "Add",
@@ -907,6 +909,8 @@
     }
   },
   "errorScreen": {
+    "error": "Error",
+    "copyDetails": "Copy details",
     "newVersionTitle": "A new version is available",
     "title": "Something went wrong",
     "newVersionText": "The site was updated while this page was open. Reload to continue.",

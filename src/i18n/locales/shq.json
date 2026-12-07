@@ -114,6 +114,8 @@
     "streetPlaceholder": "Rruga dhe numri"
   },
   "product": {
+    "retailPrice": "Me pakicë: {{price}}",
+    "salonPrice": "Çmimi për sallone",
     "priceNote": "<strong>Shënim:</strong> Çmimet janë sipas politikës për mbrojtjen e çmimeve te klientët.",
     "addToCart": "Shto në shportë",
     "add": "Shto",
@@ -907,6 +909,8 @@
     }
   },
   "errorScreen": {
+    "error": "Gabim",
+    "copyDetails": "Kopjo detajet",
     "newVersionTitle": "Ka një version të ri",
     "title": "Diçka shkoi keq",
     "newVersionText": "Faqja u përditësua ndërsa ishte e hapur. Rifreskoni për të vazhduar.",
