@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Card, Col, Form, Input, Popconfirm, Row, Space, Table, Tag, Typography, message } from 'antd';
+import { Button, Card, Col, Form, Input, Popconfirm, Row, Select, Space, Table, Tag, Typography, message } from 'antd';
 import { CopyOutlined, MessageOutlined, QrcodeOutlined, ScissorOutlined } from '@ant-design/icons';
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '@/hooks/useAuth';
@@ -47,6 +47,8 @@ interface InvitationMeta {
   per_page: number;
   total: number;
   last_page: number;
+  /** Every city with its number of invitations; '(none)' = no city. */
+  cities?: Array<{ name: string; count: number }>;
 }
 
 
@@ -89,11 +91,13 @@ export default function AdminStylistInvitationsPage() {
   const [loadingInvitations, setLoadingInvitations] = useState(true);
   const [invitationMeta, setInvitationMeta] = useState<InvitationMeta>({ current_page: 1, per_page: 25, total: 0, last_page: 1 });
   const [search, setSearch] = useState('');
+  /** City filter; undefined = all cities. */
+  const [city, setCity] = useState<string | undefined>(undefined);
 
-  const loadInvitations = async (page = invitationMeta.current_page) => {
+  const loadInvitations = async (page = invitationMeta.current_page, cityFilter: string | undefined = city) => {
     setLoadingInvitations(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/v1/admin/stylist-invitations?page=${page}&per_page=25${search.trim() ? `&search=${encodeURIComponent(search.trim())}` : ''}`, {
+      const response = await fetch(`${API_BASE_URL}/v1/admin/stylist-invitations?page=${page}&per_page=25${search.trim() ? `&search=${encodeURIComponent(search.trim())}` : ''}${cityFilter ? `&city=${encodeURIComponent(cityFilter)}` : ''}`, {
         headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       });
       const payload = await response.json();
@@ -243,10 +247,21 @@ export default function AdminStylistInvitationsPage() {
         </Col>
       </Row>
       <Card
-        title={`Imported invitations (${invitationMeta.total})`}
+        title={`Imported invitations (${invitationMeta.total})${city ? ` · ${city === '(none)' ? 'No city' : city}` : ''}`}
         style={{ marginTop: 24 }}
         extra={(
           <Space>
+            <Select
+              allowClear
+              showSearch
+              placeholder="All cities"
+              value={city}
+              onChange={(value?: string) => { setCity(value); void loadInvitations(1, value); }}
+              options={(invitationMeta.cities ?? []).map((option) => ({ value: option.name, label: `${option.name === '(none)' ? 'No city' : option.name} (${option.count})` }))}
+              optionFilterProp="label"
+              style={{ width: 200 }}
+              aria-label="Filter by city"
+            />
             <Input.Search allowClear placeholder="Name, salon, phone, email" value={search} onChange={(event) => setSearch(event.target.value)} onSearch={() => void loadInvitations(1)} style={{ width: 240 }} />
             <Button onClick={() => void loadInvitations()}>Refresh</Button>
           </Space>
