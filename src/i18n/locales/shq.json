@@ -315,7 +315,10 @@
     "termsOfService": "Kushtet e shërbimit",
     "returns": "Kthimet",
     "delivery": "Dërgesa",
-    "contact": "Kontakti"
+    "contact": "Kontakti",
+    "appStoreLine": "Shkarkoni në",
+    "playStoreLine": "Merreni në",
+    "appsComingSoon": "Së shpejti!"
   },
   "legal": {
     "lastUpdated": "Përditësuar më: 18 nëntor 2026"

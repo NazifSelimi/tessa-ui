@@ -315,7 +315,10 @@
     "termsOfService": "Terms of Service",
     "returns": "Returns",
     "delivery": "Delivery",
-    "contact": "Contact"
+    "contact": "Contact",
+    "appStoreLine": "Download on the",
+    "playStoreLine": "GET IT ON",
+    "appsComingSoon": "Coming very soon"
   },
   "legal": {
     "lastUpdated": "Last updated: 18 November 2026"

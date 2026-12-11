@@ -315,7 +315,10 @@
     "termsOfService": "Услови за користење",
     "returns": "Враќање",
     "delivery": "Достава",
-    "contact": "Контакт"
+    "contact": "Контакт",
+    "appStoreLine": "Преземете од",
+    "playStoreLine": "Преземете од",
+    "appsComingSoon": "Наскоро!"
   },
   "legal": {
     "lastUpdated": "Последно ажурирање: 18 ноември 2026"
