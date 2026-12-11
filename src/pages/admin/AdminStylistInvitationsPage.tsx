@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Card, Col, Form, Input, Popconfirm, Row, Select, Space, Table, Tag, Typography, message } from 'antd';
-import { CopyOutlined, MessageOutlined, QrcodeOutlined, ScissorOutlined } from '@ant-design/icons';
+import { CopyOutlined, MessageOutlined, QrcodeOutlined, ScissorOutlined, WhatsAppOutlined } from '@ant-design/icons';
+import { whatsappUrl } from '@/shared/utils/messaging';
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '@/hooks/useAuth';
 import { formatDate } from '@/shared/utils/formatDate';
@@ -187,6 +188,38 @@ export default function AdminStylistInvitationsPage() {
     }
   };
 
+  /**
+   * New link -> WhatsApp opens with the personal message already typed; just press send.
+   * The tab opens on the click itself (browsers block pop-ups opened after a wait), then gets its address.
+   */
+  const sendOnWhatsApp = async (record: InvitationRow) => {
+    const number = viberNumber(record.phone);
+    if (!number) {
+      message.warning('This phone number does not look valid for WhatsApp.');
+      return;
+    }
+    const tab = window.open('', '_blank');
+    try {
+      const response = await fetch(`${API_BASE_URL}/v1/admin/stylist-invitations/${record.id}/reissue`, {
+        method: 'POST',
+        headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message || 'Could not make a new link.');
+      const data = payload.data as CreatedInvitation;
+      setCreated(data);
+      const text = viberInviteText(record.display_name, data.activation_url, offers);
+      try { await navigator.clipboard.writeText(text); } catch { /* the message is in WhatsApp anyway */ }
+      void loadInvitations();
+      const url = whatsappUrl(number.replace(/^\+/, ''), text);
+      if (tab) tab.location.href = url; else window.location.href = url;
+      message.success('WhatsApp is opening with the message ready: press send. (It is also copied.)');
+    } catch (error) {
+      tab?.close();
+      message.error(error instanceof Error ? error.message : 'Could not make a new link.');
+    }
+  };
+
   const revokeInvitation = async (id: string) => {
     try {
       const response = await fetch(`${API_BASE_URL}/v1/admin/stylist-invitations/${id}/revoke`, {
@@ -286,7 +319,7 @@ export default function AdminStylistInvitationsPage() {
             { title: 'Salon', dataIndex: 'business_name', key: 'business_name', width: 190, render: (value: string | null) => value || 'Not provided' },
             { title: 'Status', dataIndex: 'status', key: 'status', width: 110, render: (status: InvitationRow['status']) => <Tag color={status === 'activated' ? 'green' : status === 'pending' ? 'blue' : 'red'}>{status}</Tag> },
             { title: 'Expires', dataIndex: 'expires_at', key: 'expires_at', width: 130, render: (value: string) => formatDate(value) },
-            { title: 'Actions', key: 'actions', width: 250, render: (_: unknown, record: InvitationRow) => record.status === 'activated' ? 'Account active' : <Space size="small"><Button size="small" type="primary" icon={<MessageOutlined />} onClick={() => void sendOnViber(record)}>Viber</Button><Button size="small" onClick={() => void reissueInvitation(record.id)}>New QR</Button><Popconfirm title="Revoke this activation link?" onConfirm={() => void revokeInvitation(record.id)} okText="Revoke" okButtonProps={{ danger: true }}><Button size="small" danger>Revoke</Button></Popconfirm></Space> },
+            { title: 'Actions', key: 'actions', width: 350, render: (_: unknown, record: InvitationRow) => record.status === 'activated' ? 'Account active' : <Space size="small"><Button size="small" type="primary" icon={<MessageOutlined />} onClick={() => void sendOnViber(record)}>Viber</Button><Button size="small" icon={<WhatsAppOutlined />} style={{ background: '#1fa855', borderColor: '#1fa855', color: '#fff' }} onClick={() => void sendOnWhatsApp(record)}>WhatsApp</Button><Button size="small" onClick={() => void reissueInvitation(record.id)}>New QR</Button><Popconfirm title="Revoke this activation link?" onConfirm={() => void revokeInvitation(record.id)} okText="Revoke" okButtonProps={{ danger: true }}><Button size="small" danger>Revoke</Button></Popconfirm></Space> },
           ]}
         />
       </Card>
