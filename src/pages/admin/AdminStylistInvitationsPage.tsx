@@ -4,6 +4,8 @@ import { CopyOutlined, MessageOutlined, QrcodeOutlined, ScissorOutlined } from '
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '@/hooks/useAuth';
 import { formatDate } from '@/shared/utils/formatDate';
+import { useGetBundlesQuery } from '@/features/products/api';
+import { offersEndLabel } from '@/components/BundleDealRail';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL as string;
 const { Title, Paragraph, Text } = Typography;
@@ -58,8 +60,14 @@ const viberNumber = (phone: string | null): string | null => {
   return digits.length >= 10 ? `+${digits}` : null;
 };
 
-/** The personal Viber message with the stylist's own activation link. */
-const viberInviteText = (name: string, url: string) => {
+/**
+ * The personal Viber message with the stylist's own activation link.
+ * The offers line follows the live offers: their end date, or no date when none has one, or no line without offers.
+ */
+const viberInviteText = (name: string, url: string, offers: { count: number; until: string | null }) => {
+  const offersLine = offers.count === 0 ? '' : offers.until
+    ? `\n\n🎁 Сега имаме попусти, сетови и подароци за салони: сетовите со попуст важат до ${offers.until}. Искористете ги!`
+    : '\n\n🎁 Сега имаме попусти, сетови и подароци за салони. Искористете ги!';
   const first = name.trim().split(/\s+/)[0] ?? '';
   return `Здраво${first ? ` ${first}` : ''}! Ова е Теса 💇‍♀️
 Ви подготвивме салонски профил на tessa.mk со податоците што веќе ги имаме. Ве молиме проверете дали се точни: ако нешто е погрешно или променето, едноставно поправете го во формуларот. Потоа поставете лозинка. Линкот важи 30 дена:
@@ -67,11 +75,13 @@ ${url}
 
 💡 На крајот кликнете „Поврзи со Google“: потоа се најавувате многу брзо, со еден клик и без лозинка. Ви препорачуваме!
 
-Со профилот гледате салонски цени и актуелни салонски понуди и нарачувате директно.`;
+Со профилот гледате салонски цени и актуелни салонски понуди и нарачувате директно.${offersLine}`;
 };
 
 export default function AdminStylistInvitationsPage() {
   const { token } = useAuth();
+  const { data: liveOffers = [] } = useGetBundlesQuery();
+  const offers = { count: liveOffers.length, until: offersEndLabel(liveOffers, 'mk') };
   const [form] = Form.useForm<InviteFormValues>();
   const [created, setCreated] = useState<CreatedInvitation | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -159,7 +169,7 @@ export default function AdminStylistInvitationsPage() {
       if (!response.ok) throw new Error(payload.message || 'Could not make a new link.');
       const data = payload.data as CreatedInvitation;
       setCreated(data);
-      await navigator.clipboard.writeText(viberInviteText(record.display_name, data.activation_url));
+      await navigator.clipboard.writeText(viberInviteText(record.display_name, data.activation_url, offers));
       void loadInvitations();
       const number = viberNumber(record.phone);
       if (number) {
