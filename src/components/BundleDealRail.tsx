@@ -45,8 +45,19 @@ export function useAddBundle() {
   };
 }
 
+/** Earliest end date among the shown offers, written for the shopper's language ("11 јануари"); null when none has one. */
+export function offersEndLabel(bundles: Pick<StoreBundle, 'endsAt'>[], language: string, now: Date = new Date()): string | null {
+  const ends = bundles
+    .map((bundle) => (bundle.endsAt ? new Date(bundle.endsAt) : null))
+    .filter((date): date is Date => date !== null && !Number.isNaN(date.getTime()) && date > now)
+    .sort((a, b) => a.getTime() - b.getTime());
+  if (!ends.length) return null;
+  const locale = language === 'shq' ? 'sq' : language === 'en' ? 'en-GB' : language;
+  return ends[0].toLocaleDateString(locale, { day: 'numeric', month: 'long', timeZone: 'Europe/Skopje' });
+}
+
 export default function BundleDealRail({ showEmpty = false, bundleIds }: { showEmpty?: boolean; bundleIds?: string[] }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: bundles = [], isLoading, error, refetch } = useGetBundlesQuery();
   const addBundle = useAddBundle();
   const { isProfessional } = useAuth();
@@ -69,7 +80,10 @@ export default function BundleDealRail({ showEmpty = false, bundleIds }: { showE
     <section className="bundle-deal-rail" aria-label="Current offers">
       <div className="bundle-deal-rail__heading">
         <div><Text className="bundle-deal-rail__eyebrow">{t('bundles.eyebrow')}</Text><Title level={3}>{t('bundles.title')}</Title></div>
-        <Text type="secondary">{t('bundles.subtitle')}</Text>
+        <Text type="secondary">{(() => {
+          const until = offersEndLabel(visibleBundles, i18n.resolvedLanguage ?? i18n.language);
+          return until ? t('bundles.subtitle', { date: until }) : t('bundles.subtitleNoDate');
+        })()}</Text>
       </div>
       <div className="bundle-deal-rail__scroller">
         {visibleBundles.map((bundle) => {

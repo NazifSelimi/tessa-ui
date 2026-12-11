@@ -1184,7 +1184,8 @@
   "bundles": {
     "eyebrow": "BUNDLE DEALS",
     "title": "Better together",
-    "subtitle": "Routines and salon sets for less, until 2 December.",
+    "subtitle": "Routines and salon sets for less, until {{date}}.",
+    "subtitleNoDate": "Routines and salon sets for less, for a limited time.",
     "salonOffer": "FOR SALONS",
     "limitedOffer": "LIMITED OFFER",
     "add": "Add the set",

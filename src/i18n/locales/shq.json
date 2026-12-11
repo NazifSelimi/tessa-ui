@@ -1184,7 +1184,8 @@
   "bundles": {
     "eyebrow": "SETE ME ZBRITJE",
     "title": "Më mirë së bashku",
-    "subtitle": "Rutina dhe sete për sallone me çmim më të ulët, vetëm deri më 2 dhjetor.",
+    "subtitle": "Rutina dhe sete për sallone me çmim më të ulët, vetëm deri më {{date}}.",
+    "subtitleNoDate": "Rutina dhe sete për sallone me çmim më të ulët, vetëm për një kohë të kufizuar.",
     "salonOffer": "PËR SALLONE",
     "limitedOffer": "OFERTË E KUFIZUAR",
     "add": "Shto setin",
