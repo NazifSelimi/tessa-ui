@@ -12,6 +12,9 @@ describe('offersEndLabel', () => {
     expect(offersEndLabel([{ endsAt: '2026-12-02T23:59:59Z' }, { endsAt: null }], 'mk', now)).toBeNull();
   });
   it('writes the month in Macedonian', () => {
-    expect(offersEndLabel([{ endsAt: '2027-01-11T22:59:59Z' }], 'mk', now)).toMatch(/11.*јануари/);
+    expect(offersEndLabel([{ endsAt: '2027-01-11T22:59:59Z' }], 'mk', now)).toBe('11 јануари');
+  });
+  it('writes the month in Albanian and uses Skopje time near midnight', () => {
+    expect(offersEndLabel([{ endsAt: '2027-01-11T23:30:00Z' }], 'shq', now)).toBe('12 janar');
   });
 });

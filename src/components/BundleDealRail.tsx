@@ -45,15 +45,27 @@ export function useAddBundle() {
   };
 }
 
-/** Earliest end date among the shown offers, written for the shopper's language ("11 јануари"); null when none has one. */
+const MONTHS: Record<string, string[]> = {
+  mk: ['јануари', 'февруари', 'март', 'април', 'мај', 'јуни', 'јули', 'август', 'септември', 'октомври', 'ноември', 'декември'],
+  shq: ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+};
+
+/**
+ * Earliest end date among the shown offers, written for the shopper's language ("11 јануари"); null when none has one.
+ * Month names come from here, not the browser: some phones have no Macedonian or Albanian month names.
+ */
 export function offersEndLabel(bundles: Pick<StoreBundle, 'endsAt'>[], language: string, now: Date = new Date()): string | null {
   const ends = bundles
     .map((bundle) => (bundle.endsAt ? new Date(bundle.endsAt) : null))
     .filter((date): date is Date => date !== null && !Number.isNaN(date.getTime()) && date > now)
     .sort((a, b) => a.getTime() - b.getTime());
   if (!ends.length) return null;
-  const locale = language === 'shq' ? 'sq' : language === 'en' ? 'en-GB' : language;
-  return ends[0].toLocaleDateString(locale, { day: 'numeric', month: 'long', timeZone: 'Europe/Skopje' });
+  const parts = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'numeric', timeZone: 'Europe/Skopje' }).formatToParts(ends[0]);
+  const day = parts.find((part) => part.type === 'day')?.value;
+  const month = Number(parts.find((part) => part.type === 'month')?.value);
+  const names = MONTHS[language.split('-')[0]] ?? MONTHS.en;
+  return `${day} ${names[month - 1]}`;
 }
 
 export default function BundleDealRail({ showEmpty = false, bundleIds }: { showEmpty?: boolean; bundleIds?: string[] }) {
