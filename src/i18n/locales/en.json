@@ -899,7 +899,18 @@
       "createPassword": "Create a password",
       "confirmPassword": "Confirm your password.",
       "oneTime": "This link can be used once and will expire automatically.",
-      "activate": "Activate stylist account"
+      "activate": "Activate stylist account",
+      "welcomeCheck": "Welcome, {{name}}. We filled in what we already have. Check it, add what is missing and set a password.",
+      "yourDetails": "Your details",
+      "salonDetails": "Salon",
+      "passwordSection": "Password",
+      "email": "Email",
+      "emailWhy": "For order confirmations, password resets and Google sign-in.",
+      "enterEmail": "Enter your email.",
+      "googleText": "Next time sign in with your phone or email and password. Or connect Google to sign in with one click.",
+      "connectGoogle": "Connect Google",
+      "continue": "Go to my account",
+      "googleFailed": "Google could not be connected. Try again later in My account."
     }
   },
   "errorScreen": {

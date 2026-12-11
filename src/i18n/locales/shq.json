@@ -899,7 +899,18 @@
       "createPassword": "Krijoni një fjalëkalim",
       "confirmPassword": "Konfirmoni fjalëkalimin.",
       "oneTime": "Lidhja mund të përdoret një herë dhe skadon automatikisht.",
-      "activate": "Aktivizo llogarinë e biznesit"
+      "activate": "Aktivizo llogarinë e biznesit",
+      "welcomeCheck": "Mirë se vini, {{name}}. Plotësuam të dhënat që kemi. Kontrollojini, shtoni çfarë mungon dhe vendosni një fjalëkalim.",
+      "yourDetails": "Të dhënat tuaja",
+      "salonDetails": "Salloni",
+      "passwordSection": "Fjalëkalimi",
+      "email": "Email",
+      "emailWhy": "Për konfirmimin e porosive, fjalëkalim të ri dhe hyrje me Google.",
+      "enterEmail": "Shkruani email-in.",
+      "googleText": "Herën tjetër hyni me telefon ose email dhe fjalëkalim. Ose lidhni Google për hyrje me një klikim.",
+      "connectGoogle": "Lidh me Google",
+      "continue": "Vazhdo te profili",
+      "googleFailed": "Google nuk u lidh. Provoni përsëri më vonë te Profili im."
     }
   },
   "errorScreen": {
