@@ -1,0 +1,48 @@
+/* Holiday theme. Everything here is gated by .nl-holiday on the shop root
+   (see src/shared/holiday.ts) or only rendered while the theme is on. */
+.tessa-design { --holiday-plum: #733a49; --holiday-green: #24392f; --holiday-gold: #f2d7a0; }
+
+/* Greeting ribbon above the top bar */
+.nl-holiday-ribbon { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 38px; padding: 7px 46px; color: #fff; font-size: 13px; line-height: 1.3; background: linear-gradient(100deg, var(--holiday-green) 0%, #3a2a33 48%, var(--holiday-plum) 100%); overflow: hidden; }
+.nl-holiday-ribbon::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5; background-image: radial-gradient(circle at 8% 40%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 22% 75%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 37% 25%, #fff 0 .8px, transparent 1.3px), radial-gradient(circle at 63% 70%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 78% 30%, #fff 0 .8px, transparent 1.3px), radial-gradient(circle at 92% 65%, #fff 0 1px, transparent 1.5px); }
+.nl-holiday-ribbon__text { position: relative; display: inline-flex; align-items: center; gap: 8px; color: #fff !important; }
+.nl-holiday-ribbon__text svg { color: var(--holiday-gold); flex-shrink: 0; }
+.nl-holiday-ribbon__text strong { font-weight: 700; letter-spacing: .01em; }
+.nl-holiday-ribbon__sub { color: #ffffffc4; }
+.nl-holiday-ribbon__sub::before { content: '·'; margin-right: 8px; color: var(--holiday-gold); }
+.nl-holiday-ribbon__text:hover .nl-holiday-ribbon__sub { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.nl-holiday-ribbon__twinkle { position: relative; color: var(--holiday-gold); font-size: 11px; }
+.nl-holiday-ribbon__close { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: #ffffffb0; }
+.nl-holiday-ribbon__close:hover { background: #ffffff1f; color: #fff; }
+
+/* Home hero: snow over the picture + a small tag */
+.nl-holiday-snow { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.nl-holiday-snow span { position: absolute; top: -16px; border-radius: 50%; background: radial-gradient(circle, #fff 0 38%, #ffffffb0 52%, #ffffff00 72%); opacity: .95; filter: drop-shadow(0 1px 2px #733a4940); animation-name: nl-holiday-fall; animation-timing-function: linear; animation-iteration-count: infinite; will-change: transform; }
+.nl-holiday-snow span:nth-child(3n) { background: radial-gradient(circle, #fbe3e8 0 45%, #fbe3e800 72%); }
+@keyframes nl-holiday-fall {
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(14px, 240px, 0); }
+  100% { transform: translate3d(-6px, 500px, 0); }
+}
+.nl-holiday-tag { position: absolute; top: 22px; left: 22px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #ffffffe0; color: var(--holiday-plum); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 6px 16px -8px #733a4966; }
+.nl-holiday-tag svg { color: var(--holiday-green); }
+.nl-holiday .nl-art-sparkle { color: #c9a25e; }
+.nl-holiday .nl-consumer-hero { box-shadow: inset 0 0 0 1px #c9a25e33; }
+
+/* Offer and bundle cards: a thin gift-wrap frame and a small star seal */
+.nl-holiday .bundle-card__media::before { content: ''; position: absolute; inset: 8px; z-index: 1; pointer-events: none; border-radius: 14px; border: 1.5px solid #ffffffcc; box-shadow: 0 0 0 1px #24392f26; }
+.nl-holiday .bundle-card__media::after { content: '✦'; position: absolute; bottom: 14px; right: 14px; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8d4a5b, var(--holiday-plum)); color: var(--holiday-gold); font-size: 13px; line-height: 1; pointer-events: none; border: 2px solid #fff; box-shadow: 0 4px 12px -4px #24392f99; }
+.nl-holiday .bundle-card__badges { z-index: 2; }
+
+/* Phones: one line, fewer flakes */
+@media (max-width: 760px) {
+  .nl-holiday-ribbon { min-height: 34px; padding: 6px 40px 6px 14px; justify-content: flex-start; font-size: 12.5px; }
+  .nl-holiday-ribbon__sub, .nl-holiday-ribbon__twinkle { display: none; }
+  .nl-holiday-ribbon__close { right: 6px; }
+  .nl-holiday-snow span:nth-child(even) { display: none; }
+  .nl-holiday-tag { top: 14px; left: 14px; font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nl-holiday-snow { display: none; }
+}

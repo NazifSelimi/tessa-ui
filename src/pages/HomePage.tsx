@@ -8,6 +8,8 @@ import { AdminAddProductShortcut, AdminProductShortcuts } from '@/components/sto
 import { CatalogState, PageHeading, ProductImage, SectionHeading } from '@/components/storefront/DesignPrimitives';
 import ContentBlocks from '@/components/storefront/ContentBlocks';
 import HomePageEditor from '@/components/storefront/HomePageEditor';
+import { HolidayHeroTag, HolidaySnow } from '@/components/storefront/HolidayTheme';
+import { useHolidayTheme } from '@/shared/holiday';
 import Seo from '@/shared/components/Seo';
 import { storefrontImageUrl } from '@/shared/utils/storefrontCatalog';
 import { useFeature } from '@/shared/hooks/useFeature';
@@ -25,6 +27,7 @@ export default function HomePage() {
     .filter(product => !product.stylistOnly && !product.catalogGuidance?.professionalOnly && storefrontImageUrl(product))
     .filter((product, index, list) => list.findIndex(other => other.name.trim().toLowerCase() === product.name.trim().toLowerCase()) === index);
   const hero = products[0];
+  const holiday = useHolidayTheme();
   // Free-licence Unsplash photos, self-hosted in public/home.
   const concerns = [
     { slug: 'repair', photo: '/home/concern-dry.webp' },
@@ -40,7 +43,7 @@ export default function HomePage() {
     <PageHeading eyebrow={t('newLook.home')} title={user ? t('newLook.hello', { name: user.firstName || user.name.split(' ')[0] }) : t('newLook.welcome')} action={<Link className="nl-profile-link" to={user ? '/account' : '/login'}><UserRound size={17} />{t('auth.myAccount')}</Link>} />
     <section className="nl-consumer-hero">
       <div className="nl-hero-copy"><span className="nl-eyebrow">{t('newLook.heroEyebrow')}</span><h2>{t('newLook.heroTitle')}<br /><i>{t('newLook.heroAccent')}</i></h2><p>{t('newLook.heroCopy')}</p><Link className="nl-button nl-button-dark" to={quizTo}>{t('newLook.discoverRoutine')}<ArrowUpRight size={18} /></Link></div>
-      <div className="nl-hero-art"><div className="nl-art-orbit" />{hero ? <ProductImage product={hero} priority /> : <div className="nl-hero-monogram" aria-hidden="true">t<span>care, beautifully.</span></div>}<span className="nl-art-caption">TESSA / HAIR RITUALS</span><Sparkles className="nl-art-sparkle" size={28} aria-hidden="true" /></div>
+      <div className="nl-hero-art"><div className="nl-art-orbit" />{hero ? <ProductImage product={hero} priority /> : <div className="nl-hero-monogram" aria-hidden="true">t<span>care, beautifully.</span></div>}<span className="nl-art-caption">TESSA / HAIR RITUALS</span><Sparkles className="nl-art-sparkle" size={28} aria-hidden="true" />{holiday && <><HolidaySnow /><HolidayHeroTag /></>}</div>
     </section>
     {hero && <div className="nl-admin-hero"><AdminProductShortcuts product={hero} variant="page" /></div>}
     <ContentBlocks blocks={contentBlocks} />

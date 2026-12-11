@@ -1305,5 +1305,11 @@
     "showProducts": "Më trego produktet",
     "takeQuiz": "Nuk jeni të sigurt? Bëni kuizin për flokët",
     "justBrowse": "Vetëm po shfletoj"
+  },
+  "holiday": {
+    "greeting": "Gëzuar festat nga TESSA",
+    "subline": "Oferta festive dhe dhurata për të dashurit tuaj",
+    "heroTag": "Edicion festiv",
+    "close": "Mbyll urimin festiv"
   }
 }

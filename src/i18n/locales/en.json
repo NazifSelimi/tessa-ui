@@ -1305,5 +1305,11 @@
     "showProducts": "Show my products",
     "takeQuiz": "Not sure? Take the hair quiz",
     "justBrowse": "Just browse"
+  },
+  "holiday": {
+    "greeting": "Happy holidays from TESSA",
+    "subline": "Festive offers and gifts for the people you love",
+    "heroTag": "Holiday edit",
+    "close": "Close the holiday greeting"
   }
 }
