@@ -910,7 +910,7 @@
       "email": "Email",
       "emailWhy": "For order confirmations, password resets and Google sign-in.",
       "enterEmail": "Enter your email.",
-      "googleText": "Next time sign in with your phone or email and password. Or connect Google to sign in with one click.",
+      "googleText": "We recommend connecting Google: sign in very quickly, with one click and no password. Phone or email with a password works too.",
       "connectGoogle": "Connect Google",
       "continue": "Go to my account",
       "googleFailed": "Google could not be connected. Try again later in My account."

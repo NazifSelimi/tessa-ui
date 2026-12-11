@@ -166,8 +166,8 @@ export default function ActivateStylistInvitationPage() {
             title={t('pages.invite.ready')}
             subTitle={t('pages.invite.googleText')}
             extra={[
-              <Button key="google" size="large" icon={<GoogleOutlined />} loading={linking} onClick={() => void connectGoogle()}>{t('pages.invite.connectGoogle')}</Button>,
-              <Button key="go" type="primary" size="large" onClick={() => navigate('/stylist/workspace', { replace: true })}>{t('pages.invite.continue')}</Button>,
+              <Button key="google" type="primary" size="large" icon={<GoogleOutlined />} loading={linking} onClick={() => void connectGoogle()}>{t('pages.invite.connectGoogle')}</Button>,
+              <Button key="go" size="large" onClick={() => navigate('/stylist/workspace', { replace: true })}>{t('pages.invite.continue')}</Button>,
             ]}
           />
         )}
