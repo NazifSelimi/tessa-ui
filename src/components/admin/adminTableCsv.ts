@@ -40,7 +40,7 @@ export function buildCsv<T>(columns: CsvColumn<T>[], rows: T[]): string {
     lines.push(columns.map((column) => escape(csvCell(column.value(row)))).join(','));
   }
   // The byte order mark makes Excel read the file as UTF-8, so Cyrillic shows correctly.
-  return `﻿${lines.join('\r\n')}\r\n`;
+  return `\uFEFF${lines.join('\r\n')}\r\n`;
 }
 
 export function downloadCsv(filename: string, csv: string) {

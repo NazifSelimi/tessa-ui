@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Button, Card, Col, Form, Input, Popconfirm, Row, Select, Space, Table, Tag, Typography, message } from 'antd';
+import { Button, Card, Col, Form, Input, Popconfirm, Row, Select, Space, Tag, Typography, message } from 'antd';
+import { StopOutlined } from '@ant-design/icons';
+import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
+import { usePersistedPageSize } from '@/components/admin/adminTablePrefs';
+import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import { CopyOutlined, MessageOutlined, QrcodeOutlined, ScissorOutlined, WhatsAppOutlined } from '@ant-design/icons';
 import { whatsappUrl } from '@/shared/utils/messaging';
 import { QRCodeSVG } from 'qrcode.react';
@@ -124,15 +128,27 @@ export default function AdminStylistInvitationsPage({ embedded = false }: { embe
   const [city, setCity] = useState<string | undefined>(undefined);
   /** Status filter; undefined = every status. */
   const [status, setStatus] = useState<InvitationStatus | undefined>(undefined);
+  const [perPage, setPerPage] = usePersistedPageSize('stylist-invitations', 25);
 
-  const loadInvitations = async (page = invitationMeta.current_page, cityFilter: string | undefined = city, statusFilter: InvitationStatus | undefined = status) => {
+  /** One page of the list with the given filters (also used to select or export every result). */
+  const fetchInvitationsPage = async (page: number, size: number, cityFilter: string | undefined, statusFilter: InvitationStatus | undefined) => {
+    const response = await fetch(`${API_BASE_URL}/v1/admin/stylist-invitations?page=${page}&per_page=${size}${search.trim() ? `&search=${encodeURIComponent(search.trim())}` : ''}${cityFilter ? `&city=${encodeURIComponent(cityFilter)}` : ''}${statusFilter ? `&status=${statusFilter}` : ''}`, {
+      headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.message || 'Could not load invitations.');
+    return payload as { data?: InvitationRow[]; meta: InvitationMeta };
+  };
+
+  const fetchAllInvitations = () => fetchAllPages(async (page, size) => {
+    const payload = await fetchInvitationsPage(page, size, city, status);
+    return { rows: payload.data ?? [], total: payload.meta?.total };
+  }, 100);
+
+  const loadInvitations = async (page = invitationMeta.current_page, cityFilter: string | undefined = city, statusFilter: InvitationStatus | undefined = status, size = perPage) => {
     setLoadingInvitations(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/v1/admin/stylist-invitations?page=${page}&per_page=25${search.trim() ? `&search=${encodeURIComponent(search.trim())}` : ''}${cityFilter ? `&city=${encodeURIComponent(cityFilter)}` : ''}${statusFilter ? `&status=${statusFilter}` : ''}`, {
-        headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message || 'Could not load invitations.');
+      const payload = await fetchInvitationsPage(page, size, cityFilter, statusFilter);
       setInvitations(payload.data ?? []);
       setInvitationMeta(payload.meta);
     } catch (error) {
@@ -250,14 +266,27 @@ export default function AdminStylistInvitationsPage({ embedded = false }: { embe
     }
   };
 
+  const revokeOne = async (id: string) => {
+    const response = await fetch(`${API_BASE_URL}/v1/admin/stylist-invitations/${id}/revoke`, {
+      method: 'POST',
+      headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.message || 'Could not revoke the invitation.');
+  };
+
+  const invitationBulkActions: BulkAction<InvitationRow>[] = [
+    {
+      key: 'revoke', label: 'Revoke', icon: <StopOutlined />, danger: true,
+      confirm: 'Revoke {n} activation links? Activated accounts are skipped.',
+      applies: (record) => record.status !== 'activated' && record.status !== 'revoked',
+      run: (record) => revokeOne(record.id),
+    },
+  ];
+
   const revokeInvitation = async (id: string) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/v1/admin/stylist-invitations/${id}/revoke`, {
-        method: 'POST',
-        headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.message || 'Could not revoke the invitation.');
+      await revokeOne(id);
       void loadInvitations();
       message.success('Invitation revoked.');
     } catch (error) {
@@ -342,16 +371,34 @@ export default function AdminStylistInvitationsPage({ embedded = false }: { embe
           </Space>
         )}
       >
-        <Table
+        <AdminTable<InvitationRow>
+          tableId="stylist-invitations"
+          itemName="invitations"
+          onRefresh={() => loadInvitations()}
+          fetchAll={fetchAllInvitations}
+          bulkActions={invitationBulkActions}
+          exportValues={{
+            contact: (record) => [record.email, record.phone].filter(Boolean).join(' / '),
+            city: (record) => record.business_city || record.city,
+            activity: (record) => record.activity
+              ? `${record.activity.orders} orders, ${record.activity.orders_total} MKD${record.activity.google ? ', Google' : ''}${record.activity.cart_items ? `, ${record.activity.cart_items} in cart` : ''}, last seen ${record.activity.last_seen_at ?? 'never'}`
+              : '',
+            email: (record) => record.email,
+            phone: (record) => record.phone,
+            activated_at: (record) => record.activated_at,
+          }}
           loading={loadingInvitations}
           dataSource={invitations}
           rowKey="id"
           pagination={{
             current: invitationMeta.current_page,
-            pageSize: invitationMeta.per_page,
+            pageSize: perPage,
             total: invitationMeta.total,
-            showSizeChanger: false,
-            onChange: (page) => void loadInvitations(page),
+            showSizeChanger: true,
+            pageSizeOptions: [25, 50, 100],
+            onChange: (page, size) => {
+              if (size !== perPage) { setPerPage(size); void loadInvitations(1, city, status, size); } else void loadInvitations(page);
+            },
           }}
           scroll={{ x: 850 }}
           columns={[
