@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import { useUrlState } from '@/shared/hooks/useUrlState';
-import { 
-  Typography, Table, Tag, Input, Space, Card, Button, Modal, Form, 
-  InputNumber, Select, DatePicker, Popconfirm, App
-} from 'antd';
+import { Typography, Tag, Input, Space, Card, Button, Modal, Form, InputNumber, Select, DatePicker, Popconfirm, App } from 'antd';
+import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
+import { usePersistedPageSize } from '@/components/admin/adminTablePrefs';
+import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import { PlusOutlined, SearchOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { 
+  adminApi,
   useGetAllCouponsQuery,
   useCreateCouponMutation,
   useUpdateCouponMutation,
@@ -47,14 +48,19 @@ export default function AdminCouponsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCoupon, setEditingCoupon] = useState<Coupon | null>(null);
   const [form] = Form.useForm();
-  const perPage = 20;
+  const [perPage, setPerPage] = usePersistedPageSize('coupons', 20);
 
   const debouncedSearch = useDebounce(search, 300);
 
   // Only search if 2+ characters
   const searchQuery = debouncedSearch && debouncedSearch.length >= 2 ? debouncedSearch : undefined;
 
-  const { data, isLoading } = useGetAllCouponsQuery({
+  const [loadCoupons] = adminApi.endpoints.getAllCoupons.useLazyQuery();
+  const fetchAllCoupons = () => fetchAllPages(async (pageNo, size) => {
+    const result = await loadCoupons({ page: pageNo, per_page: size, search: searchQuery, status: statusFilter === 'all' ? undefined : statusFilter }).unwrap();
+    return { rows: result.data, total: result.meta?.total };
+  }, 100);
+  const { data, isLoading, isFetching, refetch } = useGetAllCouponsQuery({
     page,
     per_page: perPage,
     search: searchQuery,
@@ -112,6 +118,14 @@ export default function AdminCouponsPage() {
       notifyError(extractErrorMessage(error));
     }
   };
+
+  const bulkActions: BulkAction<Coupon>[] = [
+    {
+      key: 'delete', label: 'Delete', icon: <DeleteOutlined />, danger: true,
+      confirm: 'Delete {n} coupons? This cannot be undone.',
+      run: (coupon) => deleteCoupon(String(coupon.id)).unwrap(),
+    },
+  ];
 
   const getStatus = (coupon: Coupon): 'valid' | 'expired' => {
     return coupon.isValid ? 'valid' : 'expired';
@@ -217,11 +231,20 @@ export default function AdminCouponsPage() {
       </div>
 
       <Card>
-        <Table
+        <AdminTable<Coupon>
+          tableId="coupons"
+          itemName="coupons"
+          onRefresh={refetch}
+          fetchAll={fetchAllCoupons}
+          bulkActions={bulkActions}
+          exportValues={{
+            discount: (coupon) => (coupon.type === 'percentage' ? `${coupon.value}%` : coupon.value),
+            status: (coupon) => getStatus(coupon),
+          }}
           dataSource={data?.data || []}
           columns={columns}
           rowKey="id"
-          loading={isLoading}
+          loading={isLoading || isFetching}
           onRow={(record) => ({
             onClick: () => handleEdit(record),
             style: { cursor: 'pointer' },
@@ -230,8 +253,11 @@ export default function AdminCouponsPage() {
             current: page,
             pageSize: perPage,
             total: data?.meta?.total || 0,
-            onChange: setPage,
-            showSizeChanger: false,
+            onChange: (next, size) => {
+              if (size !== perPage) { setPerPage(size); setPage(1); } else setPage(next);
+            },
+            showSizeChanger: true,
+            pageSizeOptions: [20, 50, 100],
             showTotal: (total) => `Total ${total} coupons`,
           }}
         />

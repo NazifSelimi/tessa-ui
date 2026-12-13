@@ -1,9 +1,13 @@
 import { useState } from 'react';
-import { Alert, App, Avatar, Button, Card, Empty, Input, List, Segmented, Select, Space, Table, Tag, Typography } from 'antd';
+import { Alert, App, Avatar, Button, Card, Empty, Input, List, Segmented, Select, Space, Tag, Typography } from 'antd';
+import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
+import { usePersistedPageSize } from '@/components/admin/adminTablePrefs';
+import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import { SearchOutlined } from '@ant-design/icons';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useGetHairProfileOptionsQuery } from '@/features/products/api';
 import {
+  hairQuizApi,
   useGetHairQuizProductsQuery,
   usePreviewHairQuizMutation,
   useUpdateHairQuizProductMutation,
@@ -41,7 +45,7 @@ export default function AdminHairQuizPage() {
   const [stock, setStock] = useState<'in' | 'out' | undefined>();
   const [step, setStep] = useState<QuizStep | 'none' | undefined>();
   const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(25);
+  const [perPage, setPerPage] = usePersistedPageSize('hair-quiz', 25);
   const [previewTypes, setPreviewTypes] = useState<number[]>([]);
   const [previewConcerns, setPreviewConcerns] = useState<number[]>([]);
   const debouncedSearch = useDebounce(search, 300);
@@ -51,6 +55,25 @@ export default function AdminHairQuizPage() {
     search: debouncedSearch || undefined, mode, tagged, stock, step, page, per_page: perPage,
   });
   const [updateProduct] = useUpdateHairQuizProductMutation();
+  const [loadQuizProducts] = hairQuizApi.endpoints.getHairQuizProducts.useLazyQuery();
+  const fetchAllQuizProducts = () => fetchAllPages(async (pageNo, size) => {
+    const result = await loadQuizProducts({ search: debouncedSearch || undefined, mode, tagged, stock, step, page: pageNo, per_page: size }).unwrap();
+    return { rows: result.data, total: result.meta?.total };
+  }, 100);
+  const quizBulkActions: BulkAction<HairQuizProduct>[] = [
+    {
+      key: 'mode', label: 'In quiz',
+      choices: MODE_OPTIONS.map((option) => ({ value: option.value, label: option.label })),
+      applies: (product, value) => product.quizMode !== value,
+      run: (product, value) => updateProduct({ id: product.id, quiz_mode: value as QuizMode }).unwrap(),
+    },
+    {
+      key: 'step', label: 'Step',
+      choices: [...STEP_OPTIONS, { value: '', label: 'From category (clear)' }],
+      applies: (product, value) => (product.quizStep ?? '') !== value,
+      run: (product, value) => updateProduct({ id: product.id, quiz_step: (value || null) as QuizStep | null }).unwrap(),
+    },
+  ];
   const [runPreview, { data: preview, isLoading: previewLoading, reset: resetPreview }] = usePreviewHairQuizMutation();
 
   const typeOptions = (options?.hairTypes ?? []).map((item) => ({ value: Number(item.id), label: item.name }));
@@ -115,7 +138,20 @@ export default function AdminHairQuizPage() {
           <Select allowClear placeholder="Step" style={{ width: 180 }} value={step} onChange={filterChange(setStep)} options={[...STEP_OPTIONS, { value: 'none', label: 'No step set' }]} />
         </Space>
         {isError && <Alert type="error" showIcon message="Could not load products." action={<Button size="small" onClick={() => void refetch()}>Retry</Button>} style={{ marginBottom: 16 }} />}
-        <Table<HairQuizProduct>
+        <AdminTable<HairQuizProduct>
+          tableId="hair-quiz"
+          itemName="products"
+          onRefresh={() => { resetPreview(); void refetch(); }}
+          fetchAll={fetchAllQuizProducts}
+          bulkActions={quizBulkActions}
+          exportValues={{
+            product: (product) => product.name,
+            brand: (product) => product.brand,
+            step: (product) => (product.quizStep ? STEP_LABEL[product.quizStep] : product.effectiveStep ? `${STEP_LABEL[product.effectiveStep]} (category)` : ''),
+            types: (product) => product.hairTypeIds.map((id) => typeOptions.find((option) => option.value === Number(id))?.label ?? id),
+            concerns: (product) => product.hairConcernIds.map((id) => concernName[Number(id)] ?? id),
+            mode: (product) => product.quizMode,
+          }}
           rowKey="id"
           loading={isFetching}
           dataSource={data?.data ?? []}

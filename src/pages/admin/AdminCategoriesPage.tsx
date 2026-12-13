@@ -1,4 +1,6 @@
-import { App, Card, Switch, Table, Typography } from 'antd';
+import { App, Card, Switch, Typography } from 'antd';
+import { BgColorsOutlined } from '@ant-design/icons';
+import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
 import { useTranslation } from 'react-i18next';
 import { useGetCategoriesQuery } from '@/features/products/api';
 import { useUpdateCategoryMutation } from '@/features/admin/api';
@@ -15,7 +17,7 @@ const { Title, Paragraph } = Typography;
 export default function AdminCategoriesPage() {
   const { t } = useTranslation();
   const { message } = App.useApp();
-  const { data: categories = [], isLoading } = useGetCategoriesQuery();
+  const { data: categories = [], isLoading, refetch } = useGetCategoriesQuery();
   const [updateCategory, { isLoading: saving }] = useUpdateCategoryMutation();
 
   const setHairColour = async (category: Category, value: boolean) => {
@@ -30,12 +32,33 @@ export default function AdminCategoriesPage() {
     }
   };
 
+  const saveHairColour = (category: Category, value: boolean) => {
+    const data = new FormData();
+    data.append('name', category.name);
+    data.append('is_hair_colour', value ? '1' : '0');
+    return updateCategory({ id: category.id, data }).unwrap();
+  };
+
+  const bulkActions: BulkAction<Category>[] = [
+    {
+      key: 'hairColour', label: t('adminCategories.isHairColour'), icon: <BgColorsOutlined />,
+      choices: [{ value: 'yes', label: 'On' }, { value: 'no', label: 'Off' }],
+      applies: (category, choice) => Boolean(category.isHairColour) !== (choice === 'yes'),
+      run: (category, choice) => saveHairColour(category, choice === 'yes'),
+    },
+  ];
+
   return (
     <div>
       <Title level={3}>{t('adminCategories.title')}</Title>
       <Paragraph type="secondary">{t('adminCategories.intro')}</Paragraph>
       <Card size="small">
-        <Table<Category>
+        <AdminTable<Category>
+          tableId="categories"
+          itemName="categories"
+          onRefresh={refetch}
+          bulkActions={bulkActions}
+          exportValues={{ isHairColour: (category) => Boolean(category.isHairColour) }}
           rowKey="id"
           loading={isLoading}
           dataSource={categories}

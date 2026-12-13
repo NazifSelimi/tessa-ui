@@ -5,14 +5,17 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Alert, App, Button, Card, Col, DatePicker, Input, InputNumber, Row, Segmented, Select, Space, Statistic, Table, Tag, Typography } from 'antd';
+import { Alert, App, Button, Card, Col, DatePicker, Input, InputNumber, Row, Segmented, Select, Space, Statistic, Tag, Typography } from 'antd';
+import AdminTable from '@/components/admin/AdminTable';
+import { usePersistedPageSize } from '@/components/admin/adminTablePrefs';
+import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import type { TableProps } from 'antd';
 import { DownloadOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useAppSelector } from '@/app/hooks';
 import { selectToken } from '@/features/auth/slice';
 import { useDebounce } from '@/hooks/useDebounce';
-import { cleanCustomerParams, useGetCustomersQuery, type Customer, type CustomerSort, type CustomersParams, type CustomerType } from '@/features/admin/customersApi';
+import { cleanCustomerParams, customersApi, useGetCustomersQuery, type Customer, type CustomerSort, type CustomersParams, type CustomerType } from '@/features/admin/customersApi';
 import CustomerDrawer from '@/features/admin/CustomerDrawer';
 import { customerSegments, customerTypeColor, customerTypeLabel, formatDate, formatMkd, segmentParams, type CustomerSegment } from '@/features/admin/customerFormat';
 
@@ -37,7 +40,7 @@ export default function AdminCustomersPage() {
   const [filters, setFilters] = useState<Filters>({});
   const [sort, setSort] = useState<{ sort?: CustomerSort; direction?: 'asc' | 'desc' }>({});
   const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(25);
+  const [perPage, setPerPage] = usePersistedPageSize('customers', 25);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const debouncedSearch = useDebounce(search, 300);
@@ -51,6 +54,11 @@ export default function AdminCustomersPage() {
   }), [segment, filters, sort, debouncedSearch]);
 
   const { data, isFetching, error, refetch } = useGetCustomersQuery({ ...params, page, per_page: perPage });
+  const [loadCustomers] = customersApi.endpoints.getCustomers.useLazyQuery();
+  const fetchAllCustomers = () => fetchAllPages(async (pageNo, size) => {
+    const result = await loadCustomers({ ...params, page: pageNo, per_page: size }).unwrap();
+    return { rows: result.data, total: result.meta?.total };
+  }, 200);
   const rows = data?.data ?? [];
   const meta = data?.meta;
   const activeSort = params.sort ?? 'last_order_at';
@@ -277,7 +285,17 @@ export default function AdminCustomersPage() {
 
       {error && <Alert type="error" showIcon message="Could not load customers." style={{ marginBottom: 16 }} action={<Button size="small" onClick={() => refetch()}>Try again</Button>} />}
 
-      <Table<Customer>
+      <AdminTable<Customer>
+        tableId="customers"
+        itemName="customers"
+        onRefresh={refetch}
+        fetchAll={fetchAllCustomers}
+        exportValues={{
+          name: (row) => row.name,
+          type: (row) => customerTypeLabel[row.type],
+          email: (row) => row.email,
+          phone: (row) => row.phone,
+        }}
         rowKey="key"
         columns={columns}
         dataSource={rows}

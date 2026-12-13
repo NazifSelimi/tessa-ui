@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
-  Typography, Table, Tag, Card, Button, Modal, Form, InputNumber, Input, Switch, Space, App, Alert,
+  Typography, Tag, Card, Button, Modal, Form, InputNumber, Input, Switch, Space, App, Alert,
 } from 'antd';
-import { EditOutlined, WalletOutlined } from '@ant-design/icons';
+import { EditOutlined, PoweroffOutlined, WalletOutlined } from '@ant-design/icons';
+import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
 import {
   useGetAdminReferralsQuery,
   useUpdateReferralSettingsMutation,
@@ -24,7 +25,7 @@ const { Title, Text, Paragraph } = Typography;
  */
 export default function AdminReferralsPage() {
   const { message, modal } = App.useApp();
-  const { data, isLoading } = useGetAdminReferralsQuery();
+  const { data, isLoading, refetch } = useGetAdminReferralsQuery();
   const [updateSettings, { isLoading: savingSettings }] = useUpdateReferralSettingsMutation();
   const [updateCode, { isLoading: savingCode }] = useUpdateReferralCodeMutation();
   const [adjustCredit, { isLoading: adjusting }] = useAdjustStoreCreditMutation();
@@ -143,7 +144,25 @@ export default function AdminReferralsPage() {
         <Alert type="info" showIcon style={{ marginBottom: 16 }} message="No stylists yet. Every approved stylist gets a code automatically and it shows up here." />
       )}
 
-      <Table<AdminReferralCode>
+      <AdminTable<AdminReferralCode>
+        tableId="referrals"
+        itemName="codes"
+        onRefresh={refetch}
+        bulkActions={[
+          {
+            key: 'active', label: 'Turn code', icon: <PoweroffOutlined />,
+            choices: [{ value: 'on', label: 'On' }, { value: 'off', label: 'Off', danger: true }],
+            applies: (row, value) => row.isActive !== (value === 'on'),
+            run: (row, value) => updateCode({ id: row.id, isActive: value === 'on' }).unwrap(),
+          },
+        ] satisfies BulkAction<AdminReferralCode>[]}
+        contacts={(row) => ({ email: row.stylist.email, phone: (row.stylist as { phone?: string | null }).phone })}
+        exportValues={{
+          stylist: (row) => row.stylist.name,
+          email: (row) => row.stylist.email,
+          terms: (row) => `-${row.discountPercentage}% / +${row.commissionPercentage}%`,
+          active: (row) => row.isActive,
+        }}
         rowKey="id"
         loading={isLoading}
         dataSource={codes}

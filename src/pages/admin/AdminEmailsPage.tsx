@@ -7,15 +7,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Alert, App, Badge, Button, Card, Col, Descriptions, Empty, Form, Input, InputNumber, Modal, Radio, Row, Segmented, Select,
-  Space, Statistic, Switch, Table, Tabs, Tag, Tooltip, Typography,
+  Space, Statistic, Switch, Tabs, Tag, Tooltip, Typography,
 } from 'antd';
+import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
+import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import {
   CheckCircleOutlined, CloseCircleOutlined, DeleteOutlined, EyeOutlined, ImportOutlined, MailOutlined, ReloadOutlined,
   SendOutlined, SettingOutlined, SyncOutlined,
 } from '@ant-design/icons';
 import { useGetAllProductsQuery } from '@/features/admin/api';
 import {
-  useDeleteEmailLogMutation, useGetEmailAudienceMutation, useGetEmailCampaignsQuery, useGetEmailLogQuery, useGetEmailLogsQuery,
+  platformApi, useDeleteEmailLogMutation, useGetEmailAudienceMutation, useGetEmailCampaignsQuery, useGetEmailLogQuery, useGetEmailLogsQuery,
   useGetEmailOverviewQuery, useGetEmailSettingsQuery, useGetEmailTemplatePreviewQuery, useGetEmailTemplatesQuery,
   useImportLegacyEmailsMutation, usePreviewEmailMutation, useRetryAllFailedEmailsMutation, useRetryEmailMutation,
   useSendEmailMutation, useSendTestEmailMutation, useUpdateEmailSettingsMutation, useFeature, useLazyGetDeliverabilityQuery,
@@ -68,6 +70,23 @@ function Outbox() {
   const [remove] = useDeleteEmailLogMutation();
   const [retryAll, { isLoading: retryingAll }] = useRetryAllFailedEmailsMutation();
   const [importLegacy, { isLoading: importing }] = useImportLegacyEmailsMutation();
+  const [loadLogs] = platformApi.endpoints.getEmailLogs.useLazyQuery();
+  const fetchAllLogs = () => fetchAllPages(async (pageNo) => {
+    const result = await loadLogs({ status: status || undefined, search: search || undefined, page: pageNo }).unwrap();
+    return { rows: result.data, total: result.meta?.total };
+  }, data?.meta?.per_page ?? 25, 200);
+  const logBulkActions: BulkAction<EmailLogRow>[] = [
+    {
+      key: 'retry', label: 'Retry', icon: <ReloadOutlined />,
+      applies: (row) => row.canRetry,
+      run: (row) => retry(row.id).unwrap(),
+    },
+    {
+      key: 'remove', label: 'Remove', icon: <DeleteOutlined />, danger: true,
+      confirm: 'Remove {n} emails from the outbox? They are not sent again.',
+      run: (row) => remove(row.id).unwrap(),
+    },
+  ];
 
   const columns = [
     {
@@ -177,7 +196,22 @@ function Outbox() {
             )}
           </Space>
         </Space>
-        <Table
+        <AdminTable<EmailLogRow>
+          tableId="email-outbox"
+          itemName="emails"
+          onRefresh={refetch}
+          fetchAll={fetchAllLogs}
+          bulkActions={logBulkActions}
+          contacts={(row) => ({ email: row.to })}
+          exportValues={{
+            status: (row) => row.status,
+            email: (row) => row.subject,
+            type: (row) => TYPE_LABEL[row.type] ?? row.type,
+            order: (row) => row.orderId,
+            error: (row) => (row.status !== 'sent' ? row.error : ''),
+            to: (row) => (row.toName ? `${row.toName} <${row.to}>` : row.to),
+            when: (row) => row.sentAt ?? row.createdAt,
+          }}
           rowKey="id"
           size="middle"
           loading={isFetching}
@@ -395,10 +429,17 @@ function Compose() {
 }
 
 function Campaigns() {
-  const { data = [], isFetching } = useGetEmailCampaignsQuery();
+  const { data = [], isFetching, refetch } = useGetEmailCampaignsQuery();
   return (
     <Card size="small">
-      <Table
+      <AdminTable
+        tableId="email-campaigns"
+        itemName="emails"
+        onRefresh={refetch}
+        exportValues={{
+          result: (row) => `${row.sent} sent, ${row.pending} waiting, ${row.failed} not sent`,
+          audience: (row) => row.audience,
+        }}
         rowKey="id"
         loading={isFetching}
         dataSource={data}

@@ -2,9 +2,12 @@
 
 import { useState } from 'react';
 import { useUrlState } from '@/shared/hooks/useUrlState';
-import { Typography, Table, Tag, Select, Input, Space, Card, Button, Popconfirm, Modal, Form, Descriptions, App, Alert, Divider } from 'antd';
-import { SearchOutlined, DeleteOutlined, EyeOutlined, EditOutlined } from '@ant-design/icons';
+import { Typography, Tag, Select, Input, Space, Card, Button, Popconfirm, Modal, Form, Descriptions, App, Alert, Divider } from 'antd';
+import { SearchOutlined, DeleteOutlined, EyeOutlined, EditOutlined, UserSwitchOutlined } from '@ant-design/icons';
+import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
+import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import { 
+  adminApi,
   useGetAllUsersQuery, 
   useUpdateUserMutation,
   useDeleteUserMutation
@@ -57,6 +60,33 @@ export default function AdminUsersPage() {
 
   const [updateUser] = useUpdateUserMutation();
   const [deleteUser] = useDeleteUserMutation();
+  const [loadUsers] = adminApi.endpoints.getAllUsers.useLazyQuery();
+  const fetchAllUsers = () => fetchAllPages(async (pageNo, size) => {
+    const result = await loadUsers({
+      page: pageNo,
+      per_page: size,
+      sort,
+      search: searchQuery,
+      role: (roleFilter === 'all' || roleFilter === 'guest' || roleFilter === 'distributor') ? undefined : roleFilter,
+    }).unwrap();
+    return { rows: result.data, total: result.meta?.total };
+  }, 100);
+
+  // Admin accounts are never changed or deleted in bulk.
+  const bulkActions: BulkAction<User>[] = [
+    {
+      key: 'role', label: 'Set role', icon: <UserSwitchOutlined />,
+      choices: [{ value: 'user', label: 'Customer' }, { value: 'stylist', label: 'Business account' }],
+      applies: (user, role) => user.role !== 'admin' && user.role !== role,
+      run: (user, role) => updateUser({ id: String(user.id), data: { role: role as 'user' | 'stylist' } }).unwrap(),
+    },
+    {
+      key: 'delete', label: 'Delete', icon: <DeleteOutlined />, danger: true,
+      confirm: 'Delete {n} users? Admin accounts are skipped. This cannot be undone.',
+      applies: (user) => user.role !== 'admin',
+      run: (user) => deleteUser(String(user.id)).unwrap(),
+    },
+  ];
 
   const handleView = (user: User) => {
     setSelectedUser(user);
@@ -204,7 +234,16 @@ export default function AdminUsersPage() {
 
       {error && <Alert type="error" message="Users could not be loaded. Check your connection and retry." action={<Button onClick={() => refetch()}>Retry</Button>} />}
       <Card>
-        <Table
+        <AdminTable<User>
+          tableId="users"
+          itemName="users"
+          onRefresh={refetch}
+          fetchAll={fetchAllUsers}
+          bulkActions={bulkActions}
+          exportValues={{
+            user: (user) => [user.firstName, user.lastName].filter(Boolean).join(' '),
+            email: (user) => user.email,
+          }}
           dataSource={data?.data || []}
           columns={columns}
           rowKey="id"

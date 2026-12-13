@@ -6,9 +6,12 @@ import { useUrlState } from '@/shared/hooks/useUrlState';
 import { useNavigate } from 'react-router-dom';
 import { useFeature, useForceDeleteOrderMutation, useRestoreOrderMutation, useTrashOrderMutation } from '@/features/admin/platformApi';
 import { Typography, Table, Tag, Select, Input, Space, Card, Modal, App, Button, Segmented, Tooltip } from 'antd';
-import { SearchOutlined, DeleteOutlined, UndoOutlined, MailOutlined } from '@ant-design/icons';
+import { SearchOutlined, DeleteOutlined, UndoOutlined, MailOutlined, SwapOutlined } from '@ant-design/icons';
+import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
+import { usePersistedPageSize } from '@/components/admin/adminTablePrefs';
+import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import type { Order, OrderStatus } from '@/types';
-import { useGetAllOrdersQuery, useUpdateOrderStatusMutation } from '@/features/admin/api';
+import { adminApi, useGetAllOrdersQuery, useUpdateOrderStatusMutation } from '@/features/admin/api';
 import { useDebounce } from '@/hooks/useDebounce';
 import { formatPrice } from '@/shared/utils/formatPrice';
 import OrderDocumentButtons from '@/features/admin/OrderDocumentButtons';
@@ -50,17 +53,22 @@ export default function AdminOrdersPage() {
   const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
   const [pickedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [currentPage, setCurrentPage] = useUrlState('page', 1);
+  const [perPage, setPerPage] = usePersistedPageSize('orders', 10);
 
   const debouncedSearch = useDebounce(search, 300);
   const searchQuery = debouncedSearch && debouncedSearch.length >= 2 ? debouncedSearch : undefined;
 
-  const { data, isLoading } = useGetAllOrdersQuery({
-    page: currentPage,
-    per_page: 10,
+  const listParams = {
     status: statusFilter === 'all' ? undefined : statusFilter,
     search: searchQuery,
-    trashed: view === 'trash' ? 'only' : undefined,
-  });
+    trashed: view === 'trash' ? 'only' as const : undefined,
+  };
+  const { data, isLoading, isFetching, refetch } = useGetAllOrdersQuery({ ...listParams, page: currentPage, per_page: perPage });
+  const [loadOrders] = adminApi.endpoints.getAllOrders.useLazyQuery();
+  const fetchAllOrders = () => fetchAllPages(async (pageNo, size) => {
+    const result = await loadOrders({ ...listParams, page: pageNo, per_page: size }).unwrap();
+    return { rows: result.data, total: result.meta?.total };
+  }, 100);
 
   const [updateOrderStatus] = useUpdateOrderStatusMutation();
 
@@ -137,6 +145,29 @@ export default function AdminOrdersPage() {
       message.error((error as { data?: { message?: string } })?.data?.message || 'Failed to restore the order');
     }
   };
+
+  const bulkActions: BulkAction<Order>[] = [
+    {
+      key: 'status', label: 'Set status', icon: <SwapOutlined />, hidden: inTrash,
+      choices: statusOptions.filter((o) => o.value !== 'all').map((o) => ({ value: o.value, label: <Tag color={statusColors[o.value]}>{o.label}</Tag> })),
+      applies: (order, status) => order.status !== status,
+      run: (order, status) => updateOrderStatus({ id: String(order.id), status: status as OrderStatus }).unwrap(),
+    },
+    {
+      key: 'trash', label: 'Move to Trash', icon: <DeleteOutlined />, danger: true, hidden: !canDelete || inTrash,
+      confirm: 'Move {n} orders to the Trash? You can restore them later.',
+      run: (order) => trashOrder(String(order.id)).unwrap(),
+    },
+    {
+      key: 'restore', label: 'Restore', icon: <UndoOutlined />, hidden: !canDelete || !inTrash,
+      run: (order) => restoreOrder({ id: String(order.id), force: false }).unwrap(),
+    },
+    {
+      key: 'forceDelete', label: 'Delete forever', icon: <DeleteOutlined />, danger: true, hidden: !canDelete || !inTrash,
+      confirm: 'Delete {n} orders forever? This cannot be undone.',
+      run: (order) => forceDeleteOrder(String(order.id)).unwrap(),
+    },
+  ];
 
   const columns = [
     {
@@ -253,21 +284,39 @@ export default function AdminOrdersPage() {
       </div>
 
       <Card>
-        <Table
+        <AdminTable<Order>
+          tableId={inTrash ? 'orders-trash' : 'orders'}
+          exportName={inTrash ? 'orders-trash' : 'orders'}
+          itemName="orders"
+          onRefresh={refetch}
+          fetchAll={fetchAllOrders}
+          bulkActions={bulkActions}
+          exportValues={{
+            customer: (order) => order.shippingAddress?.fullName,
+            items: (order) => (order.items ?? []).map((item) => `${item.quantity}x ${item.productName}`).join('; '),
+            phone: (order) => order.shippingAddress?.phone,
+            email: (order) => order.shippingAddress?.email,
+            city: (order) => order.shippingAddress?.city,
+            address: (order) => order.shippingAddress?.address,
+            coupon: (order) => order.couponCode,
+          }}
           dataSource={orders}
           columns={columns}
           rowKey="id"
-          loading={isLoading}
+          loading={isLoading || isFetching}
           onRow={(record) => ({
             onClick: () => setSelectedOrder(record),
             style: { cursor: 'pointer' },
           })}
           pagination={{
             current: currentPage,
-            pageSize: pagination?.per_page ?? 10,
+            pageSize: perPage,
             total: pagination?.total ?? 0,
-            onChange: setCurrentPage,
-            showSizeChanger: false,
+            onChange: (next, size) => {
+              if (size !== perPage) { setPerPage(size); setCurrentPage(1); } else setCurrentPage(next);
+            },
+            showSizeChanger: true,
+            pageSizeOptions: [10, 20, 50, 100],
           }}
         />
       </Card>

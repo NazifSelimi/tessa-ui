@@ -2,11 +2,15 @@
 
 import { useState } from 'react';
 import {
-  Typography, Table, Tag, Card, Statistic, Row, Col, Input, Select,
+  Typography, Tag, Card, Statistic, Row, Col, Input, Select,
   Space, Modal, Descriptions, Spin, Alert,
 } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
+import AdminTable from '@/components/admin/AdminTable';
+import { usePersistedPageSize } from '@/components/admin/adminTablePrefs';
+import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import {
+  adminApi,
   useGetDistributorCodesQuery,
   useGetDistributorCodeStatsQuery,
 } from '@/features/admin/api';
@@ -33,7 +37,7 @@ export default function AdminDistributorsPage() {
   const [usedFilter, setUsedFilter] = useState<'all' | 'used' | 'unused'>('all');
   const [page, setPage] = useState(1);
   const [selectedCode, setSelectedCode] = useState<DistributorCode | null>(null);
-  const perPage = 20;
+  const [perPage, setPerPage] = usePersistedPageSize('distributor-codes', 20);
 
   const debouncedSearch = useDebounce(search, 300);
   const searchQuery = debouncedSearch && debouncedSearch.length >= 2 ? debouncedSearch : undefined;
@@ -43,7 +47,12 @@ export default function AdminDistributorsPage() {
   if (usedFilter === 'used') queryParams.used = true;
   if (usedFilter === 'unused') queryParams.used = false;
 
-  const { data, isLoading, error } = useGetDistributorCodesQuery(queryParams);
+  const { data, isLoading, isFetching, error, refetch } = useGetDistributorCodesQuery(queryParams);
+  const [loadCodes] = adminApi.endpoints.getDistributorCodes.useLazyQuery();
+  const fetchAllCodes = () => fetchAllPages(async (pageNo, size) => {
+    const result = await loadCodes({ ...queryParams, page: pageNo, per_page: size }).unwrap();
+    return { rows: result.data as DistributorCode[], total: result.meta?.total };
+  }, 100);
   const { data: stats } = useGetDistributorCodeStatsQuery();
 
   const codes: DistributorCode[] = data?.data || [];
@@ -167,7 +176,17 @@ export default function AdminDistributorsPage() {
         {isLoading ? (
           <div style={{ textAlign: 'center', padding: 48 }}><Spin size="large" /></div>
         ) : (
-          <Table
+          <AdminTable<DistributorCode>
+            tableId="distributor-codes"
+            itemName="codes"
+            onRefresh={refetch}
+            fetchAll={fetchAllCodes}
+            loading={isFetching}
+            exportValues={{
+              creator: (code) => code.creator ? `${code.creator.name ?? ''} <${code.creator.email}>` : code.createdBy,
+              status: (code) => (code.used ? 'used' : code.expiresAt && new Date(code.expiresAt) < new Date() ? 'expired' : 'active'),
+              usedBy: (code) => code.usedByUser ? `${code.usedByUser.name ?? ''} <${code.usedByUser.email}>` : '',
+            }}
             dataSource={codes}
             columns={columns}
             rowKey="id"
@@ -179,8 +198,11 @@ export default function AdminDistributorsPage() {
               current: page,
               pageSize: perPage,
               total: data?.meta?.total || 0,
-              onChange: setPage,
-              showSizeChanger: false,
+              onChange: (next, size) => {
+                if (size !== perPage) { setPerPage(size); setPage(1); } else setPage(next);
+              },
+              showSizeChanger: true,
+              pageSizeOptions: [20, 50, 100],
               showTotal: (total) => `Total ${total} codes`,
             }}
           />

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, Drawer, Form, Input, InputNumber, Popconfirm, Select, Space, Switch, Table, Tag, Typography, message } from 'antd';
+import { Button, Drawer, Form, Input, InputNumber, Popconfirm, Select, Space, Switch, Tag, Typography, message } from 'antd';
+import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import {
   type ContentBlock,
@@ -42,7 +43,7 @@ function nullIfEmpty(value?: string): string | null {
 }
 
 export default function AdminContentBlocksPage() {
-  const { data: blocks = [], isLoading } = useGetContentBlocksQuery();
+  const { data: blocks = [], isLoading, refetch } = useGetContentBlocksQuery();
   const [createBlock] = useCreateContentBlockMutation();
   const [updateBlock] = useUpdateContentBlockMutation();
   const [deleteBlock] = useDeleteContentBlockMutation();
@@ -117,6 +118,14 @@ export default function AdminContentBlocksPage() {
     }
   };
 
+  const blockBulkActions: BulkAction<ContentBlock>[] = [
+    {
+      key: 'delete', label: 'Delete', icon: <DeleteOutlined />, danger: true,
+      confirm: 'Delete {n} content sections? This cannot be undone.',
+      run: (row) => deleteBlock(row.id).unwrap(),
+    },
+  ];
+
   return <div>
     <Space direction="vertical" size={4} style={{ marginBottom: 24 }}>
       <Title level={2} style={{ margin: 0 }}>Editable sections</Title>
@@ -126,17 +135,27 @@ export default function AdminContentBlocksPage() {
       Add section
     </Button>
 
-    <Table
+    <AdminTable<ContentBlock>
+      tableId="content-blocks"
+      itemName="sections"
+      bulkActions={blockBulkActions}
+      onRefresh={refetch}
+      exportValues={{
+        section: (row) => row.title || row.key,
+        page: (row) => `${row.page} / ${row.section}`,
+        cards: (row) => row.items.length,
+        status: (row) => (row.isPublished ? 'Published' : 'Draft'),
+      }}
       loading={isLoading}
       rowKey="id"
       dataSource={blocks}
       pagination={{ pageSize: 12 }}
       columns={[
-        { title: 'Section', render: (_: unknown, row: ContentBlock) => <Space direction="vertical" size={0}><Text strong>{row.title || row.key}</Text><Text type="secondary">{row.page} / {row.section}</Text></Space> },
-        { title: 'Type', dataIndex: 'kind', render: (kind: ContentBlockKind) => <Tag color={kind === 'grid' ? 'blue' : 'purple'}>{kind.replace('_', ' ')}</Tag> },
-        { title: 'Cards', render: (_: unknown, row: ContentBlock) => row.items.length },
-        { title: 'Status', render: (_: unknown, row: ContentBlock) => row.isPublished ? <Tag color="success">Published</Tag> : <Tag>Draft</Tag> },
-        { title: '', render: (_: unknown, row: ContentBlock) => <Space><Button icon={<EditOutlined />} onClick={() => openEditor(row)}>Edit</Button><Popconfirm title="Delete this content section?" onConfirm={() => deleteBlock(row.id).unwrap().catch((error) => message.error(extractErrorMessage(error)))}><Button danger icon={<DeleteOutlined />} /></Popconfirm></Space> },
+        { title: 'Section', key: 'section', render: (_: unknown, row: ContentBlock) => <Space direction="vertical" size={0}><Text strong>{row.title || row.key}</Text><Text type="secondary">{row.page} / {row.section}</Text></Space> },
+        { title: 'Type', key: 'kind', dataIndex: 'kind', render: (kind: ContentBlockKind) => <Tag color={kind === 'grid' ? 'blue' : 'purple'}>{kind.replace('_', ' ')}</Tag> },
+        { title: 'Cards', key: 'cards', render: (_: unknown, row: ContentBlock) => row.items.length },
+        { title: 'Status', key: 'status', render: (_: unknown, row: ContentBlock) => row.isPublished ? <Tag color="success">Published</Tag> : <Tag>Draft</Tag> },
+        { title: '', key: 'actions', render: (_: unknown, row: ContentBlock) => <Space><Button icon={<EditOutlined />} onClick={() => openEditor(row)}>Edit</Button><Popconfirm title="Delete this content section?" onConfirm={() => deleteBlock(row.id).unwrap().catch((error) => message.error(extractErrorMessage(error)))}><Button danger icon={<DeleteOutlined />} /></Popconfirm></Space> },
       ]}
     />
 

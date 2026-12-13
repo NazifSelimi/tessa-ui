@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useUrlState } from '@/shared/hooks/useUrlState';
 import {
-  Typography, Table, Tag, Select, Input, Space, Card, Button, Modal,
+  Typography, Tag, Select, Input, Space, Card, Button, Modal,
   Descriptions, App,
 } from 'antd';
 import {
@@ -11,7 +11,11 @@ import {
   ExclamationCircleOutlined,
 } from '@ant-design/icons';
 import type { StylistRequest } from '@/types';
+import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
+import { usePersistedPageSize } from '@/components/admin/adminTablePrefs';
+import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import {
+  adminApi,
   useGetStylistRequestsQuery,
   useApproveStylistRequestMutation,
   useRejectStylistRequestMutation,
@@ -47,12 +51,17 @@ export default function AdminStylistRequestsPage({ embedded = false }: { embedde
   const searchQuery = debouncedSearch && debouncedSearch.length >= 2 ? debouncedSearch : undefined;
 
   // RTK Query
-  const { data, isLoading } = useGetStylistRequestsQuery({
-    page: currentPage,
-    per_page: 10,
+  const [perPage, setPerPage] = usePersistedPageSize('stylist-requests', 10);
+  const listParams = {
     status: statusFilter === 'all' ? undefined : statusFilter,
     search: searchQuery,
-  });
+  };
+  const { data, isLoading, isFetching, refetch } = useGetStylistRequestsQuery({ ...listParams, page: currentPage, per_page: perPage });
+  const [loadRequests] = adminApi.endpoints.getStylistRequests.useLazyQuery();
+  const fetchAllRequests = () => fetchAllPages(async (pageNo, size) => {
+    const result = await loadRequests({ ...listParams, page: pageNo, per_page: size }).unwrap();
+    return { rows: result.data, total: result.meta?.total };
+  }, 100);
 
   const [approveStylist, { isLoading: isApproving }] = useApproveStylistRequestMutation();
   const [rejectStylist, { isLoading: isRejecting }] = useRejectStylistRequestMutation();
@@ -65,6 +74,21 @@ export default function AdminStylistRequestsPage({ embedded = false }: { embedde
     if (record.isApproved === true || record.status === 'approved') return 'approved';
     return 'pending';
   };
+
+  const bulkActions: BulkAction<StylistRequest>[] = [
+    {
+      key: 'approve', label: 'Approve', icon: <CheckOutlined />,
+      confirm: 'Approve {n} pending requests? They become business accounts.',
+      applies: (request) => getStatus(request) === 'pending',
+      run: (request) => approveStylist(String(request.id)).unwrap(),
+    },
+    {
+      key: 'reject', label: 'Reject', icon: <CloseOutlined />, danger: true,
+      confirm: 'Reject {n} pending requests (no reason given)?',
+      applies: (request) => getStatus(request) === 'pending',
+      run: (request) => rejectStylist({ id: String(request.id) }).unwrap(),
+    },
+  ];
 
   const handleApprove = (requestId: string) => {
     modal.confirm({
@@ -232,21 +256,38 @@ export default function AdminStylistRequestsPage({ embedded = false }: { embedde
       </div>
 
       <Card>
-        <Table
+        <AdminTable<StylistRequest>
+          tableId="stylist-requests"
+          itemName="requests"
+          onRefresh={refetch}
+          fetchAll={fetchAllRequests}
+          bulkActions={bulkActions}
+          contacts={(request) => ({ phone: request.saloonPhone, email: request.userEmail })}
+          exportValues={{
+            applicant: (request) => request.userName,
+            email: (request) => request.userEmail,
+            salon: (request) => request.saloonName,
+            city: (request) => request.saloonCity,
+            phone: (request) => request.saloonPhone,
+            status: (request) => getStatus(request),
+          }}
           dataSource={requests}
           columns={columns}
           rowKey="id"
-          loading={isLoading}
+          loading={isLoading || isFetching}
           onRow={(record) => ({
             onClick: () => setSelectedRequest(record),
             style: { cursor: 'pointer' },
           })}
           pagination={{
             current: currentPage,
-            pageSize: pagination?.per_page ?? 10,
+            pageSize: perPage,
             total: pagination?.total ?? 0,
-            onChange: setCurrentPage,
-            showSizeChanger: false,
+            onChange: (next, size) => {
+              if (size !== perPage) { setPerPage(size); setCurrentPage(1); } else setCurrentPage(next);
+            },
+            showSizeChanger: true,
+            pageSizeOptions: [10, 20, 50, 100],
           }}
         />
       </Card>

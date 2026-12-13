@@ -8,9 +8,9 @@ import { useMemo, useState } from 'react';
 import { useClashWarnings } from '@/features/admin/useClashWarnings';
 import dayjs, { type Dayjs } from 'dayjs';
 import {
-  App, Button, Card, DatePicker, Dropdown, Input, InputNumber, Modal, Popconfirm, Segmented, Select, Space, Switch, Table, Tag, Tooltip, Typography,
+  App, Button, Card, DatePicker, Input, InputNumber, Modal, Popconfirm, Segmented, Select, Space, Switch, Tag, Tooltip, Typography,
 } from 'antd';
-import { CopyOutlined, DeleteOutlined, DownOutlined, EditOutlined, PlusOutlined, SearchOutlined, StarFilled, StarOutlined } from '@ant-design/icons';
+import { CopyOutlined, DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined, StarFilled, StarOutlined } from '@ant-design/icons';
 import {
   useBulkBundlesMutation, useDeleteBundleMutation, useGetAdminBundlesQuery, useUpdateBundleMutation,
   type BundleBulkAction,
@@ -19,6 +19,7 @@ import type { BundleAudience, StoreBundle } from '@/types';
 import { extractErrorMessage } from '@/shared/utils/error';
 import { formatDate } from '@/shared/utils/formatDate';
 import PricingSettingsCard from '@/components/PricingSettingsCard';
+import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
 import { BundlePictureThumb } from '@/features/admin/BundlePicture';
 import BundleEditorDrawer from '@/features/admin/BundleEditorDrawer';
 import { AUDIENCES, toApiDate } from '@/features/admin/bundleOptions';
@@ -46,7 +47,7 @@ const ruleSummary = (bundle: StoreBundle) => (bundle.promotionType === 'mix_matc
 export default function AdminBundlesPage() {
   const { message } = App.useApp();
   const showClashWarnings = useClashWarnings();
-  const { data: bundles = [], isLoading } = useGetAdminBundlesQuery();
+  const { data: bundles = [], isLoading, refetch } = useGetAdminBundlesQuery();
   const [updateBundle, { isLoading: updating }] = useUpdateBundleMutation();
   const [deleteBundle] = useDeleteBundleMutation();
   const [bulkBundles, { isLoading: bulkBusy }] = useBulkBundlesMutation();
@@ -57,7 +58,9 @@ export default function AdminBundlesPage() {
   const [status, setStatus] = useState<Status | 'all'>('all');
   const [audience, setAudience] = useState<BundleAudience | 'any'>('any');
   const [picture, setPicture] = useState<'any' | 'with' | 'without'>('any');
+  // Offers the open bulk dialog will change (picked in the table's selection bar).
   const [selected, setSelected] = useState<string[]>([]);
+  const [clearSelection, setClearSelection] = useState<(() => void) | null>(null);
   // Bulk change that needs a value (audience / discount / end date).
   const [bulkAsk, setBulkAsk] = useState<null | 'audience' | 'discount' | 'ends_at'>(null);
   const [bulkValue, setBulkValue] = useState<string | number | Dayjs | null>(null);
@@ -90,12 +93,12 @@ export default function AdminBundlesPage() {
     }
   };
 
-  const runBulk = async (action: BundleBulkAction, value?: string | number | null) => {
+  const runBulk = async (action: BundleBulkAction, value?: string | number | null, ids: string[] = selected) => {
     try {
-      const result = await bulkBundles({ ids: selected, action, value }).unwrap();
+      const result = await bulkBundles({ ids, action, value }).unwrap();
       message.success(`${result.updated} offers ${action === 'delete' ? 'deleted' : 'updated'}`);
       showClashWarnings(result.clashWarnings);
-      if (action === 'delete') setSelected([]);
+      if (action === 'delete') { setSelected([]); clearSelection?.(); }
       setBulkAsk(null);
       setBulkValue(null);
     } catch (error) {
@@ -110,28 +113,36 @@ export default function AdminBundlesPage() {
     return undefined;
   };
 
-  const bulkMenu = {
-    items: [
-      { key: 'activate', label: 'Make live' },
-      { key: 'deactivate', label: 'Make draft (hide)' },
-      { key: 'feature', label: 'Feature on shop' },
-      { key: 'unfeature', label: 'Stop featuring' },
-      { type: 'divider' as const },
-      { key: 'audience', label: 'Change who sees them…' },
-      { key: 'discount', label: 'Change % discount…' },
-      { key: 'ends_at', label: 'Change end date…' },
-      { type: 'divider' as const },
-      { key: 'delete', label: 'Delete…', danger: true },
-    ],
-    onClick: ({ key }: { key: string }) => {
-      if (key === 'audience' || key === 'discount' || key === 'ends_at') { setBulkValue(null); setBulkAsk(key); return; }
-      if (key === 'delete') {
-        Modal.confirm({ title: `Delete ${selected.length} offers?`, content: 'Their pictures are removed too. This cannot be undone.', okText: 'Delete', okButtonProps: { danger: true }, onOk: () => runBulk('delete') });
-        return;
-      }
-      void runBulk(key as BundleBulkAction);
+  // One server request for all picked offers (POST bulk), not one per offer.
+  const bulkActions: BulkAction<StoreBundle>[] = [
+    {
+      key: 'change', label: 'Change selected',
+      choices: [
+        { value: 'activate', label: 'Make live' },
+        { value: 'deactivate', label: 'Make draft (hide)' },
+        { value: 'feature', label: 'Feature on shop' },
+        { value: 'unfeature', label: 'Stop featuring' },
+        { value: 'audience', label: 'Change who sees them…' },
+        { value: 'discount', label: 'Change % discount…' },
+        { value: 'ends_at', label: 'Change end date…' },
+      ],
+      onClick: (rows, { clear }, key) => {
+        const ids = rows.map((row) => String(row.id));
+        setSelected(ids);
+        setClearSelection(() => clear);
+        if (key === 'audience' || key === 'discount' || key === 'ends_at') { setBulkValue(null); setBulkAsk(key); return undefined; }
+        return runBulk(key as BundleBulkAction, undefined, ids);
+      },
     },
-  };
+    {
+      key: 'delete', label: 'Delete', icon: <DeleteOutlined />, danger: true,
+      confirm: 'Delete {n} offers? Their pictures are removed too. This cannot be undone.',
+      onClick: async (rows, { clear }) => {
+        await runBulk('delete', undefined, rows.map((row) => String(row.id)));
+        clear();
+      },
+    },
+  ];
 
   return (
     <div>
@@ -161,58 +172,60 @@ export default function AdminBundlesPage() {
           </Space>
           <Button type="primary" icon={<PlusOutlined />} onClick={() => openEditor()}>Create offer</Button>
         </Space>
-        {selected.length > 0 && (
-          <Space wrap style={{ marginTop: 12 }}>
-            <Text strong>{selected.length} selected</Text>
-            <Dropdown menu={bulkMenu} trigger={['click']}>
-              <Button loading={bulkBusy}>Change selected <DownOutlined /></Button>
-            </Dropdown>
-            <Button type="link" onClick={() => setSelected([])}>Clear</Button>
-          </Space>
-        )}
       </Card>
 
-      <Table<StoreBundle>
-        loading={isLoading}
+      <AdminTable<StoreBundle>
+        tableId="bundles"
+        itemName="offers"
+        onRefresh={refetch}
+        bulkActions={bulkActions}
+        exportValues={{
+          name: (row) => row.name,
+          audience: (row) => AUDIENCES.find((item) => item.value === row.audience)?.label ?? row.audience,
+          deal: (row) => ruleSummary(row),
+          runs: (row) => `${statusOf(row)} ${row.startsAt ? formatDate(row.startsAt) : 'now'} - ${row.endsAt ? formatDate(row.endsAt) : 'no end'}`,
+          live: (row) => row.isActive,
+          top: (row) => row.isFeatured,
+        }}
+        loading={isLoading || bulkBusy}
         rowKey="id"
         dataSource={visible}
-        rowSelection={{ selectedRowKeys: selected, onChange: (keys) => setSelected(keys.map(String)), preserveSelectedRowKeys: true }}
         pagination={{ defaultPageSize: 20, showSizeChanger: true, pageSizeOptions: [20, 50, 100, 200] }}
         scroll={{ x: 980 }}
         columns={[
-          { title: '', width: 64, render: (_, row) => <BundlePictureThumb bundle={row} /> },
+          { title: '', key: 'picture', width: 64, render: (_, row) => <BundlePictureThumb bundle={row} /> },
           {
-            title: 'Offer', dataIndex: 'name', sorter: (a, b) => a.name.localeCompare(b.name),
+            title: 'Offer', key: 'name', dataIndex: 'name', sorter: (a, b) => a.name.localeCompare(b.name),
             render: (name: string, row) => <Space direction="vertical" size={0}>
               <Button type="link" style={{ padding: 0, height: 'auto', fontWeight: 600, textAlign: 'left', whiteSpace: 'normal' }} onClick={() => openEditor(row)}>{name}</Button>
               <Text type="secondary" style={{ fontSize: 12 }}>{row.promotionType === 'mix_match' ? `${row.familyName ?? 'colour line'} · any shades · ${row.products.length} gift choices` : `${row.products.length} products · ${row.products.reduce((sum, item) => sum + item.quantity, 0)} pcs`}</Text>
             </Space>,
           },
           {
-            title: 'Who sees it', width: 150, filters: AUDIENCES.map((item) => ({ text: item.label, value: item.value })), onFilter: (value, row) => row.audience === value,
+            title: 'Who sees it', key: 'audience', width: 150, filters: AUDIENCES.map((item) => ({ text: item.label, value: item.value })), onFilter: (value, row) => row.audience === value,
             render: (_, row) => <Select size="small" value={row.audience} variant="borderless" style={{ width: 140 }} onChange={(value) => quick(row, { audience: value })}
               options={AUDIENCES.map((item) => ({ value: item.value, label: <Tag color={item.color} style={{ margin: 0 }}>{item.label}</Tag> }))} />,
           },
-          { title: 'Deal', width: 110, render: (_, row) => <Tag color={row.promotionType === 'bonus_items' ? 'gold' : 'blue'}>{ruleSummary(row)}</Tag> },
+          { title: 'Deal', key: 'deal', width: 110, render: (_, row) => <Tag color={row.promotionType === 'bonus_items' ? 'gold' : 'blue'}>{ruleSummary(row)}</Tag> },
           {
-            title: 'Runs', width: 170, sorter: (a, b) => dayjs(a.endsAt ?? '2100-01-01').valueOf() - dayjs(b.endsAt ?? '2100-01-01').valueOf(),
+            title: 'Runs', key: 'runs', width: 170, sorter: (a, b) => dayjs(a.endsAt ?? '2100-01-01').valueOf() - dayjs(b.endsAt ?? '2100-01-01').valueOf(),
             render: (_, row) => <Space direction="vertical" size={0}>
               <Tag color={STATUS_TAG[statusOf(row)].color}>{STATUS_TAG[statusOf(row)].label}</Tag>
               <Text type="secondary" style={{ fontSize: 12 }}>{row.startsAt ? formatDate(row.startsAt) : 'now'} → {row.endsAt ? formatDate(row.endsAt) : 'no end'}</Text>
             </Space>,
           },
           {
-            title: 'Live', width: 70, render: (_, row) => <Tooltip title={row.isActive ? 'Hide this offer (draft)' : 'Show this offer'}>
+            title: 'Live', key: 'live', width: 70, render: (_, row) => <Tooltip title={row.isActive ? 'Hide this offer (draft)' : 'Show this offer'}>
               <Switch size="small" checked={row.isActive} loading={updating} onChange={(checked) => quick(row, { is_active: checked })} />
             </Tooltip>,
           },
           {
-            title: 'Top', width: 60, render: (_, row) => <Tooltip title={row.isFeatured ? 'Featured first in the shop' : 'Feature first in the shop'}>
+            title: 'Top', key: 'top', width: 60, render: (_, row) => <Tooltip title={row.isFeatured ? 'Featured first in the shop' : 'Feature first in the shop'}>
               <Button type="text" icon={row.isFeatured ? <StarFilled style={{ color: '#e9b43a' }} /> : <StarOutlined />} onClick={() => quick(row, { is_featured: !row.isFeatured })} aria-label="Feature" />
             </Tooltip>,
           },
           {
-            title: '', width: 130, fixed: 'right', render: (_, row) => <Space size={4}>
+            title: '', key: 'actions', width: 130, fixed: 'right', render: (_, row) => <Space size={4}>
               <Tooltip title="Edit"><Button icon={<EditOutlined />} onClick={() => openEditor(row)} aria-label="Edit" /></Tooltip>
               <Tooltip title="Duplicate as a new draft"><Button icon={<CopyOutlined />} onClick={() => openEditor(row, true)} aria-label="Duplicate" /></Tooltip>
               <Popconfirm title="Delete this offer?" okText="Delete" okButtonProps={{ danger: true }} onConfirm={() => deleteBundle(row.id)}><Button danger icon={<DeleteOutlined />} aria-label="Delete" /></Popconfirm>

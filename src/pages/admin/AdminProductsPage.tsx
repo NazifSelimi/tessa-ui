@@ -3,12 +3,19 @@
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useUrlState } from '@/shared/hooks/useUrlState';
-import { Typography, Table, Button, Tag, Input, Space, Card, InputNumber, Select, Row, Col, App, Checkbox, Tooltip, Image } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
+import { Typography, Button, Tag, Input, Space, Card, InputNumber, Select, Row, Col, App, Checkbox, Tooltip, Image } from 'antd';
+import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
+import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
+import { usePersistedPageSize } from '@/components/admin/adminTablePrefs';
+import { fetchAllPages } from '@/components/admin/fetchAllPages';
+import { saveProduct } from '@/features/quickedit/api';
+import { useAppSelector } from '@/app/hooks';
+import { selectToken } from '@/features/auth/slice';
 import { useGetCategoriesQuery, useGetBrandsQuery, type VisibilityFilter } from '@/features/products/api';
 import { productVisibleTo } from '@/shared/utils/productVisibility';
 import AudienceTag from '@/features/admin/AudienceTag';
 import {
+  adminApi,
   useGetAllProductsQuery,
   useDeleteProductMutation,
 } from '@/features/admin/api';
@@ -18,7 +25,6 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { formatPrice } from '@/shared/utils/formatPrice';
 
 const { Title, Text } = Typography;
-const ITEMS_PER_PAGE = 20;
 const DEFAULT_MAX_PRICE = 1000000000;
 
 /** Work queues the dashboard to-do list links to (?queue=...). */
@@ -59,6 +65,8 @@ export default function AdminProductsPage() {
   const [workQueue, setWorkQueue] = useUrlState<WorkQueue>('queue', '', WORK_QUEUES);
   const [visibilityFilter, setVisibilityFilter] = useUrlState<'' | VisibilityFilter>('visibility', '', VISIBILITY_FILTERS);
   const [sortBy, setSortBy] = useUrlState('sort', 'name_asc');
+  const [pageSize, setPageSize] = usePersistedPageSize('products', 20);
+  const token = useAppSelector(selectToken);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
@@ -88,7 +96,7 @@ export default function AdminProductsPage() {
 
   const queryParams = useMemo(() => ({
     page,
-    perPage: ITEMS_PER_PAGE,
+    perPage: pageSize,
     search: searchQuery,
     category: category || undefined,
     brand: brand || undefined,
@@ -100,7 +108,7 @@ export default function AdminProductsPage() {
     visibility: visibilityFilter || undefined,
     price_status: workQueue === 'missing_price' ? 'missing' as const : undefined,
     stock: workQueue === 'low_stock' ? 'low' as const : workQueue === 'out_of_stock' ? 'out' as const : undefined,
-  }), [page, searchQuery, category, brand, sortBy, debouncedPriceRange, inStockOnly, reviewFilter, visibilityFilter, workQueue]);
+  }), [page, pageSize, searchQuery, category, brand, sortBy, debouncedPriceRange, inStockOnly, reviewFilter, visibilityFilter, workQueue]);
 
   const { data: categories = [] } = useGetCategoriesQuery();
   const { data: brands = [] } = useGetBrandsQuery();
@@ -124,6 +132,31 @@ export default function AdminProductsPage() {
   ].filter(Boolean).length;
 
   const [deleteProduct] = useDeleteProductMutation();
+  const [loadProducts] = adminApi.endpoints.getAllProducts.useLazyQuery();
+  const fetchAllProducts = () => fetchAllPages(async (pageNo, size) => {
+    const result = await loadProducts({ ...queryParams, page: pageNo, perPage: size }).unwrap();
+    return { rows: result.data, total: result.meta?.total };
+  }, 200);
+
+  const isHidden = (product: Product) => productVisibleTo(product).length === 0;
+  const bulkActions: BulkAction<Product>[] = [
+    {
+      key: 'hide', label: 'Hide', icon: <EyeInvisibleOutlined />,
+      confirm: 'Hide {n} products from everyone in the shop?',
+      applies: (product) => !isHidden(product),
+      run: (product) => saveProduct(token, Number(product.id), { visible: false }),
+    },
+    {
+      key: 'show', label: 'Show', icon: <EyeOutlined />,
+      applies: (product) => isHidden(product),
+      run: (product) => saveProduct(token, Number(product.id), { visible: true }),
+    },
+    {
+      key: 'delete', label: 'Delete', icon: <DeleteOutlined />, danger: true,
+      confirm: 'Delete {n} products? This cannot be undone.',
+      run: (product) => deleteProduct(String(product.id)).unwrap(),
+    },
+  ];
 
   useEffect(() => {
     // Wait for the list: before it loads, a page restored from the address
@@ -545,7 +578,21 @@ export default function AdminProductsPage() {
       </Card>
 
       <Card>
-        <Table
+        <AdminTable<Product>
+          tableId="products"
+          itemName="products"
+          onRefresh={refetch}
+          fetchAll={fetchAllProducts}
+          bulkActions={bulkActions}
+          exportValues={{
+            product: (record) => record.name,
+            brand: (record) => (typeof record.brand === 'object' ? (record.brand as { name?: string } | null)?.name : record.brand),
+            category: (record) => (typeof record.category === 'object' ? (record.category as { name?: string } | null)?.name : record.category),
+            retailPrice: (record) => record.price,
+            stylistPrice: (record) => record.stylistPrice,
+            stock: (record) => record.quantity ?? 0,
+            access: (record) => (record.inReview ? 'In review' : productVisibleTo(record).join(' + ') || 'Hidden'),
+          }}
           dataSource={data?.data || []}
           columns={columns}
           rowKey="id"
@@ -556,10 +603,13 @@ export default function AdminProductsPage() {
           })}
           pagination={{
             current: page,
-            pageSize: ITEMS_PER_PAGE,
+            pageSize,
             total: totalProducts,
-            onChange: setPage,
-            showSizeChanger: false,
+            onChange: (next, size) => {
+              if (size !== pageSize) { setPageSize(size); setPage(1); } else setPage(next);
+            },
+            showSizeChanger: true,
+            pageSizeOptions: [20, 50, 100, 200],
             showTotal: (total) => `Total ${total} products`,
           }}
         />
