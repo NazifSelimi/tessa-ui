@@ -265,9 +265,6 @@ export default function ProductEditorModal({ open, product: editingProduct, onCl
       destroyOnClose
       footer={(_, { OkBtn, CancelBtn }) => (
         <Space>
-          {isEditing && (
-            <Button onClick={() => { close(); navigate(`/admin/catalog-images?product=${editingProduct.id}`); }}>All photos</Button>
-          )}
           <CancelBtn />
           <OkBtn />
         </Space>

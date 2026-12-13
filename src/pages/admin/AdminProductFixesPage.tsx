@@ -11,7 +11,7 @@ import ProductFixEditor, { type FixProduct } from '@/features/admin/ProductFixEd
 /**
  * "Fix products": every product with something to fix, most important first,
  * with a fast way to add photos (drop, paste or web address). Photos are only
- * ever added through the same admin upload as Image Review; nothing is
+ * ever added through the admin photo upload; nothing is
  * replaced or deleted here.
  */
 const API = import.meta.env.VITE_API_URL as string;

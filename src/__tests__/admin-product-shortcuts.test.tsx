@@ -23,12 +23,11 @@ describe('admin product shortcuts in the shop', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('gives admins add, edit, photos and delete', async () => {
+  it('gives admins add, edit and delete', async () => {
     auth.isAdmin = true;
     await renderControls();
     expect(await screen.findByRole('button', { name: 'Edit Botugen 1000ml' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Delete Botugen 1000ml' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Photos of Botugen 1000ml' }).getAttribute('href')).toBe('/admin/catalog-images?product=7');
     expect(screen.getByRole('button', { name: /Add product/ })).toBeTruthy();
     // The product page bar also edits price and stock in place.
     expect(screen.getByText('Price')).toBeTruthy();

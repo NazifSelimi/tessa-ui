@@ -161,7 +161,7 @@ export default function ProductPhotoTab({ products, loading, active }: Props) {
                 <Alert
                   type="success"
                   showIcon
-                  message={<>Added to {added.name}. <Link to={`/admin/catalog-images?product=${added.id}`}>Open its photos</Link> to choose the main one.</>}
+                  message={<>Added to {added.name}.</>}
                 />
               )}
             </Space>

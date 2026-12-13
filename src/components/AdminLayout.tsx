@@ -71,7 +71,6 @@ const pageTitles: Record<string, string> = {
   '/admin/content-blocks': 'Editable Sections',
   '/admin/product-fixes': 'Fix products',
   '/admin/query': 'Query tool',
-  '/admin/catalog-images': 'Image Review',
   '/admin/catalogue-review': 'Supplier list (old)',
   '/admin/hair-quiz': 'Hair Quiz',
   '/admin/studio': 'Post Studio',
@@ -148,7 +147,6 @@ export default function AdminLayout() {
     { key: '/admin/content-blocks', icon: <LayoutOutlined />, label: <Link to="/admin/content-blocks">Editable Sections</Link> },
     { key: '/admin/product-fixes', icon: <ToolOutlined />, label: <Link to="/admin/product-fixes">Fix products</Link> },
     { key: '/admin/query', icon: <FilterOutlined />, label: <Link to="/admin/query">Query tool</Link> },
-    { key: '/admin/catalog-images', icon: <PictureOutlined />, label: <Link to="/admin/catalog-images">Image Review</Link> },
     { key: '/admin/catalogue-review', icon: <AuditOutlined />, label: <Link to="/admin/catalogue-review">Supplier list (old)</Link> },
     { key: '/admin/hair-quiz', icon: <ExperimentOutlined />, label: <Link to="/admin/hair-quiz">Hair Quiz</Link> },
     { key: '/admin/distributors', icon: <TeamOutlined />, label: <Link to="/admin/distributors">Distributors</Link> },
@@ -165,7 +163,7 @@ export default function AdminLayout() {
       { label: 'Offers & codes', keys: ['/admin/bundles', '/admin/coupons', '/admin/referrals'] },
       { label: 'Marketing', keys: ['/admin/studio', '/admin/emails', '/admin/messages'] },
       { label: 'Accounts', keys: ['/admin/users', '/admin/stylist-requests', '/admin/distributors'] },
-      { label: 'Shop content', keys: ['/admin/categories', '/admin/content-blocks', '/admin/catalog-images', '/admin/hair-quiz', '/admin/catalogue-review'] },
+      { label: 'Shop content', keys: ['/admin/categories', '/admin/content-blocks', '/admin/hair-quiz', '/admin/catalogue-review'] },
       { label: 'Settings', keys: ['/admin/business', '/admin/features'] },
     ];
     const byKey = new Map(menuItems.map((item) => [item.key, item]));

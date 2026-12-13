@@ -256,7 +256,6 @@ export default function AdminProductsPage() {
       render: (_: unknown, record: Product) => (
         <Space onClick={(e) => e.stopPropagation()}>
           <Button type="text" icon={<EditOutlined />} onClick={() => handleEdit(record)}>Edit</Button>
-          <Link to={`/admin/catalog-images?product=${record.id}`}>Images</Link>
           <Button type="text" aria-label={`Delete ${record.name}`} danger icon={<DeleteOutlined />} onClick={() => handleDelete(record.id)} />
         </Space>
       ),
