@@ -30,7 +30,8 @@ const statusOptions = [
   { value: 'rejected', label: 'Rejected' },
 ];
 
-export default function AdminStylistRequestsPage() {
+/** `embedded`: shown inside the Business applications tabs, which carry the page title. */
+export default function AdminStylistRequestsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { message, modal } = App.useApp();
   const [search, setSearch] = useUrlState('search', '');
   const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
@@ -206,7 +207,7 @@ export default function AdminStylistRequestsPage() {
     <div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <Title level={2} style={{ margin: 0 }}>Stylist Requests</Title>
+          {!embedded && <Title level={2} style={{ margin: 0 }}>Stylist Requests</Title>}
           <Text type="secondary">
             {pagination?.total ?? 0} total requests
             {pendingCount > 0 && <Tag color="orange" style={{ marginLeft: 8 }}>{pendingCount} pending</Tag>}

@@ -16,7 +16,7 @@ const links = [
   { to: '/admin/reports', label: 'Sales reports', icon: TrendingUp },
   { to: '/admin/users', label: 'Users', icon: Users },
   { to: '/admin/stylist-requests', label: 'Business applications', icon: UserCheck },
-  { to: '/admin/stylist-invitations', label: 'Business invitations', icon: QrCode },
+  { to: '/admin/stylist-requests?tab=invitations', label: 'Business invitations', icon: QrCode },
   { to: '/admin/coupons', label: 'Coupons', icon: Tag },
   { to: '/admin/referrals', label: 'Referral codes', icon: Share2 },
   { to: '/admin/emails', label: 'Emails', icon: Mail },

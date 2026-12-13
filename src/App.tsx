@@ -49,8 +49,7 @@ const AdminUsersPage = lazyWithReload(() => import('./pages/admin/AdminUsersPage
 const AdminCouponsPage = lazyWithReload(() => import('./pages/admin/AdminCouponsPage'));
 const AdminCategoriesPage = lazyWithReload(() => import('./pages/admin/AdminCategoriesPage'));
 const AdminDistributorsPage = lazyWithReload(() => import('./pages/admin/AdminDistributorsPage'));
-const AdminStylistRequestsPage = lazyWithReload(() => import('./pages/admin/AdminStylistRequestsPage'));
-const AdminStylistInvitationsPage = lazyWithReload(() => import('./pages/admin/AdminStylistInvitationsPage'));
+const AdminBusinessApplicationsPage = lazyWithReload(() => import('./pages/admin/AdminBusinessApplicationsPage'));
 const AdminBundlesPage = lazyWithReload(() => import('./pages/admin/AdminBundlesPage'));
 const AdminContentBlocksPage = lazyWithReload(() => import('./pages/admin/AdminContentBlocksPage'));
 const AdminCatalogImagesPage = lazyWithReload(() => import('./pages/admin/ProductImagesWorkspace'));
@@ -255,8 +254,9 @@ function App() {
                 <Route path="/admin/categories" element={<AdminCategoriesPage />} />
                 <Route path="/admin/referrals" element={<FeatureGate feature="referrals" fallback="/admin/features"><AdminReferralsPage /></FeatureGate>} />
                 <Route path="/admin/distributors" element={<FeatureGate feature="distributors" fallback="/admin/features"><AdminDistributorsPage /></FeatureGate>} />
-                <Route path="/admin/stylist-requests" element={<AdminStylistRequestsPage />} />
-                <Route path="/admin/stylist-invitations" element={<FeatureGate feature="stylist_invitations" fallback="/admin/features"><AdminStylistInvitationsPage /></FeatureGate>} />
+                <Route path="/admin/stylist-requests" element={<AdminBusinessApplicationsPage />} />
+                {/* Invitations are a tab of Business applications now; old links still work. */}
+                <Route path="/admin/stylist-invitations" element={<Navigate to="/admin/stylist-requests?tab=invitations" replace />} />
                 <Route path="/admin/bundles" element={<FeatureGate feature="bundles" fallback="/admin/features"><AdminBundlesPage /></FeatureGate>} />
                 <Route path="/admin/content-blocks" element={<FeatureGate feature="content_blocks" fallback="/admin/features"><AdminContentBlocksPage /></FeatureGate>} />
                 <Route path="/admin/catalog-images" element={<FeatureGate feature="image_review" fallback="/admin/features"><AdminCatalogImagesPage /></FeatureGate>} />

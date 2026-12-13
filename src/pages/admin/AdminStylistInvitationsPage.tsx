@@ -108,7 +108,8 @@ ${url}
 Со профилот гледате салонски цени и актуелни салонски понуди и нарачувате директно.${offersLine}`;
 };
 
-export default function AdminStylistInvitationsPage() {
+/** `embedded`: shown inside the Business applications tabs, which carry the page title. */
+export default function AdminStylistInvitationsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { token } = useAuth();
   const { data: liveOffers = [] } = useGetBundlesQuery();
   const offers = { count: liveOffers.length, until: offersEndLabel(liveOffers, 'mk') };
@@ -266,7 +267,7 @@ export default function AdminStylistInvitationsPage() {
 
   return (
     <div style={{ maxWidth: 1080, margin: '0 auto' }}>
-      <Title level={2}><ScissorOutlined /> Stylist invitations</Title>
+      {!embedded && <Title level={2}><ScissorOutlined /> Stylist invitations</Title>}
       <Paragraph type="secondary">Create a one-time account setup link. Enter only the contact and business details you have; the stylist will be asked for the rest during activation.</Paragraph>
       <Row gutter={[24, 24]}>
         <Col xs={24} lg={14}>
