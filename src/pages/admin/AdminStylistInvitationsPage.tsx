@@ -39,9 +39,35 @@ interface InvitationRow {
   city: string | null;
   business_name: string | null;
   business_city: string | null;
-  status: 'pending' | 'activated' | 'expired' | 'revoked';
+  status: InvitationStatus;
   expires_at: string;
+  activated_at?: string | null;
+  /** What the salon did after activating; null until activated. */
+  activity?: InvitationActivity | null;
 }
+
+type InvitationStatus = 'pending' | 'activated' | 'expired' | 'revoked';
+
+interface InvitationActivity {
+  user_id: number;
+  google: boolean;
+  account_deleted: boolean;
+  /** Orders that were not cancelled. */
+  orders: number;
+  orders_total: number;
+  last_order_at: string | null;
+  cart_items: number;
+  last_seen_at: string | null;
+}
+
+const STATUS_LABELS: Record<InvitationStatus, string> = {
+  activated: 'Activated',
+  pending: 'Waiting',
+  expired: 'Expired',
+  revoked: 'Revoked',
+};
+
+const formatDenars = (value: number) => `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value)} ден`;
 
 interface InvitationMeta {
   current_page: number;
@@ -50,6 +76,7 @@ interface InvitationMeta {
   last_page: number;
   /** Every city with its number of invitations; '(none)' = no city. */
   cities?: Array<{ name: string; count: number }>;
+  status_counts?: Record<InvitationStatus, number>;
 }
 
 
@@ -94,11 +121,13 @@ export default function AdminStylistInvitationsPage() {
   const [search, setSearch] = useState('');
   /** City filter; undefined = all cities. */
   const [city, setCity] = useState<string | undefined>(undefined);
+  /** Status filter; undefined = every status. */
+  const [status, setStatus] = useState<InvitationStatus | undefined>(undefined);
 
-  const loadInvitations = async (page = invitationMeta.current_page, cityFilter: string | undefined = city) => {
+  const loadInvitations = async (page = invitationMeta.current_page, cityFilter: string | undefined = city, statusFilter: InvitationStatus | undefined = status) => {
     setLoadingInvitations(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/v1/admin/stylist-invitations?page=${page}&per_page=25${search.trim() ? `&search=${encodeURIComponent(search.trim())}` : ''}${cityFilter ? `&city=${encodeURIComponent(cityFilter)}` : ''}`, {
+      const response = await fetch(`${API_BASE_URL}/v1/admin/stylist-invitations?page=${page}&per_page=25${search.trim() ? `&search=${encodeURIComponent(search.trim())}` : ''}${cityFilter ? `&city=${encodeURIComponent(cityFilter)}` : ''}${statusFilter ? `&status=${statusFilter}` : ''}`, {
         headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       });
       const payload = await response.json();
@@ -280,10 +309,22 @@ export default function AdminStylistInvitationsPage() {
         </Col>
       </Row>
       <Card
-        title={`Imported invitations (${invitationMeta.total})${city ? ` · ${city === '(none)' ? 'No city' : city}` : ''}`}
+        title={`Imported invitations (${invitationMeta.total})${status ? ` · ${STATUS_LABELS[status]}` : ''}${city ? ` · ${city === '(none)' ? 'No city' : city}` : ''}`}
         style={{ marginTop: 24 }}
         extra={(
           <Space>
+            <Select
+              allowClear
+              placeholder="All statuses"
+              value={status}
+              onChange={(value?: InvitationStatus) => { setStatus(value); void loadInvitations(1, city, value); }}
+              options={(Object.keys(STATUS_LABELS) as InvitationStatus[]).map((key) => ({
+                value: key,
+                label: `${STATUS_LABELS[key]}${invitationMeta.status_counts ? ` (${invitationMeta.status_counts[key]})` : ''}`,
+              }))}
+              style={{ width: 160 }}
+              aria-label="Filter by status"
+            />
             <Select
               allowClear
               showSearch
@@ -318,7 +359,30 @@ export default function AdminStylistInvitationsPage() {
             { title: 'City', key: 'city', width: 150, render: (_: unknown, record: InvitationRow) => record.business_city || record.city || 'Not provided' },
             { title: 'Salon', dataIndex: 'business_name', key: 'business_name', width: 190, render: (value: string | null) => value || 'Not provided' },
             { title: 'Status', dataIndex: 'status', key: 'status', width: 110, render: (status: InvitationRow['status']) => <Tag color={status === 'activated' ? 'green' : status === 'pending' ? 'blue' : 'red'}>{status}</Tag> },
-            { title: 'Expires', dataIndex: 'expires_at', key: 'expires_at', width: 130, render: (value: string) => formatDate(value) },
+            ...(status === 'activated' ? [] : [{ title: 'Expires', dataIndex: 'expires_at', key: 'expires_at', width: 130, render: (value: string) => formatDate(value) }]),
+            {
+              title: 'Activity',
+              key: 'activity',
+              width: 260,
+              render: (_: unknown, record: InvitationRow) => {
+                const activity = record.activity;
+                if (!activity) return <Typography.Text type="secondary">—</Typography.Text>;
+                return (
+                  <Space orientation="vertical" size={2}>
+                    <Space size={4} wrap>
+                      {record.activated_at && <Typography.Text type="secondary">Joined {formatDate(record.activated_at)}</Typography.Text>}
+                      {activity.google && <Tag color="blue">Google</Tag>}
+                      {activity.account_deleted && <Tag color="red">Account deleted</Tag>}
+                    </Space>
+                    {activity.orders > 0
+                      ? <Typography.Text strong>{activity.orders} {activity.orders === 1 ? 'order' : 'orders'} · {formatDenars(activity.orders_total)}{activity.last_order_at ? ` · last ${formatDate(activity.last_order_at)}` : ''}</Typography.Text>
+                      : <Typography.Text type="warning">No orders yet</Typography.Text>}
+                    {activity.cart_items > 0 && <Typography.Text>{activity.cart_items} in cart</Typography.Text>}
+                    <Typography.Text type="secondary">Last seen {activity.last_seen_at ? formatDate(activity.last_seen_at) : 'never'}</Typography.Text>
+                  </Space>
+                );
+              },
+            },
             { title: 'Actions', key: 'actions', width: 350, render: (_: unknown, record: InvitationRow) => record.status === 'activated' ? 'Account active' : <Space size="small"><Button size="small" type="primary" icon={<MessageOutlined />} onClick={() => void sendOnViber(record)}>Viber</Button><Button size="small" icon={<WhatsAppOutlined />} style={{ background: '#1fa855', borderColor: '#1fa855', color: '#fff' }} onClick={() => void sendOnWhatsApp(record)}>WhatsApp</Button><Button size="small" onClick={() => void reissueInvitation(record.id)}>New QR</Button><Popconfirm title="Revoke this activation link?" onConfirm={() => void revokeInvitation(record.id)} okText="Revoke" okButtonProps={{ danger: true }}><Button size="small" danger>Revoke</Button></Popconfirm></Space> },
           ]}
         />
