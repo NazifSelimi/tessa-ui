@@ -8,7 +8,7 @@ import { usePersistedPageSize } from '@/components/admin/adminTablePrefs';
 import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import { PlusOutlined, SearchOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { 
-  adminApi,
+  useLazyGetAllCouponsQuery,
   useGetAllCouponsQuery,
   useCreateCouponMutation,
   useUpdateCouponMutation,
@@ -55,7 +55,7 @@ export default function AdminCouponsPage() {
   // Only search if 2+ characters
   const searchQuery = debouncedSearch && debouncedSearch.length >= 2 ? debouncedSearch : undefined;
 
-  const [loadCoupons] = adminApi.endpoints.getAllCoupons.useLazyQuery();
+  const [loadCoupons] = useLazyGetAllCouponsQuery();
   const fetchAllCoupons = () => fetchAllPages(async (pageNo, size) => {
     const result = await loadCoupons({ page: pageNo, per_page: size, search: searchQuery, status: statusFilter === 'all' ? undefined : statusFilter }).unwrap();
     return { rows: result.data, total: result.meta?.total };

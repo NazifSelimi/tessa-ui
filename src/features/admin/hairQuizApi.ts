@@ -69,4 +69,4 @@ export const hairQuizApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetHairQuizProductsQuery, useUpdateHairQuizProductMutation, usePreviewHairQuizMutation } = hairQuizApi;
+export const { useGetHairQuizProductsQuery, useLazyGetHairQuizProductsQuery, useUpdateHairQuizProductMutation, usePreviewHairQuizMutation } = hairQuizApi;

@@ -14,8 +14,8 @@ import { useGetCategoriesQuery, useGetBrandsQuery, type VisibilityFilter } from 
 import { productVisibleTo } from '@/shared/utils/productVisibility';
 import AudienceTag from '@/features/admin/AudienceTag';
 import {
-  adminApi,
   useGetAllProductsQuery,
+  useLazyGetAllProductsQuery,
   useDeleteProductMutation,
 } from '@/features/admin/api';
 import ProductEditorModal from '@/features/admin/ProductEditorModal';
@@ -131,7 +131,7 @@ export default function AdminProductsPage() {
   ].filter(Boolean).length;
 
   const [deleteProduct] = useDeleteProductMutation();
-  const [loadProducts] = adminApi.endpoints.getAllProducts.useLazyQuery();
+  const [loadProducts] = useLazyGetAllProductsQuery();
   const fetchAllProducts = () => fetchAllPages(async (pageNo, size) => {
     const result = await loadProducts({ ...queryParams, page: pageNo, perPage: size }).unwrap();
     return { rows: result.data, total: result.meta?.total };

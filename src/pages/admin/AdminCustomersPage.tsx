@@ -15,7 +15,7 @@ import dayjs from 'dayjs';
 import { useAppSelector } from '@/app/hooks';
 import { selectToken } from '@/features/auth/slice';
 import { useDebounce } from '@/hooks/useDebounce';
-import { cleanCustomerParams, customersApi, useGetCustomersQuery, type Customer, type CustomerSort, type CustomersParams, type CustomerType } from '@/features/admin/customersApi';
+import { cleanCustomerParams, useGetCustomersQuery, useLazyGetCustomersQuery, type Customer, type CustomerSort, type CustomersParams, type CustomerType } from '@/features/admin/customersApi';
 import CustomerDrawer from '@/features/admin/CustomerDrawer';
 import { customerSegments, customerTypeColor, customerTypeLabel, formatDate, formatMkd, segmentParams, type CustomerSegment } from '@/features/admin/customerFormat';
 
@@ -54,7 +54,7 @@ export default function AdminCustomersPage() {
   }), [segment, filters, sort, debouncedSearch]);
 
   const { data, isFetching, error, refetch } = useGetCustomersQuery({ ...params, page, per_page: perPage });
-  const [loadCustomers] = customersApi.endpoints.getCustomers.useLazyQuery();
+  const [loadCustomers] = useLazyGetCustomersQuery();
   const fetchAllCustomers = () => fetchAllPages(async (pageNo, size) => {
     const result = await loadCustomers({ ...params, page: pageNo, per_page: size }).unwrap();
     return { rows: result.data, total: result.meta?.total };

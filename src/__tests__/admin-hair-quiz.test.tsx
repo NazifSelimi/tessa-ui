@@ -10,6 +10,7 @@ vi.mock('@/features/products/api', () => ({
 }));
 
 vi.mock('@/features/admin/hairQuizApi', () => ({
+  useLazyGetHairQuizProductsQuery: () => [vi.fn()],
   useGetHairQuizProductsQuery: () => ({
     data: {
       data: [{ id: 16, name: 'Bi Phase Oro Puro', brand: 'ORO THERAPY', category: 'Spray', quantity: 4, quizMode: 'auto', hairTypeIds: [1], hairConcernIds: [], image: null }],

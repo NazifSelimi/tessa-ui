@@ -10,7 +10,7 @@ import AdminTable from '@/components/admin/AdminTable';
 import { usePersistedPageSize } from '@/components/admin/adminTablePrefs';
 import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import {
-  adminApi,
+  useLazyGetDistributorCodesQuery,
   useGetDistributorCodesQuery,
   useGetDistributorCodeStatsQuery,
 } from '@/features/admin/api';
@@ -48,7 +48,7 @@ export default function AdminDistributorsPage() {
   if (usedFilter === 'unused') queryParams.used = false;
 
   const { data, isLoading, isFetching, error, refetch } = useGetDistributorCodesQuery(queryParams);
-  const [loadCodes] = adminApi.endpoints.getDistributorCodes.useLazyQuery();
+  const [loadCodes] = useLazyGetDistributorCodesQuery();
   const fetchAllCodes = () => fetchAllPages(async (pageNo, size) => {
     const result = await loadCodes({ ...queryParams, page: pageNo, per_page: size }).unwrap();
     return { rows: result.data as DistributorCode[], total: result.meta?.total };

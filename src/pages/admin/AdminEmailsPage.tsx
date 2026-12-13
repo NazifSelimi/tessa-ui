@@ -17,7 +17,7 @@ import {
 } from '@ant-design/icons';
 import { useGetAllProductsQuery } from '@/features/admin/api';
 import {
-  platformApi, useDeleteEmailLogMutation, useGetEmailAudienceMutation, useGetEmailCampaignsQuery, useGetEmailLogQuery, useGetEmailLogsQuery,
+  useLazyGetEmailLogsQuery, useDeleteEmailLogMutation, useGetEmailAudienceMutation, useGetEmailCampaignsQuery, useGetEmailLogQuery, useGetEmailLogsQuery,
   useGetEmailOverviewQuery, useGetEmailSettingsQuery, useGetEmailTemplatePreviewQuery, useGetEmailTemplatesQuery,
   useImportLegacyEmailsMutation, usePreviewEmailMutation, useRetryAllFailedEmailsMutation, useRetryEmailMutation,
   useSendEmailMutation, useSendTestEmailMutation, useUpdateEmailSettingsMutation, useFeature, useLazyGetDeliverabilityQuery,
@@ -70,7 +70,7 @@ function Outbox() {
   const [remove] = useDeleteEmailLogMutation();
   const [retryAll, { isLoading: retryingAll }] = useRetryAllFailedEmailsMutation();
   const [importLegacy, { isLoading: importing }] = useImportLegacyEmailsMutation();
-  const [loadLogs] = platformApi.endpoints.getEmailLogs.useLazyQuery();
+  const [loadLogs] = useLazyGetEmailLogsQuery();
   const fetchAllLogs = () => fetchAllPages(async (pageNo) => {
     const result = await loadLogs({ status: status || undefined, search: search || undefined, page: pageNo }).unwrap();
     return { rows: result.data, total: result.meta?.total };

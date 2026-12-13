@@ -7,8 +7,8 @@ import { SearchOutlined } from '@ant-design/icons';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useGetHairProfileOptionsQuery } from '@/features/products/api';
 import {
-  hairQuizApi,
   useGetHairQuizProductsQuery,
+  useLazyGetHairQuizProductsQuery,
   usePreviewHairQuizMutation,
   useUpdateHairQuizProductMutation,
   type HairQuizProduct,
@@ -55,7 +55,7 @@ export default function AdminHairQuizPage() {
     search: debouncedSearch || undefined, mode, tagged, stock, step, page, per_page: perPage,
   });
   const [updateProduct] = useUpdateHairQuizProductMutation();
-  const [loadQuizProducts] = hairQuizApi.endpoints.getHairQuizProducts.useLazyQuery();
+  const [loadQuizProducts] = useLazyGetHairQuizProductsQuery();
   const fetchAllQuizProducts = () => fetchAllPages(async (pageNo, size) => {
     const result = await loadQuizProducts({ search: debouncedSearch || undefined, mode, tagged, stock, step, page: pageNo, per_page: size }).unwrap();
     return { rows: result.data, total: result.meta?.total };

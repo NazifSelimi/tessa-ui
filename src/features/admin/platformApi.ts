@@ -312,7 +312,7 @@ export const {
   useRetryAllFailedEmailsMutation, useImportLegacyEmailsMutation, useGetEmailAudienceMutation, usePreviewEmailMutation,
   useSendEmailMutation, useGetEmailCampaignsQuery,
   useTrashOrderMutation, useRestoreOrderMutation, useForceDeleteOrderMutation,
-  useGetAiTokensQuery, useCreateAiTokenMutation, useRevokeAiTokenMutation,
+  useGetAiTokensQuery, useCreateAiTokenMutation, useRevokeAiTokenMutation, useLazyGetEmailLogsQuery,
 } = platformApi;
 
 /** Admin pages that belong to a switchable feature (hidden when it is off). */

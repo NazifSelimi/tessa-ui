@@ -7,7 +7,7 @@ import { SearchOutlined, DeleteOutlined, EyeOutlined, EditOutlined, UserSwitchOu
 import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
 import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import { 
-  adminApi,
+  useLazyGetAllUsersQuery,
   useGetAllUsersQuery, 
   useUpdateUserMutation,
   useDeleteUserMutation
@@ -60,7 +60,7 @@ export default function AdminUsersPage() {
 
   const [updateUser] = useUpdateUserMutation();
   const [deleteUser] = useDeleteUserMutation();
-  const [loadUsers] = adminApi.endpoints.getAllUsers.useLazyQuery();
+  const [loadUsers] = useLazyGetAllUsersQuery();
   const fetchAllUsers = () => fetchAllPages(async (pageNo, size) => {
     const result = await loadUsers({
       page: pageNo,

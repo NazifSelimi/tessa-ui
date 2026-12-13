@@ -11,7 +11,7 @@ import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
 import { usePersistedPageSize } from '@/components/admin/adminTablePrefs';
 import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import type { Order, OrderStatus } from '@/types';
-import { adminApi, useGetAllOrdersQuery, useUpdateOrderStatusMutation } from '@/features/admin/api';
+import { useGetAllOrdersQuery, useLazyGetAllOrdersQuery, useUpdateOrderStatusMutation } from '@/features/admin/api';
 import { useDebounce } from '@/hooks/useDebounce';
 import { formatPrice } from '@/shared/utils/formatPrice';
 import OrderDocumentButtons from '@/features/admin/OrderDocumentButtons';
@@ -64,7 +64,7 @@ export default function AdminOrdersPage() {
     trashed: view === 'trash' ? 'only' as const : undefined,
   };
   const { data, isLoading, isFetching, refetch } = useGetAllOrdersQuery({ ...listParams, page: currentPage, per_page: perPage });
-  const [loadOrders] = adminApi.endpoints.getAllOrders.useLazyQuery();
+  const [loadOrders] = useLazyGetAllOrdersQuery();
   const fetchAllOrders = () => fetchAllPages(async (pageNo, size) => {
     const result = await loadOrders({ ...listParams, page: pageNo, per_page: size }).unwrap();
     return { rows: result.data, total: result.meta?.total };

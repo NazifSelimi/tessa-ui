@@ -711,6 +711,12 @@ export const adminApi = baseApi.injectEndpoints({
 
 // Export hooks
 export const {
+  useLazyGetAllProductsQuery,
+  useLazyGetAllOrdersQuery,
+  useLazyGetAllUsersQuery,
+  useLazyGetAllCouponsQuery,
+  useLazyGetStylistRequestsQuery,
+  useLazyGetDistributorCodesQuery,
   useDeleteProductImageMutation,
   useGetDashboardStatsQuery,
   useGetAllUsersQuery,

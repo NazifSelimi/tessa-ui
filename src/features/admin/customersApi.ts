@@ -123,4 +123,4 @@ export const customersApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetCustomersQuery, useGetCustomerQuery, useUpdateCustomerNotesMutation } = customersApi;
+export const { useGetCustomersQuery, useLazyGetCustomersQuery, useGetCustomerQuery, useUpdateCustomerNotesMutation } = customersApi;

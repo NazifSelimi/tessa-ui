@@ -21,6 +21,7 @@ vi.mock('@/app/hooks', () => ({ useAppSelector: () => 'token' }));
 
 vi.mock('@/features/admin/customersApi', () => ({
   cleanCustomerParams: (params: object) => params,
+  useLazyGetCustomersQuery: () => [vi.fn()],
   useGetCustomersQuery: (params: unknown) => {
     listMock(params);
     return {

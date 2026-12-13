@@ -15,7 +15,7 @@ import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
 import { usePersistedPageSize } from '@/components/admin/adminTablePrefs';
 import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import {
-  adminApi,
+  useLazyGetStylistRequestsQuery,
   useGetStylistRequestsQuery,
   useApproveStylistRequestMutation,
   useRejectStylistRequestMutation,
@@ -57,7 +57,7 @@ export default function AdminStylistRequestsPage({ embedded = false }: { embedde
     search: searchQuery,
   };
   const { data, isLoading, isFetching, refetch } = useGetStylistRequestsQuery({ ...listParams, page: currentPage, per_page: perPage });
-  const [loadRequests] = adminApi.endpoints.getStylistRequests.useLazyQuery();
+  const [loadRequests] = useLazyGetStylistRequestsQuery();
   const fetchAllRequests = () => fetchAllPages(async (pageNo, size) => {
     const result = await loadRequests({ ...listParams, page: pageNo, per_page: size }).unwrap();
     return { rows: result.data, total: result.meta?.total };
