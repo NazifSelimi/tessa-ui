@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Typography, Button, Input, Space, Form, InputNumber, Select, Upload, Row, Col, App, Modal, Checkbox } from 'antd';
 import type { UploadFile, UploadProps } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
@@ -72,7 +71,6 @@ interface ProductEditorModalProps {
 /** Add/edit product form, shared by the admin Products page and the storefront admin controls. */
 export default function ProductEditorModal({ open, product: editingProduct, onClose, onSaved }: ProductEditorModalProps) {
   const { message } = App.useApp();
-  const navigate = useNavigate();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [swatchList, setSwatchList] = useState<UploadFile[]>([]);
   const [removeSwatch, setRemoveSwatch] = useState(false);

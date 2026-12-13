@@ -2,7 +2,7 @@ import { Suspense, useState, type MouseEvent } from 'react';
 import { lazyWithReload } from '@/shared/utils/chunkReload';
 import { Link, useNavigate } from 'react-router-dom';
 import { App, InputNumber } from 'antd';
-import { Check, Images, Megaphone, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Check, Megaphone, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useDeleteProductImageMutation, useDeleteProductMutation, useUpdateProductMutation } from '@/features/admin/api';
 import { useGetProductByIdQuery } from '@/features/products/api';
 import type { Product } from '@/types';

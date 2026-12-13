@@ -10,7 +10,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, App, Button, Card, Image, Modal, Select, Space, Switch, Tag, Typography, Upload } from 'antd';
 import { DownloadOutlined, EditOutlined, InboxOutlined, PlusOutlined } from '@ant-design/icons';
-import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import ProductPhotoEditor from './ProductPhotoEditor';
 
