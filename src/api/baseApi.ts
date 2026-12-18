@@ -17,6 +17,7 @@ import type { RootState } from '@/store/index';
 import { logWarn, logError } from '@/shared/utils/logger';
 import i18n from '@/i18n';
 import { notification } from 'antd';
+import { visitorId } from '@/shared/utils/visitorId';
 
 // The auth slice's logout action, by type: importing the slice here would form an
 // import cycle (slice -> auth api -> baseApi) that breaks whichever module loads first.
@@ -44,6 +45,9 @@ const baseQuery = fetchBaseQuery({
 
     // Send current locale to backend
     headers.set('Accept-Language', i18n.language || 'mk');
+
+    // Lets Admin -> Activity join a guest's steps to the account they sign in to.
+    headers.set('X-Visitor-Id', visitorId());
 
     // Don't set Content-Type here - let fetch handle it for FormData
     // headers.set('Content-Type', 'application/json');

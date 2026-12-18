@@ -40,6 +40,7 @@ import { ToolOutlined, FilterOutlined, EditOutlined,
   FilePdfOutlined,
   BarChartOutlined,
   WhatsAppOutlined,
+  HistoryOutlined,
 } from '@ant-design/icons';
 import { useAuth } from '@/hooks/useAuth';
 import { useGetDashboardStatsQuery } from '@/features/admin/api';
@@ -57,6 +58,7 @@ const pageTitles: Record<string, string> = {
   '/admin/import': 'Excel import',
   '/admin/orders': 'Orders',
   '/admin/users': 'Users',
+  '/admin/activity': 'Activity',
   '/admin/stylist-requests': 'Business applications',
   '/admin/stylist-invitations': 'Business invitations',
   '/admin/customers': 'Customers',
@@ -113,6 +115,7 @@ export default function AdminLayout() {
     { key: '/admin/documents', icon: <FilePdfOutlined />, label: <Link to="/admin/documents">PDF documents</Link> },
     { key: '/admin/reports', icon: <BarChartOutlined />, label: <Link to="/admin/reports">Sales reports</Link> },
     { key: '/admin/users', icon: <UserOutlined />, label: <Link to="/admin/users">Users</Link> },
+    { key: '/admin/activity', icon: <HistoryOutlined />, label: <Link to="/admin/activity">Activity</Link> },
     {
       key: '/admin/stylist-requests',
       icon: <ScissorOutlined />,
@@ -161,7 +164,7 @@ export default function AdminLayout() {
       { label: 'Sales & documents', keys: ['/admin/reports', '/admin/documents', '/admin/import'] },
       { label: 'Offers & codes', keys: ['/admin/bundles', '/admin/coupons', '/admin/referrals'] },
       { label: 'Marketing', keys: ['/admin/studio', '/admin/emails', '/admin/messages'] },
-      { label: 'Accounts', keys: ['/admin/users', '/admin/stylist-requests', '/admin/distributors'] },
+      { label: 'Accounts', keys: ['/admin/users', '/admin/activity', '/admin/stylist-requests', '/admin/distributors'] },
       { label: 'Shop content', keys: ['/admin/categories', '/admin/content-blocks', '/admin/hair-quiz', '/admin/catalogue-review'] },
       { label: 'Settings', keys: ['/admin/business', '/admin/features'] },
     ];

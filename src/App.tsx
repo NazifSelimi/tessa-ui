@@ -60,6 +60,7 @@ const AdminPostStudioPage = lazyWithReload(() => import('./pages/admin/AdminPost
 import FeatureGate from '@/shared/components/FeatureGate';
 import RouteTitle from '@/shared/components/RouteTitle';
 const AdminEmailsPage = lazyWithReload(() => import('./pages/admin/AdminEmailsPage'));
+const AdminActivityPage = lazyWithReload(() => import('./pages/admin/AdminActivityPage'));
 const AdminFeaturesPage = lazyWithReload(() => import('./pages/admin/AdminFeaturesPage'));
 const AdminBusinessPage = lazyWithReload(() => import('./pages/admin/AdminBusinessPage'));
 const StylistWorkspacePage = lazyWithReload(() => import('./pages/stylist/StylistWorkspacePage'));
@@ -264,6 +265,7 @@ function App() {
                 <Route path="/admin/hair-quiz" element={<FeatureGate feature="hair_quiz" fallback="/admin/features"><AdminHairQuizPage /></FeatureGate>} />
                 <Route path="/admin/studio" element={<FeatureGate feature="post_studio" fallback="/admin/features"><AdminPostStudioPage /></FeatureGate>} />
                 <Route path="/admin/emails" element={<AdminEmailsPage />} />
+                <Route path="/admin/activity" element={<AdminActivityPage />} />
                 <Route path="/admin/messages" element={<FeatureGate feature="messaging" fallback="/admin/features"><AdminMessagesPage /></FeatureGate>} />
                 <Route path="/admin/features" element={<AdminFeaturesPage />} />
                 <Route path="/admin/business" element={<AdminBusinessPage />} />

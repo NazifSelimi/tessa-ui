@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useUrlState } from '@/shared/hooks/useUrlState';
 import { Typography, Tag, Select, Input, Space, Card, Button, Popconfirm, Modal, Form, Descriptions, App, Alert, Divider } from 'antd';
-import { SearchOutlined, DeleteOutlined, EyeOutlined, EditOutlined, UserSwitchOutlined } from '@ant-design/icons';
+import { SearchOutlined, DeleteOutlined, EyeOutlined, EditOutlined, UserSwitchOutlined, HistoryOutlined } from '@ant-design/icons';
+import { Link } from 'react-router-dom';
 import AdminTable, { type BulkAction } from '@/components/admin/AdminTable';
 import { fetchAllPages } from '@/components/admin/fetchAllPages';
 import { 
@@ -165,7 +166,7 @@ export default function AdminUsersPage() {
       title: 'Actions',
       key: 'actions',
       fixed: 'right' as const,
-      width: 320,
+      width: 420,
       render: (_: unknown, record: User) => (
         <Space size={4} onClick={(e) => e.stopPropagation()}>
           <Button 
@@ -175,6 +176,9 @@ export default function AdminUsersPage() {
           >
             View
           </Button>
+          <Link to={`/admin/activity?user=${record.id}`}>
+            <Button type="text" icon={<HistoryOutlined />}>Activity</Button>
+          </Link>
           <Button 
             type="text" 
             icon={<EditOutlined />}
