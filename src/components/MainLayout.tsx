@@ -111,7 +111,7 @@ export default function MainLayout() {
       <a className="nl-skip-link" href="#page-content">{t('newLook.skipContent')}</a>
       {professionalShell && <aside className="nl-sidebar">{sidebar}</aside>}
       <div className="nl-main-area">
-        {holiday && <HolidayRibbon offersTo={professionalShell ? home : '/shop'} />}
+        {holiday && !inApp && <HolidayRibbon offersTo={professionalShell ? home : '/shop'} />}
         <header className="nl-topbar">
           {professionalShell ? <>
             <button className="nl-menu-toggle nl-icon-button" onClick={() => setMenuOpen(true)} aria-label={t('nav.openMenu')} aria-expanded={menuOpen}><Menu size={22} /></button>
