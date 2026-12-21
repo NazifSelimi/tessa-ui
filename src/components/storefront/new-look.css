@@ -212,6 +212,11 @@
 .nl-feature-orbit { width: 170px; height: 170px; flex-shrink: 0; background: radial-gradient(circle at 30% 30%, #faf1f1, #c6a5b8); border-radius: 50%; display: grid; place-items: center; color: #88647b; border: 1px solid #fff8; box-shadow: 0 0 0 16px #ffffff20, 0 0 0 34px #ffffff10; }
 .nl-catalog-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; font-size: 11px; color: #817974; }
 .nl-catalog-meta select { width: auto; max-width: 220px; }
+/* Sort: a small pill on show; the real menu lies invisibly on top, at 16px so iPhone does not zoom. */
+.nl-sort { position: relative; display: inline-flex; }
+.nl-sort-face { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid #e5ddd7; border-radius: 99px; background: white; color: var(--nl-ink); font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; }
+.nl-catalog-meta .nl-sort select { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; min-height: 0; opacity: 0; cursor: pointer; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.nl-sort:focus-within .nl-sort-face { outline: 2px solid #9b5364; outline-offset: 2px; }
 .nl-catalog-main .nl-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .nl-pagination { display: flex; justify-content: center; margin-top: 30px; }
 .nl-footer { max-width: 1320px; margin: 0 auto; padding: 40px clamp(20px, 4vw, 54px); border-top: 1px solid var(--color-border); display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 32px; color: #817974; font-size: 11px; }
