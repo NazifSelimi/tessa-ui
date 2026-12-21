@@ -6,7 +6,7 @@ import type { Product } from '@/types';
 import { storefrontImageUrl, storefrontPhotos } from '@/shared/utils/storefrontCatalog';
 
 export function PageHeading({ eyebrow, title, description, action }: { eyebrow: string; title: string; description?: string; action?: ReactNode }) {
-  return <div className="nl-page-heading"><div><span className="nl-eyebrow">TESSA / {eyebrow}</span><h1>{title}</h1>{description && <p>{description}</p>}</div>{action}</div>;
+  return <div className="nl-page-heading"><div><span className="nl-eyebrow nl-page-path">TESSA / {eyebrow}</span><h1>{title}</h1>{description && <p>{description}</p>}</div>{action}</div>;
 }
 
 export function SectionHeading({ eyebrow, title, to, action }: { eyebrow?: string; title: string; to?: string; action?: string }) {
