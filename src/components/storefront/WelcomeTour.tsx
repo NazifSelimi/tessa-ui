@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, Banknote, Check, Gift, Scissors, Sparkles, Truck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Banknote, Check, Gift, Scissors, Droplets, Truck } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useFeature } from '@/shared/hooks/useFeature';
 import { SUPPORTED_LANGUAGES } from '@/i18n';
@@ -157,7 +157,7 @@ export default function WelcomeTour() {
             <span className="tw-eyebrow tw-dark">{t('welcome.step', { n: 2, total: TOTAL })}</span>
             <h2>{t('welcome.whoTitle')}</h2>
             <button className="tw-choice" onClick={() => { write(window.localStorage, AUDIENCE_KEY, 'me'); go(2); }} tabIndex={step === 1 ? 0 : -1}>
-              <span className="tw-choice-icon"><Sparkles size={24} /></span>
+              <span className="tw-choice-icon"><Droplets size={24} /></span>
               <span><strong>{t('welcome.whoMe')}</strong><small>{t('welcome.whoMeCopy')}</small></span>
               <ArrowRight size={20} />
             </button>

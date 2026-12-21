@@ -86,7 +86,6 @@
 .nl-art-orbit { position: absolute; width: 310px; height: 360px; border: 1px solid #fff8; border-radius: 50%; transform: rotate(-30deg); }
 .nl-art-orbit::after { content: ''; display: block; width: 260px; height: 320px; border: 1px solid #fff5; border-radius: 50%; transform: rotate(55deg); }
 .nl-art-caption { position: absolute; bottom: 22px; right: 25px; font-size: 9px; letter-spacing: .18em; color: #725b52; }
-.nl-art-sparkle { position: absolute; top: 45px; right: 40px; color: #8d655e; }
 .nl-hero-monogram { font-family: Georgia, serif; font-style: italic; font-size: 220px; line-height: .8; color: #8f655660; z-index: 1; }
 .nl-hero-monogram span { display: block; font-size: 16px; letter-spacing: .03em; margin-top: 20px; }
 .nl-concern-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }

@@ -103,7 +103,7 @@ export const QUESTIONS: QuizQuestion[] = [
       { key: 'dryness', emoji: '🏜️', needIds: [NEED.dryness] },
       { key: 'frizz', emoji: '⚡', needIds: [NEED.frizz] },
       { key: 'breakage', emoji: '✂️', needIds: [NEED.breakage] },
-      { key: 'dull', emoji: '✨', needIds: [NEED.shine] },
+      { key: 'dull', emoji: '💎', needIds: [NEED.shine] },
       { key: 'lengthsFine', emoji: '👍', exclusive: true },
     ],
   },
