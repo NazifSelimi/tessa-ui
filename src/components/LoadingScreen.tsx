@@ -16,16 +16,8 @@ const LoadingScreen = ({ fading = false, fadeMs = 300, front = false }: LoadingS
     // Set initial opacity to 1 for all shapes
     gsap.set(targets, { opacity: 1 });
 
-    if (isNativeApp()) {
-      // (y is in the logo's own units: flipped and 10x, so +60 lifts a letter about 6 pt.)
-      // App: the logo starts exactly like the still launch screen, then T-E-S-S-A light up one
-      // after another (a soft lift and dim) while the two underlines sweep, on a calm loop.
-      const letters = ["#shape3", "#shape4", "#shape1", "#shape2", "#shape5"]; // T, E, S, S, A
-      const wave = gsap.timeline({ repeat: -1, repeatDelay: 0.35, delay: 0.05 });
-      wave.to(letters, { keyframes: [{ y: 60, opacity: 0.35, duration: 0.22, ease: "power2.out" }, { y: 0, opacity: 1, duration: 0.32, ease: "power2.inOut" }], stagger: 0.1 }, 0);
-      wave.fromTo(["#shape6", "#shape7"], { scaleX: 1 }, { keyframes: [{ scaleX: 0.15, duration: 0.3, ease: "power2.in" }, { scaleX: 1, duration: 0.45, ease: "power2.out" }], transformOrigin: "left center", stagger: 0.2 }, 0.05);
-      return;
-    }
+    // App: the logo stays still (same as the launch screen); no animation, no switching.
+    if (isNativeApp()) return;
     
     // GSAP animations - animate movement without fading opacity
     gsap.to("#shape1", { duration: 1.5, x: 10, ease: "power1.inOut", repeat: -1, yoyo: true });
