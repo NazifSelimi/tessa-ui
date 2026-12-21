@@ -17,10 +17,6 @@
                         <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Tsa-Hv-001" userLabel="Web view area">
-                                <rect key="frame" x="0.0" y="20" width="375" height="667"/>
-                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                            </view>
                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="SplashLogo" translatesAutoresizingMaskIntoConstraints="NO" id="snD-IY-ifK">
                                 <rect key="frame" x="37.5" y="276.5" width="300" height="114"/>
                                 <constraints>
@@ -33,11 +29,7 @@
                         <color key="backgroundColor" name="SplashBackground"/>
                         <constraints>
                             <constraint firstItem="snD-IY-ifK" firstAttribute="centerX" secondItem="Tsa-Vw-001" secondAttribute="centerX" id="Tsa-Cx-001"/>
-                            <constraint firstItem="Tsa-Hv-001" firstAttribute="top" secondItem="Tsa-Sa-001" secondAttribute="top" id="Tsa-Hv-Top"/>
-                            <constraint firstItem="Tsa-Hv-001" firstAttribute="leading" secondItem="Tsa-Vw-001" secondAttribute="leading" id="Tsa-Hv-Lead"/>
-                            <constraint firstItem="Tsa-Hv-001" firstAttribute="trailing" secondItem="Tsa-Vw-001" secondAttribute="trailing" id="Tsa-Hv-Trail"/>
-                            <constraint firstItem="Tsa-Hv-001" firstAttribute="height" secondItem="Tsa-Vw-001" secondAttribute="height" id="Tsa-Hv-Ht"/>
-                            <constraint firstItem="snD-IY-ifK" firstAttribute="centerY" secondItem="Tsa-Hv-001" secondAttribute="centerY" id="Tsa-Cy-001"/>
+                            <constraint firstItem="snD-IY-ifK" firstAttribute="centerY" secondItem="Tsa-Vw-001" secondAttribute="centerY" id="Tsa-Cy-001"/>
                         </constraints>
                     </view>
                 </viewController>
