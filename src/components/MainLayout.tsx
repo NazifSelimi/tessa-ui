@@ -3,7 +3,7 @@ import { lazyWithReload } from '@/shared/utils/chunkReload';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import PageOutlet from './PageOutlet';
 import { ConfigProvider, Drawer, Dropdown } from 'antd';
-import { ChevronRight, ClipboardList, Gift, Headphones, Home, LogOut, Menu, Package, Search, ShoppingBag, Sparkles, UserRound, UserRoundCheck, Zap } from 'lucide-react';
+import { ChevronRight, ClipboardList, Gift, Headphones, Home, LogOut, Menu, Package, Search, ShoppingBag, UserRound, Droplets, UserRoundCheck, Zap } from 'lucide-react';
 import { AppleIcon, FacebookIcon, InstagramIcon, PlayStoreIcon } from './SocialIcons';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
@@ -67,7 +67,7 @@ export default function MainLayout() {
   ].filter(({ to }) => (to !== '/stylist/quick-order' || quickOrderOn) && (to !== '/stylist/referral' || (referralsOn && !isStylistPreview))) : [
     { to: '/', label: t('newLook.home'), icon: Home },
     { to: '/shop', label: t('newLook.products'), icon: Package },
-    { to: '/quiz', label: t('newLook.myHair'), icon: Sparkles },
+    { to: '/quiz', label: t('newLook.myHair'), icon: Droplets },
     { to: '/cart', label: t('newLook.cart'), icon: ShoppingBag },
     { to: user ? '/account' : '/login', label: t('newLook.profile'), icon: UserRound },
   ].filter(({ to }) => to !== '/quiz' || quizOn);

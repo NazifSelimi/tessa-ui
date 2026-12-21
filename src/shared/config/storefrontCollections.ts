@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Palette, Scissors, ShieldPlus, Sparkles, Waves, Wind } from 'lucide-react';
+import { Palette, Scissors, ShieldPlus, Sun, Waves, Wind } from 'lucide-react';
 import type { ProductCollection } from '@/types';
 
 export type StorefrontCollectionSlug =
@@ -62,7 +62,7 @@ const DEFINITIONS: StorefrontCollectionDefinition[] = [
     placeholderTitle: 'Approved blonde result image slot',
     placeholderBody: 'Temporary until Tessa confirms client and artist permission for the selected real-result hero.',
     launchState: 'live',
-    icon: Sparkles,
+    icon: Sun,
     palette: {
       surface: '#fff8ef',
       border: '#efcf9a',
