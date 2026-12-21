@@ -88,9 +88,14 @@ class TessaBridgeViewController: CAPBridgeViewController {
 
         let width: CGFloat = 300, scale = width / 268, height = 102 * scale
         let logo = UIView(frame: CGRect(x: 0, y: 0, width: width, height: height))
-        logo.center = CGPoint(x: overlay.bounds.midX, y: overlay.bounds.midY)
-        logo.autoresizingMask = [.flexibleLeftMargin, .flexibleRightMargin, .flexibleTopMargin, .flexibleBottomMargin]
+        logo.translatesAutoresizingMaskIntoConstraints = false
         overlay.addSubview(logo)
+        NSLayoutConstraint.activate([
+            logo.widthAnchor.constraint(equalToConstant: width),
+            logo.heightAnchor.constraint(equalToConstant: height),
+            logo.centerXAnchor.constraint(equalTo: overlay.centerXAnchor),
+            logo.centerYAnchor.constraint(equalTo: overlay.centerYAnchor),
+        ])
 
         var toLogo = CGAffineTransform(a: 0.1 * scale, b: 0, c: 0, d: -0.1 * scale, tx: 0, ty: 102 * scale)
         let now = CACurrentMediaTime()
