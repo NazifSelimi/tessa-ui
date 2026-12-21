@@ -43,12 +43,12 @@ export default function NativeAppBridge() {
         StatusBar.setStyle({ style: Style.Light }).catch(() => undefined),
         StatusBar.setBackgroundColor({ color: '#ffffff' }).catch(() => undefined),
       ]);
-      // Keep the launch screen (white, TESSA logo) until the shop has drawn its first page,
-      // then fade straight into it: no web loader flashing in between (max 5 s).
+      // Keep the launch screen (white, TESSA logo) until the page underneath the app intro has drawn,
+      // so no plain web loader flashes in between (max 5 s).
       await new Promise<void>((resolve) => {
         const started = Date.now();
         const check = () => {
-          if (!document.getElementById('loading-screen') || Date.now() - started > 5000) { resolve(); return; }
+          if (!document.querySelector('#loading-screen:not(.loading-screen--intro)') || Date.now() - started > 5000) { resolve(); return; }
           window.setTimeout(check, 60);
         };
         check();
