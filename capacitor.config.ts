@@ -35,7 +35,7 @@ const config: CapacitorConfig = {
     StatusBar: {
       style: 'LIGHT', // dark time and battery on a white strip, like the white top bar
       backgroundColor: '#ffffff',
-      overlaysWebView: false,
+      overlaysWebView: true, // the shop fills the screen; its top bar pads itself below the status bar
     },
     Keyboard: {
       // The whole app shrinks above the keyboard, so nothing hides behind it.
