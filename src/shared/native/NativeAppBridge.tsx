@@ -39,9 +39,20 @@ export default function NativeAppBridge() {
       ]);
       if (cancelled) return;
 
-      StatusBar.setStyle({ style: Style.Light }).catch(() => undefined);
-      StatusBar.setBackgroundColor({ color: '#ffffff' }).catch(() => undefined); // Android only
-      SplashScreen.hide().catch(() => undefined);
+      await Promise.all([
+        StatusBar.setStyle({ style: Style.Light }).catch(() => undefined),
+        StatusBar.setBackgroundColor({ color: '#ffffff' }).catch(() => undefined),
+      ]);
+      // iOS first lays the web view out under the status bar, then shrinks it to fit; hiding the
+      // launch screen before that made the TESSA logo jump. Wait for that resize (or 600 ms at most).
+      await new Promise<void>((resolve) => {
+        if (window.innerHeight < window.screen.height) { resolve(); return; }
+        const done = () => { window.removeEventListener('resize', done); window.clearTimeout(timer); resolve(); };
+        const timer = window.setTimeout(done, 600);
+        window.addEventListener('resize', done);
+      });
+      if (cancelled) return;
+      SplashScreen.hide({ fadeOutDuration: 150 }).catch(() => undefined);
 
       const back = await App.addListener('backButton', ({ canGoBack }) => {
         if (canGoBack && pathRef.current !== '/') {
