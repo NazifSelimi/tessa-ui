@@ -84,6 +84,8 @@
   .nl-mobile-nav .nl-quick-link.is-active svg { background: var(--nl-pink); color: #24171b; }
 
   .nl-footer { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+  /* The app has no footer: the page itself keeps clear of the floating tab bar. */
+  .nl-in-app .nl-content { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* Browsers without blur get a solid bar so text stays readable. */
