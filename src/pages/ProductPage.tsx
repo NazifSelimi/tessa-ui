@@ -181,13 +181,15 @@ export default function ProductPage() {
         type="text"
         icon={<ArrowLeftOutlined />}
         onClick={() => navigate(-1)}
+        className="product-back"
         style={{ marginBottom: 8, padding: '4px 0' }}
       >
         {t('product.back')}
       </Button>
 
       {/* Breadcrumb */}
-      <Breadcrumb 
+      <Breadcrumb
+        className="product-breadcrumb"
         style={{ marginBottom: 'var(--spacing-xl)' }}
         items={[
           { title: <Link to="/shop">{t('nav.shop')}</Link> },
