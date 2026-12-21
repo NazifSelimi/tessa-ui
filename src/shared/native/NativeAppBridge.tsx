@@ -43,16 +43,18 @@ export default function NativeAppBridge() {
         StatusBar.setStyle({ style: Style.Light }).catch(() => undefined),
         StatusBar.setBackgroundColor({ color: '#ffffff' }).catch(() => undefined),
       ]);
-      // iOS first lays the web view out under the status bar, then shrinks it to fit; hiding the
-      // launch screen before that made the TESSA logo jump. Wait for that resize (or 600 ms at most).
+      // Keep the launch screen (white, TESSA logo) until the shop has drawn its first page,
+      // then fade straight into it: no web loader flashing in between (max 5 s).
       await new Promise<void>((resolve) => {
-        if (window.innerHeight < window.screen.height) { resolve(); return; }
-        const done = () => { window.removeEventListener('resize', done); window.clearTimeout(timer); resolve(); };
-        const timer = window.setTimeout(done, 600);
-        window.addEventListener('resize', done);
+        const started = Date.now();
+        const check = () => {
+          if (!document.getElementById('loading-screen') || Date.now() - started > 5000) { resolve(); return; }
+          window.setTimeout(check, 60);
+        };
+        check();
       });
       if (cancelled) return;
-      SplashScreen.hide({ fadeOutDuration: 150 }).catch(() => undefined);
+      SplashScreen.hide({ fadeOutDuration: 250 }).catch(() => undefined);
 
       const back = await App.addListener('backButton', ({ canGoBack }) => {
         if (canGoBack && pathRef.current !== '/') {
