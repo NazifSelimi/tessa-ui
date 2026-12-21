@@ -95,6 +95,7 @@
   /* App quiz: Back / Next fixed just above the floating tab bar, so they are never under it. */
   .nl-in-app .hair-quiz__actions { position: fixed !important; z-index: 89; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); padding: 10px !important; border-radius: 18px; background: #fffffff2; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 10px 30px -12px #24212440, 0 0 0 1px #e9e1dc; }
   .nl-in-app .hair-quiz { padding-bottom: 90px; }
+  .nl-in-app .hair-quiz__panel { contain: none; } /* contain would hold the fixed bar inside the card */
 }
 
 /* Browsers without blur get a solid bar so text stays readable. */
