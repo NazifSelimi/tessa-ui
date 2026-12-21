@@ -48,6 +48,7 @@ import { useGetCartQuoteQuery } from '@/features/orders/api';
 import { useDealCount, useTierReward } from '@/components/ColourDealPicker';
 import CartOffers, { OfferPriceRows } from '@/components/CartOffers';
 import { useOfferGiftSync } from '@/hooks/useOfferGiftSync';
+import { isNativeApp } from '@/shared/native/platform';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -141,14 +142,21 @@ const CartPage: React.FC = () => {
     );
   }
 
+  // In the app the tabs replace "Continue shopping", and checkout stays in reach just above the tab bar.
+  const inApp = isNativeApp();
+
   return (
-    <div className="cart-page">
+    <div className={`cart-page${inApp ? ' cart-page--app' : ''}`}>
+      {inApp && <div className="app-checkout-bar">
+        <div><span>{t('checkout.total')}</span><strong>{formatPrice(totals.subtotal - totals.savings + shipping)}</strong></div>
+        <Button type="primary" size="large" onClick={handleCheckout}>{t('cart.checkout')}</Button>
+      </div>}
       {/* Header */}
       <div className="cart-page__header">
-        <Link to="/shop" className="back-link">
+        {!inApp && <Link to="/shop" className="back-link">
           <ArrowLeftOutlined />
           <span>{t('cart.continueShopping')}</span>
-        </Link>
+        </Link>}
         <div className="cart-page__title-row">
           <Title level={1} style={{ margin: 0, fontSize: 30 }}>{t('cart.shoppingCart')}</Title>
           <Text type="secondary">{t('newLook.productCount', { count: itemCount })}</Text>
