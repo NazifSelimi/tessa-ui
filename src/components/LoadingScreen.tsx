@@ -1,9 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import './LoadingScreen.css';
 
-const LoadingScreen = () => {
+type LoadingScreenProps = { fading?: boolean; fadeMs?: number; front?: boolean };
+
+const LoadingScreen = ({ fading = false, fadeMs = 300, front = false }: LoadingScreenProps = {}) => {
+  const root = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
+    // Scoped to this loader: the app's intro and the shop's loader can be on screen together.
+    const ctx = gsap.context(() => {
     const targets = ["#shape1", "#shape2", "#shape3", "#shape4", "#shape5", "#shape6", "#shape7"];
 
     // Set initial opacity to 1 for all shapes
@@ -18,14 +24,21 @@ const LoadingScreen = () => {
     gsap.to("#shape6", { duration: 2, rotation: 5, transformOrigin: "center", ease: "power1.inOut", repeat: -1, yoyo: true, delay: 0.25 });
     gsap.to("#shape7", { duration: 2, rotation: -5, transformOrigin: "center", ease: "power1.inOut", repeat: -1, yoyo: true, delay: 0.35 });
 
-    return () => {
-      // Kill all tweens targeting the shapes so StrictMode re-mount doesn't stack duplicates
-      targets.forEach(sel => gsap.killTweensOf(sel));
-    };
+    }, root);
+    // Revert only this loader's tweens (also keeps StrictMode re-mounts from stacking them)
+    return () => ctx.revert();
   }, []);
 
   return (
-    <div id="loading-screen" role="status" aria-label="Loading Tessa Hair Care">
+    <div
+      ref={root}
+      id="loading-screen"
+      className={front ? 'loading-screen--intro' : undefined}
+      role="status"
+      aria-label="Loading Tessa Hair Care"
+      aria-hidden={fading || undefined}
+      style={front ? { zIndex: 10000, transition: `opacity ${fadeMs}ms ease`, opacity: fading ? 0 : 1, pointerEvents: fading ? 'none' : undefined } : undefined}
+    >
       <svg width="268.000000pt" height="102.000000pt" viewBox="0 0 268.000000 102.000000" preserveAspectRatio="xMidYMid meet">
         <g transform="translate(0.000000,102.000000) scale(0.100000,-0.100000)" fill="#000000" stroke="none">
           {/* First shape */}
