@@ -23,6 +23,7 @@ import './storefront/nav-glass.css';
 import { viberUrl, whatsappUrl } from '@/shared/utils/messaging';
 import { useFeature } from '@/shared/hooks/useFeature';
 import { captureReferralCode } from '@/shared/utils/referral';
+import { isNativeApp } from '@/shared/native/platform';
 import { useSalonPriceRefresh } from '@/features/cart/useSalonPriceRefresh';
 
 const CartDrawer = lazyWithReload(() => import('./CartDrawer'));
@@ -91,6 +92,8 @@ export default function MainLayout() {
       <button onClick={() => void logout().then(() => navigate('/'))}><LogOut size={18} />{t('auth.logout')}</button>
     </div>
   </>;
+  // Inside the iPhone / Android app the website footer is not shown.
+  const inApp = isNativeApp();
   const accountItems = [
     { key: 'account', label: t('auth.myAccount'), onClick: () => navigate(user ? '/account' : '/login') },
     ...(user ? [
@@ -98,6 +101,15 @@ export default function MainLayout() {
       { key: 'logout', label: t('auth.logout'), onClick: () => void logout().then(() => navigate('/')) },
     ] : [{ key: 'register', label: t('auth.createAccount'), onClick: () => navigate('/register') }]),
     ...(isAdmin ? [{ key: 'admin', label: t('nav.adminDashboard'), onClick: () => navigate('/admin') }] : []),
+    // The app has no footer, so its contact and legal pages live here.
+    ...(inApp ? [
+      { type: 'divider' as const },
+      { key: 'contact', label: t('footer.contactUs'), onClick: () => navigate('/contact') },
+      { key: 'privacy', label: t('footer.privacyPolicy'), onClick: () => navigate('/privacy') },
+      { key: 'terms', label: t('footer.termsOfService'), onClick: () => navigate('/terms') },
+      { key: 'returns', label: t('footer.returns'), onClick: () => navigate('/returns') },
+      { key: 'delivery', label: t('footer.delivery'), onClick: () => navigate('/delivery') },
+    ] : []),
     ...(isDistributor ? [{ key: 'distributor', label: t('nav.distributorPortal'), onClick: () => navigate('/distributor') }] : []),
   ];
 
@@ -128,7 +140,7 @@ export default function MainLayout() {
           </div>
         </header>
         <main id="page-content" className="nl-content" tabIndex={-1}><PageOutlet /></main>
-        <footer className="nl-footer">
+        {!inApp && <footer className="nl-footer">
           <div><Logo height={28} /><p>{t('footer.tagline')}</p>
             <div className="nl-store-badges">
               <span className="nl-store-badge" aria-disabled="true"><AppleIcon size={22} /><span><em className="nl-store-badge-line">{t('footer.appStoreLine')}</em>App Store</span></span>
@@ -139,7 +151,7 @@ export default function MainLayout() {
           <div className="nl-footer-contact"><Link to="/contact">{t('footer.contactUs')}</Link>{site.contactPhones.map(phone => <a key={phone.href} href={phone.href}>{phone.label}</a>)}<a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a><span className="nl-footer-chat"><a href={viberUrl(site.chatPhone)} aria-label={t('footer.chatViber')}>Viber</a><a href={whatsappUrl(site.chatPhone)} target="_blank" rel="noopener noreferrer" aria-label={t('footer.chatWhatsapp')}>WhatsApp</a></span></div>
           <div className="nl-footer-links">{['privacy', 'terms', 'returns', 'delivery'].map((path, i) => <Link to={`/${path}`} key={path}>{t(`footer.${['privacyPolicy', 'termsOfService', 'returns', 'delivery'][i]}`)}</Link>)}</div>
           <small>© {new Date().getFullYear()} Tessa Hair Care<span className="nl-social-links">{site.social.facebook && <a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FacebookIcon size={18} /></a>}{site.social.instagram && <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><InstagramIcon size={18} /></a>}</span></small>
-        </footer>
+        </footer>}
       </div>
       <nav className="nl-mobile-nav" aria-label={t('newLook.mobileNavigation')} data-active={activeTab} style={{ '--n': mobileNavigation.length, '--i': Math.max(activeTab, 0) } as CSSProperties}>
         <span className="nl-tab-indicator" aria-hidden="true" />
