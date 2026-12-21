@@ -41,18 +41,8 @@ export default function NativeAppBridge() {
 
       StatusBar.setStyle({ style: Style.Light }).catch(() => undefined);
       StatusBar.setBackgroundColor({ color: '#ffffff' }).catch(() => undefined); // Android only
-      // One still TESSA logo: the launch screen stays until the shop's first page is drawn
-      // (no web loader left), then fades straight into it (max 5 s).
-      await new Promise<void>((resolve) => {
-        const started = Date.now();
-        const check = () => {
-          if (!document.querySelector('#loading-screen, #app-boot-logo') || Date.now() - started > 5000) { resolve(); return; }
-          window.setTimeout(check, 60);
-        };
-        check();
-      });
-      if (cancelled) return;
-      SplashScreen.hide({ fadeOutDuration: 300 }).catch(() => undefined);
+      // The app intro (animated TESSA) starts on the launch logo's exact spot, so hide at once.
+      SplashScreen.hide({ fadeOutDuration: 0 }).catch(() => undefined);
 
       const back = await App.addListener('backButton', ({ canGoBack }) => {
         if (canGoBack && pathRef.current !== '/') {
