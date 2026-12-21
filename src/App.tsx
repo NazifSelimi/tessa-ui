@@ -17,6 +17,7 @@ import LoadingScreen from './components/LoadingScreen';
 import ErrorBoundary from './components/ErrorBoundary';
 import ProtectedRoute from './shared/components/ProtectedRoute';
 import NativeAppBridge from './shared/native/NativeAppBridge';
+import AppIntro from './shared/native/AppIntro';
 
 // Lazy loaded layouts & providers (defers antd + component imports until route matches)
 const AntdProvider = lazyWithReload(() => import('./components/AntdProvider'));
@@ -123,6 +124,7 @@ function AuthBootstrap() {
 function App() {
   return (
     <>
+      <AppIntro />
       <ErrorBoundary>
         <Provider store={store}>
           <PersistGate loading={<LoadingScreen />} persistor={persistor}>

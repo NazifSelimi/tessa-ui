@@ -16,7 +16,7 @@ const config: CapacitorConfig = {
   appName: 'Tessa',
   webDir: 'dist',
   ...(liveUrl ? { server: { url: liveUrl, cleartext: true } } : {}),
-  backgroundColor: '#20312b',
+  backgroundColor: '#ffffff',
   ios: {
     contentInset: 'never',
     scheme: 'Tessa',
@@ -28,7 +28,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 3000,
       launchAutoHide: false, // the app hides it once the shop has loaded
-      backgroundColor: '#20312b',
+      backgroundColor: '#ffffff',
       showSpinner: false,
       androidScaleType: 'CENTER_CROP',
     },
