@@ -26,8 +26,10 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 3000,
-      launchAutoHide: false, // the app hides it once the shop has loaded
+      // iOS: hidden at once; the native TESSA intro (AppDelegate.swift) covers the start instead.
+      launchShowDuration: 0,
+      launchAutoHide: true,
+      launchFadeOutDuration: 0,
       backgroundColor: '#ffffff',
       showSpinner: false,
       androidScaleType: 'CENTER_CROP',

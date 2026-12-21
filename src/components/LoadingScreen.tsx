@@ -16,7 +16,7 @@ const LoadingScreen = ({ fading = false, fadeMs = 300, front = false }: LoadingS
     // Set initial opacity to 1 for all shapes
     gsap.set(targets, { opacity: 1 });
 
-    // App: the page's first-paint logo (index.html) plays the letter wave on top; this one stays still.
+    // App: the native intro (AppDelegate.swift) plays the letter wave on top; this one stays still.
     if (isNativeApp()) return;
     
     // GSAP animations - animate movement without fading opacity
