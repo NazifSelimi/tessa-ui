@@ -1,3 +1,4 @@
+import AppInfoLinks from '@/shared/native/AppInfoLinks';
 /**
  * Account Page
  * 
@@ -161,6 +162,7 @@ export default function AccountPage() {
                 </Link>
               )}
             </div>
+            <AppInfoLinks />
           </Card>
         </Col>
 

@@ -92,7 +92,7 @@ export default function MainLayout() {
       <button onClick={() => void logout().then(() => navigate('/'))}><LogOut size={18} />{t('auth.logout')}</button>
     </div>
   </>;
-  // Inside the iPhone / Android app the website footer is not shown.
+  // Inside the iPhone / Android app the website footer is not shown (its links are on the Profile tab).
   const inApp = isNativeApp();
   const accountItems = [
     { key: 'account', label: t('auth.myAccount'), onClick: () => navigate(user ? '/account' : '/login') },
@@ -101,15 +101,6 @@ export default function MainLayout() {
       { key: 'logout', label: t('auth.logout'), onClick: () => void logout().then(() => navigate('/')) },
     ] : [{ key: 'register', label: t('auth.createAccount'), onClick: () => navigate('/register') }]),
     ...(isAdmin ? [{ key: 'admin', label: t('nav.adminDashboard'), onClick: () => navigate('/admin') }] : []),
-    // The app has no footer, so its contact and legal pages live here.
-    ...(inApp ? [
-      { type: 'divider' as const },
-      { key: 'contact', label: t('footer.contactUs'), onClick: () => navigate('/contact') },
-      { key: 'privacy', label: t('footer.privacyPolicy'), onClick: () => navigate('/privacy') },
-      { key: 'terms', label: t('footer.termsOfService'), onClick: () => navigate('/terms') },
-      { key: 'returns', label: t('footer.returns'), onClick: () => navigate('/returns') },
-      { key: 'delivery', label: t('footer.delivery'), onClick: () => navigate('/delivery') },
-    ] : []),
     ...(isDistributor ? [{ key: 'distributor', label: t('nav.distributorPortal'), onClick: () => navigate('/distributor') }] : []),
   ];
 
