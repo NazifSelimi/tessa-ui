@@ -39,8 +39,8 @@ export default function NativeAppBridge() {
       ]);
       if (cancelled) return;
 
-      StatusBar.setStyle({ style: Style.Dark }).catch(() => undefined);
-      StatusBar.setBackgroundColor({ color: '#20312b' }).catch(() => undefined); // Android only
+      StatusBar.setStyle({ style: Style.Light }).catch(() => undefined);
+      StatusBar.setBackgroundColor({ color: '#ffffff' }).catch(() => undefined); // Android only
       SplashScreen.hide().catch(() => undefined);
 
       const back = await App.addListener('backButton', ({ canGoBack }) => {
