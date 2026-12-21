@@ -107,7 +107,7 @@ export default function MainLayout() {
   const holiday = useHolidayTheme();
 
   return <ConfigProvider theme={{ token: { colorPrimary: '#9b5364', colorText: '#242124', colorBgContainer: '#ffffff', colorBorder: '#e8e2dc', borderRadius: 12, fontFamily: "'Manrope', 'DM Sans', sans-serif" }, components: { Button: { primaryColor: '#ffffff', controlHeight: 44 }, Card: { borderRadiusLG: 18 }, Input: { controlHeight: 44 }, Select: { controlHeight: 44 } } }}>
-    <div className={`tessa-design ${professionalShell ? 'nl-professional' : 'nl-consumer'}${scrolled ? ' nl-scrolled' : ''}${holiday ? ' nl-holiday' : ''}`}>
+    <div className={`tessa-design ${professionalShell ? 'nl-professional' : 'nl-consumer'}${scrolled ? ' nl-scrolled' : ''}${holiday ? ' nl-holiday' : ''}${inApp ? ' nl-in-app' : ''}`}>
       <a className="nl-skip-link" href="#page-content">{t('newLook.skipContent')}</a>
       {professionalShell && <aside className="nl-sidebar">{sidebar}</aside>}
       <div className="nl-main-area">
