@@ -33,8 +33,8 @@ const config: CapacitorConfig = {
       androidScaleType: 'CENTER_CROP',
     },
     StatusBar: {
-      style: 'DARK',
-      backgroundColor: '#20312b',
+      style: 'LIGHT', // dark time and battery on a white strip, like the white top bar
+      backgroundColor: '#ffffff',
       overlaysWebView: false,
     },
     Keyboard: {

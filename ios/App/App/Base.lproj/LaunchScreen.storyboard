@@ -29,7 +29,7 @@
                         <color key="backgroundColor" name="SplashBackground"/>
                         <constraints>
                             <constraint firstItem="snD-IY-ifK" firstAttribute="centerX" secondItem="Tsa-Vw-001" secondAttribute="centerX" id="Tsa-Cx-001"/>
-                            <constraint firstItem="snD-IY-ifK" firstAttribute="centerY" secondItem="Tsa-Vw-001" secondAttribute="centerY" id="Tsa-Cy-001"/>
+                            <constraint firstItem="snD-IY-ifK" firstAttribute="centerY" secondItem="Tsa-Sa-001" secondAttribute="centerY" constant="17" id="Tsa-Cy-001"/>
                         </constraints>
                     </view>
                 </viewController>
