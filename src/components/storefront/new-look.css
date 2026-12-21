@@ -145,7 +145,8 @@
 .nl-shade-summary img + img { margin-left: -8px; }
 .nl-shade-summary span { margin-left: 4px; font-size: 12px; font-weight: 700; color: #7d3f4e; white-space: nowrap; }
 .nl-quantity { display: flex; justify-content: space-between; align-items: center; border: 1px solid #e6dce0; border-radius: 10px; min-height: 44px; overflow: hidden; }
-.nl-quantity button { border: 0; background: transparent; width: 44px; height: 44px; display: grid; place-items: center; }
+.nl-quantity button { border: 0; background: transparent; width: 44px; height: 44px; display: grid; place-items: center; color: var(--nl-ink); cursor: pointer; }
+.nl-quantity button:disabled { color: #b9b0ac; cursor: default; }
 .nl-quantity output { font-weight: 800; }
 .nl-catalog-state { min-height: 210px; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 30px; color: #817974; gap: 10px; }
 .nl-catalog-state p { max-width: 440px; }
@@ -188,7 +189,7 @@
 .nl-shop-toolbar .nl-search { flex: 1; }
 .nl-filter-toggle { display: none; }
 .nl-filter-pills { display: flex; gap: 7px; overflow-x: auto; padding: 3px 3px 15px; margin-bottom: 16px; }
-.nl-filter-pills button { border: 1px solid #e5ddd7; border-radius: 99px; padding: 10px 17px; background: transparent; white-space: nowrap; min-height: 44px; font-size: 12px; }
+.nl-filter-pills button { border: 1px solid #e5ddd7; border-radius: 99px; padding: 10px 17px; background: transparent; white-space: nowrap; min-height: 44px; font-size: 12px; font-family: inherit; font-weight: 600; color: var(--nl-ink); cursor: pointer; } /* own colour: iPhone makes buttons blue otherwise */
 .nl-filter-pills button[aria-pressed=true] { background: #242124; color: white; border-color: #242124; }
 .nl-catalog-layout { display: grid; grid-template-columns: 195px minmax(0, 1fr); gap: 28px; }
 .nl-catalog-aside { padding: 13px 0; }
