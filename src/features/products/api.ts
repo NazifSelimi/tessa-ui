@@ -69,6 +69,22 @@ export const productsApi = baseApi.injectEndpoints({
           : [{ type: API_TAGS.Products, id: 'LIST' }],
     }),
 
+    /** Every product, A to Z (colour lines as one product each). Two requests today; one per category would hit the server's rate limit. */
+    getAllProducts: builder.query<Product[], void>({
+      queryFn: async (_arg, _api, _options, fetchPage) => {
+        const products: Product[] = [];
+        for (let page = 1, last = 1; page <= last; page += 1) {
+          const result = await fetchPage({ url: '/v1/products', params: { page, perPage: 100, sort: 'name_asc' } });
+          if (result.error) return { error: result.error };
+          const response = result.data as PaginatedResponse<Product>;
+          products.push(...response.data);
+          last = response.meta.last_page;
+        }
+        return { data: products };
+      },
+      providesTags: [{ type: API_TAGS.Products, id: 'LIST' }],
+    }),
+
     getFeaturedProducts: builder.query<Product[], number | void>({
       query: (limit = 8) => ({
         url: '/v1/products/featured',
@@ -131,6 +147,7 @@ export const productsApi = baseApi.injectEndpoints({
 // Export hooks
 export const {
   useGetProductsQuery,
+  useGetAllProductsQuery,
   useLazyGetProductsQuery,
   useGetProductByIdQuery,
   useLazyGetProductByIdQuery,

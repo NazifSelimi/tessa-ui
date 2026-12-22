@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
@@ -10,10 +10,10 @@ import StylistQuickOrderPage from '@/pages/stylist/StylistQuickOrderPage';
 import en from '@/i18n/locales/en.json';
 
 const addItem = vi.fn();
-const product = { id: '1', name: 'QA shampoo', brand: { id: '9', name: 'QA' }, price: 500, stylistPrice: 350, quantity: 3, image: null };
+const product = { id: '1', name: 'QA shampoo', brand: { id: '9', name: 'QA' }, category: { id: 2, name: 'QA care' }, price: 500, stylistPrice: 350, quantity: 3, image: null };
 const shades = [{ id: '70', name: '7.0 - Blonde', shadeCode: '7.0', shadeName: 'Blonde', swatch: null, inStock: true }, { id: '71', name: '7.1 - Ash', shadeCode: '7.1', shadeName: 'Ash', swatch: null, inStock: false }];
-const line = { id: '70', name: '7.0 - Blonde', brand: { id: '1', name: 'Fanola' }, price: 540, stylistPrice: 300, quantity: 5, image: null, shadeCount: 2, shadeFamily: { id: '1', name: 'Fanola Colouring Cream' } };
-const toner = { id: '80', name: 'Beige toner', brand: { id: '1', name: 'Fanola' }, price: 540, stylistPrice: 300, quantity: 5, image: null };
+const line = { id: '70', name: '7.0 - Blonde', brand: { id: '1', name: 'Fanola' }, category: { id: 1, name: 'Hair Color' }, price: 540, stylistPrice: 300, quantity: 5, image: null, shadeCount: 2, shadeFamily: { id: '1', name: 'Fanola Colouring Cream' } };
+const toner = { id: '80', name: 'Beige toner', brand: { id: '1', name: 'Fanola' }, category: { id: 1, name: 'Hair Color' }, price: 540, stylistPrice: 300, quantity: 5, image: null };
 const page = { current_page: 1, per_page: 25, total: 1, last_page: 1 };
 let failRequest = false;
 const { transport } = vi.hoisted(() => ({ transport: vi.fn() }));
@@ -44,41 +44,52 @@ describe('Quick-order query lifecycle', () => {
     transport.mockImplementation(async (request: string | { url: string; params?: Record<string, unknown> }) => {
       await new Promise(resolve => setTimeout(resolve, 15));
       const url = typeof request === 'string' ? request : request.url;
-      if (url === '/v1/categories') return { data: { success: true, data: [{ id: 1, name: 'Hair Color' }, { id: 2, name: 'Shampoo' }] } };
       if (url === '/v1/products/70') return { data: { success: true, data: { ...line, shades } } };
-      if (typeof request !== 'string' && request.params?.category_id === '1') return { data: { success: true, data: [line, toner], meta: page } };
-      return failRequest ? { error: { status: 503, data: { message: 'Unavailable' } } } : { data: { success: true, data: [product], meta: page } };
+      const params = typeof request === 'string' ? {} : request.params ?? {};
+      if (failRequest) return { error: { status: 503, data: { message: 'Unavailable' } } };
+      if (params.search) return { data: { success: true, data: [product], meta: page } };
+      // The whole catalogue, in two pages.
+      return { data: { success: true, data: params.page === 1 ? [line, toner] : [product], meta: { ...page, current_page: params.page, last_page: 2 } } };
     });
   });
   afterEach(() => { store.dispatch(baseApi.util.resetApiState());  });
-  it('loads in StrictMode and limits additions to the remaining stock', async () => {
+  it('opens a category in a panel and limits additions to the remaining stock', async () => {
     renderPage();
-    expect(await screen.findByText('QA shampoo')).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: /QA care\s*1 products/ }));
+    const panel = within(await screen.findByRole('dialog'));
+    expect(await panel.findByText('QA shampoo')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Increase quantity of QA shampoo' })).toBeDisabled();
-    await userEvent.click(screen.getByRole('button', { name: 'Add to Cart: QA shampoo' }));
+    expect(panel.getByRole('button', { name: 'Increase quantity of QA shampoo' })).toBeDisabled();
+    await userEvent.click(panel.getByRole('button', { name: 'Add to Cart: QA shampoo' }));
     expect(addItem).toHaveBeenCalledWith(expect.objectContaining({ id: '1', stylistPrice: 350, quantity: 3 }), 1);
-    // Hair colours are left out of the list: they have their own picker.
-    const lists = transport.mock.calls.map(([request]) => request).filter((request) => request?.params?.perPage === 25);
-    expect(lists).toHaveLength(1);
-    expect(lists[0].params.category_ids).toBe('2');
+    // Two pages, nothing per category: the server refuses a burst of requests.
+    expect(transport).toHaveBeenCalledTimes(2);
+    await userEvent.click(panel.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
-  it('recovers from a failed request through Retry', async () => {
+  it('recovers from failed requests through Retry, also in a search', async () => {
     failRequest = true;
     renderPage();
+    const again = await screen.findByRole('button', { name: 'Try again' });
+    failRequest = false;
+    await userEvent.click(again);
+    await screen.findByRole('button', { name: /QA care/ });
+    failRequest = true;
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Search' }), 'sham');
     const retry = await screen.findByRole('button', { name: 'Try again' });
     failRequest = false;
     await userEvent.click(retry);
     await waitFor(() => expect(screen.getByText('QA shampoo')).toBeInTheDocument());
   });
-  it('opens a colour line and adds a shade with one tap', async () => {
+  it('opens a colour line in a panel and adds a shade with one tap', async () => {
     renderPage();
     await userEvent.click(await screen.findByRole('button', { name: /Fanola/ }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Add 7.0 – Blonde' }));
+    const panel = within(await screen.findByRole('dialog'));
+    await userEvent.click(await panel.findByRole('button', { name: 'Add 7.0 – Blonde' }));
     expect(addItem).toHaveBeenCalledWith(expect.objectContaining({ id: '70', name: '7.0 - Blonde', stylistPrice: 300, quantity: undefined }), 1);
     // Sold-out shades stay visible but cannot be added; colours outside the line are listed below it.
-    expect(screen.getByRole('button', { name: /Add 7\.1/ })).toBeDisabled();
-    expect(screen.getByText('Beige toner')).toBeInTheDocument();
-    expect(screen.queryByText('QA shampoo')).not.toBeInTheDocument();
+    expect(panel.getByRole('button', { name: /Add 7\.1/ })).toBeDisabled();
+    expect(panel.getByText('Beige toner')).toBeInTheDocument();
+    expect(panel.queryByText('QA shampoo')).not.toBeInTheDocument();
   });
 });

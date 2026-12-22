@@ -28,10 +28,10 @@ function Swatch({ url }: { url: string | null | undefined }) {
 }
 
 /** Fanola, RR Line, Oro Therapy, No Yellow: one tile per colour line. */
-export function ColourLineTiles({ lines, selectedId, onSelect }: { lines: Product[]; selectedId?: string; onSelect: (line: Product) => void }) {
+export function ColourLineTiles({ lines, onSelect }: { lines: Product[]; onSelect: (line: Product) => void }) {
   const { t } = useTranslation();
   return <div className="nl-colour-lines">
-    {lines.map((line) => <button key={line.id} type="button" className="nl-colour-line" aria-pressed={selectedId === undefined ? undefined : String(line.id) === selectedId} onClick={() => onSelect(line)}>
+    {lines.map((line) => <button key={line.id} type="button" className="nl-colour-line" onClick={() => onSelect(line)}>
       <span className="nl-colour-line__dots" aria-hidden="true">{(line.shadePreview ?? []).slice(0, 4).map((url) => <i key={url}><Swatch url={url} /></i>)}</span>
       <strong>{brandLabel(line)}</strong>
       <small>{t('product.shadeCount', { count: line.shadeCount ?? 0 })}</small>
@@ -76,7 +76,7 @@ export default function QuickColours({ line, search }: { line: Product; search: 
 
   return <div className="nl-quick-colours">
     <div className="nl-quick-colours__head">
-      <div><h2>{detail.shadeFamily?.name ?? brandLabel(line)}</h2><p>{t('newLook.priceEach', { price: formatPrice(detail.stylistPrice ?? detail.price) })}</p></div>
+      <p><b>{t('newLook.priceEach', { price: formatPrice(detail.stylistPrice ?? detail.price) })}</b> · {t('newLook.tapShade')}</p>
       {catalogue && <Segmented value={view} onChange={(value) => setView(value as 'swatches' | 'pdf')} options={[
         { value: 'swatches', icon: <BgColorsOutlined />, label: t('product.catalogue.swatchesView') },
         { value: 'pdf', icon: <FilePdfOutlined />, label: t('product.catalogue.pdfView') },
@@ -89,7 +89,7 @@ export default function QuickColours({ line, search }: { line: Product; search: 
         {allGroups.map((group) => <button key={group.key} type="button" aria-pressed={tone === group.key} onClick={() => setTone(group.key)}>{t(`product.shadeGroups.${group.key}`)}</button>)}
       </div>}
       {groups.length === 0 ? <CatalogState /> : groups.map((group) => <section key={group.key} className="nl-quick-colours__group">
-        <h3>{t(`product.shadeGroups.${group.key}`)} <span>{group.shades.length}</span></h3>
+        {(allGroups.length > 1 || term) && <h3>{t(`product.shadeGroups.${group.key}`)} <span>{group.shades.length}</span></h3>}
         <div className="nl-quick-colours__grid">{group.shades.map((shade) => {
           const amount = inCart(shade.id);
           const title = [shade.shadeCode, shade.shadeName].filter(Boolean).join(' – ') || shade.name;
