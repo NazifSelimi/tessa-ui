@@ -22,11 +22,11 @@ import type { Product, RecommendationResult, RecommendedBundle, RecommendedProdu
 import { formatPrice } from '@/shared/utils/formatPrice';
 import { buildRecommendationPayload, loadHairProfile } from '@/shared/utils/hairProfile';
 import { useGetRecommendationsMutation } from '@/features/recommendations/api';
-import { HAIR_TYPE_KEYS, NEED, NEED_KEYS, QUESTIONS, type QuizAnswers } from '@/features/quiz/quizConfig';
+import { useGetProductByIdQuery } from '@/features/products/api';
+import { hairColourShades, withHairColour } from '@/features/quiz/hairColourMask';
+import { HAIR_TYPE_KEYS, NEED_KEYS, QUESTIONS, TONER_NEEDS, answerHairColour, type QuizAnswers } from '@/features/quiz/quizConfig';
 
 const { Title, Text, Paragraph } = Typography;
-
-const TONER_NEEDS: number[] = [NEED.brassyYellow, NEED.brassyOrange, NEED.brassyRed];
 
 /** Which result filter a product step belongs to. */
 const STEP_GROUP: Record<string, string> = {
@@ -68,12 +68,14 @@ function priceOf(product: RecommendedProduct): number {
 /** "Fights frizz · For curly hair" chips. */
 function WhyItFits({ product }: { product: RecommendedProduct }) {
   const { t } = useTranslation();
+  const hairColour = product.inHairColour ? answerHairColour(loadHairProfile()?.answers ?? {})?.key : undefined;
   const needs = product.matchedNeedIds ?? [];
   const types = product.matchedTypeIds ?? [];
   if (!needs.length && !types.length) return <div className="quiz-why"><span className="quiz-why__chip quiz-why__chip--plain">{t('quiz.results.suitsYou')}</span></div>;
 
   return (
     <div className="quiz-why" aria-label={t('quiz.results.whyItFits')}>
+      {hairColour && <span className="quiz-why__chip quiz-why__chip--type">{t('quiz.results.forType', { type: t(`quiz.hairColour.${hairColour}`).toLowerCase() })}</span>}
       {needs.map((id) => NEED_KEYS[id] && <span key={`n${id}`} className="quiz-why__chip">{t(`quiz.need.${NEED_KEYS[id]}`)}</span>)}
       {types.map((id) => HAIR_TYPE_KEYS[id] && <span key={`t${id}`} className="quiz-why__chip quiz-why__chip--type">{t('quiz.results.forType', { type: t(`quiz.o.${HAIR_TYPE_KEYS[id]}.label`).toLowerCase() })}</span>)}
     </div>
@@ -164,12 +166,24 @@ export default function RecommendationsPage() {
     }
   }, [needsRefetch, stored, refetch]);
 
-  const recommendations = state?.recommendations ?? refetched;
+  const received = state?.recommendations ?? refetched;
+
+  /* The API knows the masks, not the hair colour: at most two brands have one, so load those shades. */
+  const hairColour = stored ? answerHairColour(stored.answers) : undefined;
+  const shades = useMemo(() => hairColourShades(received, hairColour), [received, hairColour]);
+  const [firstShade = '', secondShade = ''] = [...new Set(shades.values())];
+  const first = useGetProductByIdQuery(firstShade, { skip: !firstShade });
+  const second = useGetProductByIdQuery(secondShade, { skip: !secondShade });
+  const loadingShades = first.isLoading || second.isLoading;
+  const recommendations = useMemo(() => {
+    const loaded = [first.data, second.data].filter((product): product is Product => Boolean(product));
+    return received && loaded.length ? withHairColour(received, shades, loaded) : received;
+  }, [received, shades, first.data, second.data]);
   const data = useMemo((): { recommendations: RecommendationResult; answers?: QuizAnswers } | undefined => (
     recommendations ? { recommendations, answers: stored?.answers } : undefined
   ), [recommendations, stored]);
 
-  if (needsRefetch && !recommendations && (refetching || isUninitialized)) {
+  if (loadingShades || (needsRefetch && !recommendations && (refetching || isUninitialized))) {
     return <div style={{ textAlign: 'center', margin: '120px 0' }}><Spin size="large" /></div>;
   }
 
@@ -202,6 +216,7 @@ export default function RecommendationsPage() {
   };
 
   const answerChips = data.answers ? QUESTIONS.flatMap((q) => (data.answers?.[q.id] ?? []).map((key) => `quiz.o.${key}.label`)) : [];
+  if (hairColour) answerChips.push(`quiz.hairColour.${hairColour.key}`);
 
   return (
     <div className="quiz-results">

@@ -33,6 +33,9 @@ export const NEED = {
   texture: 18,
 } as const;
 
+/** Unwanted tones, answered by toners. */
+export const TONER_NEEDS: number[] = [NEED.brassyYellow, NEED.brassyOrange, NEED.brassyRed];
+
 /** i18n key (quiz.need.<key>) for each need id, used to explain results. */
 export const NEED_KEYS: Record<number, string> = Object.fromEntries(
   Object.entries(NEED).map(([key, id]) => [id, key]),
@@ -46,8 +49,8 @@ export const HAIR_TYPE_KEYS: Record<number, string> = Object.fromEntries(
 );
 
 export interface QuizOption {
+  /** Also the name of its icon in QuizIcon. */
   key: string;
-  emoji: string;
   typeIds?: number[];
   needIds?: number[];
   /** "None of these": choosing it clears the others, and the other way round. */
@@ -68,76 +71,103 @@ export const QUESTIONS: QuizQuestion[] = [
     multi: true,
     required: true,
     options: [
-      { key: 'straight', emoji: '➖', typeIds: [HAIR_TYPE.straight] },
-      { key: 'wavy', emoji: '〰️', typeIds: [HAIR_TYPE.wavy] },
-      { key: 'curly', emoji: '➰', typeIds: [HAIR_TYPE.curly] },
-      { key: 'coily', emoji: '🌀', typeIds: [HAIR_TYPE.coily] },
+      { key: 'straight', typeIds: [HAIR_TYPE.straight] },
+      { key: 'wavy', typeIds: [HAIR_TYPE.wavy] },
+      { key: 'curly', typeIds: [HAIR_TYPE.curly] },
+      { key: 'coily', typeIds: [HAIR_TYPE.coily] },
     ],
   },
   {
     id: 'thickness',
     multi: false,
     options: [
-      { key: 'fine', emoji: '🪶', typeIds: [HAIR_TYPE.fine] },
-      { key: 'normal', emoji: '🙂', typeIds: [HAIR_TYPE.normal] },
-      { key: 'thick', emoji: '🦁', typeIds: [HAIR_TYPE.thick] },
+      { key: 'fine', typeIds: [HAIR_TYPE.fine] },
+      { key: 'normal', typeIds: [HAIR_TYPE.normal] },
+      { key: 'thick', typeIds: [HAIR_TYPE.thick] },
     ],
   },
   {
     id: 'colour',
     multi: true,
     options: [
-      { key: 'natural', emoji: '🌿', exclusive: true },
-      { key: 'coloured', emoji: '🎨', needIds: [NEED.colorProtection] },
-      { key: 'bleached', emoji: '⚗️', needIds: [NEED.bondRepair, NEED.colorProtection] },
-      { key: 'yellowTones', emoji: '💛', needIds: [NEED.brassyYellow] },
-      { key: 'orangeTones', emoji: '🧡', needIds: [NEED.brassyOrange] },
-      { key: 'redTones', emoji: '❤️', needIds: [NEED.brassyRed] },
-      { key: 'refreshColour', emoji: '🌈', needIds: [NEED.colorRefresh] },
+      { key: 'natural', exclusive: true },
+      { key: 'coloured', needIds: [NEED.colorProtection] },
+      { key: 'bleached', needIds: [NEED.bondRepair, NEED.colorProtection] },
+      { key: 'yellowTones', needIds: [NEED.brassyYellow] },
+      { key: 'orangeTones', needIds: [NEED.brassyOrange] },
+      { key: 'redTones', needIds: [NEED.brassyRed] },
+      { key: 'refreshColour', needIds: [NEED.colorRefresh] },
     ],
   },
   {
     id: 'lengths',
     multi: true,
     options: [
-      { key: 'dryness', emoji: '🏜️', needIds: [NEED.dryness] },
-      { key: 'frizz', emoji: '⚡', needIds: [NEED.frizz] },
-      { key: 'breakage', emoji: '✂️', needIds: [NEED.breakage] },
-      { key: 'dull', emoji: '💎', needIds: [NEED.shine] },
-      { key: 'lengthsFine', emoji: '👍', exclusive: true },
+      { key: 'dryness', needIds: [NEED.dryness] },
+      { key: 'frizz', needIds: [NEED.frizz] },
+      { key: 'breakage', needIds: [NEED.breakage] },
+      { key: 'dull', needIds: [NEED.shine] },
+      { key: 'lengthsFine', exclusive: true },
     ],
   },
   {
     id: 'scalp',
     multi: true,
     options: [
-      { key: 'oily', emoji: '💧', needIds: [NEED.oiliness] },
-      { key: 'dandruff', emoji: '❄️', needIds: [NEED.dandruff] },
-      { key: 'hairLoss', emoji: '🍂', needIds: [NEED.hairLoss] },
-      { key: 'scalpFine', emoji: '👍', exclusive: true },
+      { key: 'oily', needIds: [NEED.oiliness] },
+      { key: 'dandruff', needIds: [NEED.dandruff] },
+      { key: 'hairLoss', needIds: [NEED.hairLoss] },
+      { key: 'scalpFine', exclusive: true },
     ],
   },
   {
     id: 'styling',
     multi: true,
     options: [
-      { key: 'heat', emoji: '🔥', needIds: [NEED.heatProtection] },
-      { key: 'volume', emoji: '🎈', needIds: [NEED.volume] },
-      { key: 'curls', emoji: '➰', needIds: [NEED.curlDefinition] },
-      { key: 'hold', emoji: '🧷', needIds: [NEED.hold] },
-      { key: 'texture', emoji: '🪮', needIds: [NEED.texture] },
-      { key: 'noStyling', emoji: '🌬️', exclusive: true },
+      { key: 'heat', needIds: [NEED.heatProtection] },
+      { key: 'volume', needIds: [NEED.volume] },
+      { key: 'curls', needIds: [NEED.curlDefinition] },
+      { key: 'hold', needIds: [NEED.hold] },
+      { key: 'texture', needIds: [NEED.texture] },
+      { key: 'noStyling', exclusive: true },
     ],
   },
 ];
 
 export const BUDGETS = [
-  { value: '0-800', key: 'budgetLow', emoji: '💰' },
-  { value: '0-1500', key: 'budgetMid', emoji: '💳' },
+  { value: '0-800', key: 'budgetLow' },
+  { value: '0-1500', key: 'budgetMid' },
 ] as const;
 
-/** Chosen option keys per question. */
-export type QuizAnswers = Partial<Record<QuizQuestion['id'], string[]>>;
+/**
+ * "What colour is your hair?", asked right under the answers that make it matter.
+ * `shades` are words in the colour masks' names, the closest shade first.
+ */
+export const HAIR_COLOURS = [
+  { key: 'golden', swatch: '#d8a648', shades: ['dorato', 'golden'] },
+  { key: 'copper', swatch: '#c4622d', shades: ['rame', 'copper'] },
+  { key: 'red', swatch: '#a3222b', shades: ['rosso', 'red passion'] },
+  { key: 'brown', swatch: '#5f3c2e', shades: ['cioccolato', 'chocolate'] },
+  { key: 'black', swatch: '#1f1b1d', shades: ['black'] },
+  { key: 'purple', swatch: '#6d3f8c', shades: ['viola', 'purple', 'lavanda'] },
+  { key: 'pink', swatch: '#e57fa6', shades: ['rosa', 'pink', 'fucsia'] },
+  { key: 'blue', swatch: '#2c62a8', shades: ['blue'] },
+  { key: 'green', swatch: '#3f8a5a', shades: ['green'] },
+] as const;
+
+export type HairColour = (typeof HAIR_COLOURS)[number];
+
+/** Answers to the colour question that open the hair colour choice. */
+export const ASKS_HAIR_COLOUR = ['coloured', 'bleached', 'refreshColour'];
+
+/** Chosen option keys per question; `hairColour` holds at most one HAIR_COLOURS key. */
+export type QuizAnswers = Partial<Record<QuizQuestion['id'] | 'hairColour', string[]>>;
+
+/** The chosen hair colour, as long as the answers still ask for one. */
+export function answerHairColour(answers: QuizAnswers): HairColour | undefined {
+  if (!answers.colour?.some((key) => ASKS_HAIR_COLOUR.includes(key))) return undefined;
+  return HAIR_COLOURS.find((colour) => colour.key === answers.hairColour?.[0]);
+}
 
 /** Toggle an option, honouring single choice and "none of these" options. */
 export function toggleOption(question: QuizQuestion, current: string[], key: string): string[] {
@@ -159,7 +189,9 @@ export function answerTypeIds(answers: QuizAnswers): number[] {
 }
 
 export function answerNeedIds(answers: QuizAnswers): number[] {
-  return [...new Set(chosenOptions(answers).flatMap((o) => o.needIds ?? []))];
+  const needs = chosenOptions(answers).flatMap((o) => o.needIds ?? []);
+  // A colour mask only makes sense once we know the colour (or it was asked for).
+  return [...new Set(answerHairColour(answers) ? [...needs, NEED.colorRefresh] : needs)];
 }
 
 /** Same rule as the API: wash + care + leave-in, plus scalp / styling when asked about. */

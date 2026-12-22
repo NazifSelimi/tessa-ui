@@ -1973,7 +1973,13 @@ a {
   flex: 0 0 auto;
   border-radius: 12px;
   background: var(--color-background-alt);
-  font-size: 21px;
+  color: var(--color-primary-dark);
+}
+
+.hair-quiz__mark svg,
+.hair-quiz__option-icon svg {
+  width: 86%;
+  height: 86%;
 }
 
 .hair-quiz__option--selected .hair-quiz__option-icon {
@@ -2071,13 +2077,12 @@ a {
 
   .hair-quiz__option {
     min-height: 60px;
-    padding: 9px 10px;
+    padding: 8px 10px;
   }
 
   .hair-quiz__option-icon {
-    width: 36px;
-    height: 36px;
-    font-size: 19px;
+    width: 42px;
+    height: 42px;
   }
 
   .hair-quiz__option-description {
@@ -5162,3 +5167,56 @@ h1, h2, h3, h4, .ant-typography h1, .ant-typography h2, .ant-typography h3, .ant
 .colour-deal__footer { margin-top: 14px; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-top: 1px solid #f0e8ea; }
 .colour-deal__footer .ant-btn-primary { background: #242124; border-color: #242124; }
 .cart-colour-deal { display: grid; gap: 2px; margin-bottom: 14px; padding: 10px 12px; border-radius: 12px; background: #fbf4f6; border: 1px solid #f0e2e6; font-size: 13px; }
+
+/* "What colour is your hair?" under the answer that asks for it */
+.hair-quiz__colours {
+  display: grid;
+  gap: 2px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--color-selection-bg);
+  color: var(--color-text);
+}
+
+.hair-quiz__colours > span {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.hair-quiz__colours > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 10px 4px;
+  margin-top: 12px;
+}
+
+.hair-quiz__colours button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.hair-quiz__colours i {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--color-border);
+  color: #fff;
+  font-size: 16px;
+}
+
+.hair-quiz__colours button[aria-checked='true'] i {
+  box-shadow: 0 0 0 2px var(--color-primary);
+}
