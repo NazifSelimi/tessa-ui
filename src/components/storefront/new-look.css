@@ -15,6 +15,8 @@
 .tessa-design a { color: inherit; text-decoration: none; }
 .tessa-design button, .tessa-design input, .tessa-design select { font: inherit; }
 .tessa-design button { cursor: pointer; }
+/* iPhones paint plain buttons blue. :where keeps this weaker than every button's own colour. */
+:where(.tessa-design) button { color: inherit; }
 .tessa-design button:disabled { opacity: .5; cursor: not-allowed; }
 .tessa-design :is(a, button, input, select):focus-visible { outline: 3px solid #9b5364; outline-offset: 3px; }
 .tessa-design h1, .tessa-design h2, .tessa-design h3 { color: var(--nl-ink); }
