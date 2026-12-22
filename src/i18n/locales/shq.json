@@ -507,7 +507,6 @@
     "addToCart": "Shto në shportë",
     "addedToCart": "{{name}} u shtua në shportë",
     "addBundleToCart": "Shto paketën e plotë në shportë",
-    "bundleAdded": "\"{{name}}\" — {{count}} produkte u shtuan në shportë",
     "recommendedRoutine": "Rutinë e rekomanduar",
     "save": "Kurse {{percent}}%"
   },

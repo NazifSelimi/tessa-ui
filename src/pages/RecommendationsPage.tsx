@@ -16,9 +16,11 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { Typography, Button, Card, Row, Col, Tag, Space, Empty, List, Segmented, Spin, message } from 'antd';
 import { ShoppingCartOutlined, EditOutlined, GiftOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
+import { bundlePrice, effectiveProductPrice, useAddBundle } from '@/components/BundleDealRail';
 import ProductCard from '@/components/ProductCard';
-import type { Product, RecommendationResult, RecommendedBundle, RecommendedProduct, RecommendationPayload, BundleProduct } from '@/types';
+import type { Product, RecommendationResult, RecommendedProduct, RecommendationPayload, BundleProduct, StoreBundle } from '@/types';
 import { formatPrice } from '@/shared/utils/formatPrice';
 import { buildRecommendationPayload, loadHairProfile } from '@/shared/utils/hairProfile';
 import { useGetRecommendationsMutation } from '@/features/recommendations/api';
@@ -109,18 +111,12 @@ function RoutineStepCard({ index, step, product, companion }: { index: number; s
   );
 }
 
-function BundleCard({ bundle }: { bundle: RecommendedBundle }) {
-  const { addItem } = useCart();
+function BundleCard({ bundle }: { bundle: StoreBundle }) {
+  const { isProfessional } = useAuth();
   const { t } = useTranslation();
-  const totalPrice = bundle.isDynamic ? bundle.totalPrice : bundle.products.reduce((sum, p) => sum + p.price * p.quantity, 0);
-  const discountedPrice = !bundle.isDynamic && bundle.discountPercentage != null ? totalPrice * (1 - bundle.discountPercentage / 100) : null;
-
-  const handleAddBundle = () => {
-    bundle.products.forEach((bp: BundleProduct) => {
-      addItem({ id: bp.id, name: bp.name, brand: null, category: null, description: '', price: bp.price, stylistPrice: bp.stylistPrice ?? bp.price, image: bp.image, inStock: true, quantity: undefined }, bp.quantity); // stock unknown; bp.quantity is the bundle amount
-    });
-    message.success(t('recommendations.bundleAdded', { name: bundle.name, count: bundle.products.length }));
-  };
+  const addBundle = useAddBundle();
+  const totalPrice = bundle.products.reduce((sum, p) => sum + effectiveProductPrice(p, isProfessional) * p.quantity, 0);
+  const discountedPrice = bundlePrice(bundle, isProfessional);
 
   return (
     <Card style={{ height: '100%' }} styles={{ body: { padding: 24, display: 'flex', flexDirection: 'column', height: '100%' } }}>
@@ -131,17 +127,17 @@ function BundleCard({ bundle }: { bundle: RecommendedBundle }) {
         </Space>
         {bundle.description && <Paragraph type="secondary">{bundle.description}</Paragraph>}
         <List size="small" dataSource={bundle.products} style={{ marginBottom: 16 }} renderItem={(p: BundleProduct) => (
-          <List.Item style={{ padding: '6px 0' }}><Text>{p.name}</Text><Text type="secondary" style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>{formatPrice(p.price)}</Text></List.Item>
+          <List.Item style={{ padding: '6px 0' }}><Text>{p.name}</Text><Text type="secondary" style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>{formatPrice(effectiveProductPrice(p, isProfessional))}</Text></List.Item>
         )} />
-        {discountedPrice != null && discountedPrice < totalPrice ? (
+        {discountedPrice < totalPrice ? (
           <Space size={12} align="baseline" style={{ marginBottom: 16 }}>
             <Text delete type="secondary">{formatPrice(totalPrice)}</Text>
             <Text strong style={{ fontSize: 20, color: 'var(--color-primary)' }}>{formatPrice(discountedPrice)}</Text>
-            {!bundle.isDynamic && bundle.discountPercentage ? <Tag color="red">{t('recommendations.save', { percent: bundle.discountPercentage })}</Tag> : null}
+            {bundle.promotionType === 'percentage' && bundle.discountPercentage ? <Tag color="red">{t('recommendations.save', { percent: bundle.discountPercentage })}</Tag> : null}
           </Space>
         ) : <Text strong style={{ fontSize: 20, display: 'block', marginBottom: 16 }}>{formatPrice(totalPrice)}</Text>}
       </div>
-      <Button type="primary" block size="large" icon={<ShoppingCartOutlined />} onClick={handleAddBundle}>{t('recommendations.addBundleToCart')}</Button>
+      <Button type="primary" block size="large" icon={<ShoppingCartOutlined />} onClick={() => addBundle(bundle)}>{t('recommendations.addBundleToCart')}</Button>
     </Card>
   );
 }
@@ -149,24 +145,27 @@ function BundleCard({ bundle }: { bundle: RecommendedBundle }) {
 export default function RecommendationsPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { addItem } = useCart();
   const [filter, setFilter] = useState('all');
 
   const state = location.state as { recommendations: RecommendationResult; survey: RecommendationPayload } | undefined;
 
   /* Fresh results come with the navigation; after a refresh the saved answers
-     (never products or prices) are sent again, so the prices are current. */
+     (never products or prices) are sent again, so the prices are current.
+     The same after switching language: offer names come translated from the API. */
   const stored = useMemo(() => loadHairProfile(), []);
   const [refetch, { data: refetched, isLoading: refetching, isUninitialized }] = useGetRecommendationsMutation();
-  const needsRefetch = !state?.recommendations && Boolean(stored);
+  const [arrivedIn] = useState(i18n.language);
+  const fresh = i18n.language === arrivedIn ? state?.recommendations : undefined;
+  const needsRefetch = !fresh && Boolean(stored);
   useEffect(() => {
     if (needsRefetch && stored) {
       void refetch(buildRecommendationPayload(stored.answers, stored.steps, stored.budget)).catch(() => undefined);
     }
-  }, [needsRefetch, stored, refetch]);
+  }, [needsRefetch, stored, refetch, i18n.language]);
 
-  const received = state?.recommendations ?? refetched;
+  const received = fresh ?? refetched ?? (stored ? undefined : state?.recommendations);
 
   /* The API knows the masks, not the hair colour: at most two brands have one, so load those shades. */
   const hairColour = stored ? answerHairColour(stored.answers) : undefined;
@@ -280,7 +279,7 @@ export default function RecommendationsPage() {
         <section className="quiz-more">
           <Title level={2}>{t('recommendations.recommendedBundles')}</Title>
           <Row gutter={[24, 24]}>
-            {bundles.map((bundle, idx) => <Col key={bundle.id ?? `bundle-${idx}`} xs={24} sm={12} lg={8}><BundleCard bundle={bundle} /></Col>)}
+            {bundles.map((bundle) => <Col key={bundle.id} xs={24} sm={12} lg={8}><BundleCard bundle={bundle} /></Col>)}
           </Row>
         </section>
       )}

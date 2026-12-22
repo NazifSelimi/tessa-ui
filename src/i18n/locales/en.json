@@ -507,7 +507,6 @@
     "addToCart": "Add to Cart",
     "addedToCart": "{{name}} added to cart",
     "addBundleToCart": "Add Full Bundle to Cart",
-    "bundleAdded": "\"{{name}}\" — {{count}} products added to cart",
     "recommendedRoutine": "Recommended Routine",
     "save": "Save {{percent}}%"
   },

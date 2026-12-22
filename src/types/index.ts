@@ -578,31 +578,6 @@ export interface StoreBundle {
   updatedAt?: string;
 }
 
-export interface StaticBundle {
-  id: string;
-  name: string;
-  description: string;
-  isDynamic: false;
-  discountPercentage: number | null;
-  products: BundleProduct[];
-  promotionType?: BundlePromotionType;
-  bundlePrice?: number | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface DynamicBundle {
-  id: null;
-  name: string;
-  description: string;
-  isDynamic: true;
-  discountPercentage: null;
-  products: BundleProduct[];
-  totalPrice: number;
-}
-
-export type RecommendedBundle = StaticBundle | DynamicBundle;
-
 export interface RoutineEntry {
   step: string;
   product: RecommendedProduct;
@@ -615,7 +590,7 @@ export interface RecommendationResult {
   /** Best product per routine step (missing in results saved by the old quiz). */
   routine?: RoutineEntry[];
   steps?: string[];
-  bundles: RecommendedBundle[];
+  bundles: StoreBundle[];
 }
 
 // ==================== QUICK ORDER ====================

@@ -507,7 +507,6 @@
     "addToCart": "Додади во кошничка",
     "addedToCart": "{{name}} е додаден во кошничка",
     "addBundleToCart": "Додади целосен пакет во кошничка",
-    "bundleAdded": "\"{{name}}\" — {{count}} производи додадени во кошничка",
     "recommendedRoutine": "Препорачана рутина",
     "save": "Заштеди {{percent}}%"
   },
