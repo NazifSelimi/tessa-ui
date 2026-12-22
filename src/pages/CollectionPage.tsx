@@ -1,10 +1,12 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import { Alert, Button, Empty, Skeleton, Tag, Typography } from 'antd';
-import { ArrowLeftOutlined, ArrowRightOutlined } from '@ant-design/icons';
+import { Button, Empty, Tag, Typography } from 'antd';
+import { ArrowRightOutlined } from '@ant-design/icons';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 import { AdminProductShortcuts } from '@/components/storefront/AdminShortcuts';
+import { CatalogState, ProductImage, SectionHeading } from '@/components/storefront/DesignPrimitives';
 import { useAuth } from '@/hooks/useAuth';
 import { useGetCategoriesQuery, useGetProductCollectionsQuery, useGetProductsQuery } from '@/features/products/api';
 import { formatPrice } from '@/shared/utils/formatPrice';
@@ -14,7 +16,9 @@ import {
   localizeRoutineRoleCopy,
   isStorefrontCollectionSlug,
   type StorefrontCollectionDirectoryItem,
+  type StorefrontCollectionSlug,
 } from '@/shared/config/storefrontCollections';
+import { storefrontCategoryName, storefrontImageUrl } from '@/shared/utils/storefrontCatalog';
 import type { Product } from '@/types';
 import Seo from '@/shared/components/Seo';
 import { site } from '@/shared/config/site';
@@ -22,6 +26,14 @@ import { isNativeApp } from '@/shared/native/platform';
 
 const { Title, Paragraph, Text } = Typography;
 const MAX_COLLECTION_PRODUCTS = 120;
+
+// Same free-licence photos as the home page's "Your hair, your way" tiles.
+const HERO_PHOTOS: Partial<Record<StorefrontCollectionSlug, string>> = {
+  repair: '/home/concern-dry.webp',
+  'blonde-and-tone': '/home/concern-blonde.webp',
+  curls: '/home/concern-curls.webp',
+  'smooth-and-anti-frizz': '/home/concern-smooth.webp',
+};
 
 interface RoutineGroup {
   role: string;
@@ -67,16 +79,13 @@ function productGuidanceNotes(product: Product): string[] {
   return product.catalogGuidance?.professionalGuidance?.notes ?? [];
 }
 
-function HeroPackshot({ product }: { product?: Product }) {
-  if (!product?.image) {
-    return null;
-  }
-
-  return (
-    <div className="collection-packshot">
-      <img src={product.image} alt={product.name} loading="lazy" />
-    </div>
-  );
+/** Products a shopper can buy and see come first; the catalogue order is kept otherwise. */
+function readyFirst(products: Product[]): Product[] {
+  const rank = (product: Product) => {
+    const inStock = typeof product.inStock === 'boolean' ? product.inStock : (product.quantity ?? 0) > 0;
+    return (inStock ? 0 : 2) + (storefrontImageUrl(product) ? 0 : 1);
+  };
+  return [...products].sort((a, b) => rank(a) - rank(b));
 }
 
 function resolveCollection(
@@ -101,7 +110,8 @@ export default function CollectionPage() {
   const { t } = useTranslation();
   const baseCollection = resolveCollection(slug, directory);
   const collection = useMemo(() => (baseCollection ? localizeCollection(baseCollection, t) : baseCollection), [baseCollection, t]);
-  const { data: productsData, isLoading, error } = useGetProductsQuery(
+  const [pickedCategory, setPickedCategory] = useState('');
+  const { data: productsData, isLoading, error, refetch } = useGetProductsQuery(
     collection
       ? {
           collection: collection.slug,
@@ -146,14 +156,22 @@ export default function CollectionPage() {
   // Salon accounts and admins also see professional-only products in the list.
   const isProfessional = isStylist || isAdmin;
   const visibleProducts = useMemo(
-    () => (isProfessional ? products : consumerProducts),
+    () => readyFirst(isProfessional ? products : consumerProducts),
     [isProfessional, products, consumerProducts],
   );
-  const groupedProducts = useMemo(
-    () => groupProductsByRole(visibleProducts, collection?.routineRoles ?? []),
-    [collection?.routineRoles, visibleProducts],
+  const categoryNames = useMemo(
+    () => [...new Set(visibleProducts.map(storefrontCategoryName).filter(Boolean))],
+    [visibleProducts],
   );
-  const heroProducts = consumerProducts.slice(0, 3);
+  // A category picked on another collection only counts if this one has it too.
+  const category = categoryNames.includes(pickedCategory) ? pickedCategory : '';
+  const groupedProducts = useMemo(
+    () => groupProductsByRole(
+      category ? visibleProducts.filter((product) => storefrontCategoryName(product) === category) : visibleProducts,
+      collection?.routineRoles ?? [],
+    ),
+    [category, collection?.routineRoles, visibleProducts],
+  );
   const pairingProducts = technicalProducts.filter((product) => {
     return productCompatibleSystems(product).length > 0 || productGuidanceNotes(product).length > 0;
   });
@@ -161,14 +179,14 @@ export default function CollectionPage() {
 
   if (!collection) {
     return (
-      <div className="collection-page">
+      <div className="nl-care">
         <Seo
           title={t('collectionPage.notFound')}
           description={t('collectionPage.notFoundText')}
           path={`/collections/${slug ?? ''}`}
           noIndex
         />
-        <div className="collection-shell">
+        <div>
           <Empty
             description={t('collectionPage.notFoundText')}
             image={Empty.PRESENTED_IMAGE_SIMPLE}
@@ -182,13 +200,16 @@ export default function CollectionPage() {
     );
   }
 
+  const heroPhoto = HERO_PHOTOS[collection.slug];
+  const heroProduct = visibleProducts.find((product) => storefrontImageUrl(product));
+
   return (
-    <div className="collection-page">
+    <div className="nl-care">
       <Seo
         title={collection.title}
         description={collection.description}
         path={`/collections/${collection.slug}`}
-        image={heroProducts[0]?.image}
+        image={consumerProducts[0]?.image}
         structuredData={[
           {
             '@context': 'https://schema.org',
@@ -210,134 +231,80 @@ export default function CollectionPage() {
           },
         ]}
       />
-      <div className="collection-shell">
-        <section
-          className="collection-hero"
-          style={{
-            background: `${collection.palette.glow}, ${collection.palette.surface}`,
-            borderColor: collection.palette.border,
-          }}
-        >
-          <div className="collection-hero__copy">
-            {!isNativeApp() && <Link to="/shop" className="collection-backlink">
-              <ArrowLeftOutlined /> {t('collectionPage.backToShop')}
-            </Link>}
-            <span className="collection-badge collection-badge--live">
-              {collection.heroEyebrow}
-            </span>
-            <Title level={1} className="collection-hero__title">
-              {collection.heroTitle}
-            </Title>
-            <Paragraph className="collection-hero__body">
-              {collection.heroBody}
-            </Paragraph>
+      {!isNativeApp() && (
+        <Link to="/shop" className="nl-care-back"><ArrowLeft size={16} />{t('collectionPage.backToShop')}</Link>
+      )}
 
+      <section className={`nl-care-hero${heroPhoto ? ' has-photo' : ''}`}>
+        {heroPhoto
+          ? <div className="nl-care-hero__art"><img src={heroPhoto} alt="" fetchPriority="high" decoding="async" /></div>
+          : heroProduct && <div className="nl-care-hero__art"><ProductImage product={heroProduct} priority /></div>}
+        <div className="nl-care-hero__copy">
+          <span className="nl-eyebrow">{collection.heroEyebrow}</span>
+          <h1>{collection.heroTitle}</h1>
+          <p>{collection.heroBody}</p>
+          <Link className="nl-button nl-button-dark" to="/hair-survey">
+            {t('collectionPage.findRoutine')}<ArrowUpRight size={18} />
+          </Link>
+        </div>
+      </section>
 
-            <div className="collection-hero__actions">
-              <Link to="/hair-survey">
-                <Button type="primary" size="large">
-                  {t('collectionPage.findRoutine')}
-                </Button>
-              </Link>
-              <Link to="/shop">
-                <Button size="large">
-                  {t('collectionPage.browseShop')} <ArrowRightOutlined />
-                </Button>
-              </Link>
+      <section className="nl-section nl-care-products">
+        <SectionHeading title={collection.title} to="/shop" action={t('newLook.viewAll')} />
+
+        {error ? (
+          <CatalogState error={error} retry={() => void refetch()} />
+        ) : productsLoading ? (
+          <div className="nl-product-grid" role="status" aria-label={t('common.loading')}>
+            {Array.from({ length: 4 }).map((_, index) => <span key={index} className="nl-care-skeleton" />)}
+          </div>
+        ) : visibleProducts.length === 0 ? (
+          <div className="nl-care-empty">
+            <h3>{products.length > 0 ? t('collectionPage.salonOnly') : t('collectionPage.comingSoon')}</h3>
+            <div className="nl-button-row">
+              {products.length > 0 && <Link className="nl-button" to="/for-professionals">{t('collectionPage.openBusiness')}</Link>}
+              <Link className="nl-button nl-button-secondary" to="/shop">{t('collectionPage.browseShop')}</Link>
             </div>
           </div>
-
-          {heroProducts.some((product) => product.image) && (
-            <div className="collection-hero__visual">
-              <div className="collection-packshot-grid">
-                {heroProducts.map((product) => (
-                  <HeroPackshot key={product.id} product={product} />
+        ) : (
+          <>
+            {categoryNames.length > 1 && (
+              <div className="nl-filter-pills" role="group" aria-label={t('newLook.categories')}>
+                <button type="button" aria-pressed={!category} onClick={() => setPickedCategory('')}>{t('newLook.all')}</button>
+                {categoryNames.map((name) => (
+                  <button key={name} type="button" aria-pressed={category === name} onClick={() => setPickedCategory(name)}>{name}</button>
                 ))}
               </div>
-            </div>
-          )}
-        </section>
+            )}
 
-
-        {error && (
-          <Alert
-            className="collection-callout"
-            type="warning"
-            showIcon
-            message={t('collectionPage.loadError')}
-            description={t('collectionPage.loadErrorText')}
-          />
-        )}
-
-        <section className="collection-section">
-          <div className="collection-section__head">
-            <span className="collection-section__eyebrow">{t('collectionPage.shopTheCollection')}</span>
-            <Title level={2}>{collection.title}</Title>
-          </div>
-
-          {productsLoading ? (
-            <div className="collection-loading-grid">
-              {Array.from({ length: 3 }).map((_, index) => (
-                <Skeleton.Button key={index} active block style={{ height: 220 }} />
-              ))}
-            </div>
-          ) : groupedProducts.grouped.length > 0 ? (
-            groupedProducts.grouped.map((group, index) => {
+            {groupedProducts.grouped.map((group, index) => {
               const roleCopy = localizeRoutineRoleCopy(group.role, collection.slug, t);
-
               return (
-                <div key={group.role} className="routine-group">
-                  <div className="routine-group__summary">
-                    <span className="routine-group__count">0{index + 1}</span>
-                    <div>
-                      <h3>{roleCopy.label}</h3>
-                      <p>{roleCopy.intro}</p>
-                    </div>
+                <div key={group.role} className="nl-care-step">
+                  <div className="nl-care-step__head">
+                    <span aria-hidden="true">{index + 1}</span>
+                    <div><h3>{roleCopy.label}</h3><p>{roleCopy.intro}</p></div>
                   </div>
-
-                  <div className="routine-group__products">
-                    {group.products.map((product) => (
-                      <ProductCard key={product.id} product={product} />
-                    ))}
+                  <div className="nl-product-grid">
+                    {group.products.map((product) => <ProductCard key={product.id} product={product} />)}
                   </div>
                 </div>
               );
-            })
-          ) : visibleProducts.length === 0 ? (
-            <div className="collection-empty-state">
-              <h3>
-                {products.length > 0
-                  ? t('collectionPage.salonOnly')
-                  : t('collectionPage.comingSoon')}
-              </h3>
-              <p>
-                {products.length > 0 && (
-                  <>
-                    <Link to="/for-professionals">{t('collectionPage.openBusiness')} <ArrowRightOutlined /></Link>
-                    {' · '}
-                  </>
-                )}
-                <Link to="/shop">{t('collectionPage.browseShop')} <ArrowRightOutlined /></Link>
-              </p>
-            </div>
-          ) : null}
+            })}
 
-          {!productsLoading && groupedProducts.remaining.length > 0 && (
-            <div className="routine-group routine-group--remaining">
-              <div className="routine-group__summary">
-                <span className="routine-group__count">{groupedProducts.grouped.length > 0 ? '+' : '01'}</span>
-                <div>
-                  <h3>{groupedProducts.grouped.length > 0 ? t('collectionPage.moreInCollection') : t('collectionPage.products')}</h3>
+            {groupedProducts.remaining.length > 0 && (
+              <div className="nl-care-step">
+                {groupedProducts.grouped.length > 0 && (
+                  <div className="nl-care-step__head"><div><h3>{t('collectionPage.moreInCollection')}</h3></div></div>
+                )}
+                <div className="nl-product-grid">
+                  {groupedProducts.remaining.map((product) => <ProductCard key={product.id} product={product} />)}
                 </div>
               </div>
-              <div className="routine-group__products">
-                {groupedProducts.remaining.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
+            )}
+          </>
+        )}
+      </section>
 
         {showPairings && (
         <section className="collection-section">
@@ -399,8 +366,6 @@ export default function CollectionPage() {
             </div>
         </section>
         )}
-
-      </div>
     </div>
   );
 }

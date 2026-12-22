@@ -716,3 +716,39 @@ body.nl-text-edit-mode .nl-text-edit-hover { outline: 2px dashed #e99aa9; outlin
 /* Admin floating buttons: leave room under the last product cards so they never sit on top of them. */
 body:has(.nl-admin-dock, .nl-page-edit-btn) .nl-content { padding-bottom: 96px; }
 @media (max-width: 760px) { body:has(.nl-admin-dock, .nl-page-edit-btn) .nl-content { padding-bottom: 150px; } }
+
+/* Hair-need pages (/collections/…): photo with the headline on it, then the shop's own cards. */
+.nl-care-back { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+.nl-care-hero { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 460px; border-radius: 26px; overflow: hidden; background: #f0e6eb; }
+.nl-care-hero__copy { grid-area: 1 / 1; align-self: center; padding: clamp(30px, 4vw, 56px); }
+.nl-care-hero__copy h1 { font-family: var(--font-family-display); font-size: clamp(38px, 4.3vw, 60px); font-weight: 400; line-height: 1.06; letter-spacing: -.035em; margin: 16px 0 18px; text-wrap: balance; }
+.nl-care-hero__copy p { max-width: 420px; margin: 0 0 26px; color: #6a5d66; font-size: 15px; line-height: 1.7; }
+.nl-care-hero__art { grid-area: 1 / 2; position: relative; }
+.nl-care-hero__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 40px; mix-blend-mode: multiply; }
+.nl-care-hero.has-photo .nl-care-hero__art img { object-fit: cover; object-position: center 30%; padding: 0; mix-blend-mode: normal; }
+.nl-care-products .nl-section-heading { margin-top: 0; }
+.nl-care-step + .nl-care-step { margin-top: 38px; }
+.nl-care-step__head { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; }
+.nl-care-step__head > span { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #f6e9ec; color: #7d3f4e; font-weight: 800; }
+.nl-care-step__head h3 { margin: 0; font-size: 17px; font-weight: 800; font-family: var(--font-family); letter-spacing: -.02em; }
+.nl-care-step__head p { margin: 2px 0 0; font-size: 13px; color: var(--color-text-secondary); }
+.nl-care-skeleton { aspect-ratio: 3 / 4; border-radius: 17px; background: #f0eaee; animation: nl-care-pulse 1.4s ease-in-out infinite alternate; }
+@keyframes nl-care-pulse { to { opacity: .5; } }
+.nl-care-empty { padding: 34px 24px; border-radius: 18px; background: #f0e6eb; }
+.nl-care-empty h3 { margin: 0 0 18px; font-size: 17px; font-weight: 800; font-family: var(--font-family); }
+@media (max-width: 760px) {
+  .nl-care-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; border-radius: 24px; }
+  .nl-care-hero__copy { padding: 26px 24px 28px; }
+  .nl-care-hero__copy h1 { font-size: 36px; margin: 10px 0 10px; }
+  .nl-care-hero__copy p { margin-bottom: 20px; font-size: 14px; line-height: 1.6; }
+  .nl-care-hero__art { grid-area: auto; height: 230px; }
+  .nl-care-hero.has-photo { min-height: min(500px, 66vh); }
+  .nl-care-hero.has-photo > * { grid-area: 1 / 1; }
+  .nl-care-hero.has-photo .nl-care-hero__art { height: auto; }
+  .nl-care-hero.has-photo .nl-care-hero__art::after { content: ''; position: absolute; inset: 15% 0 0; background: linear-gradient(transparent, #2f1a22a6 38%, #2f1a22d9 60%, #2f1a22f2); }
+  .nl-care-hero.has-photo .nl-care-hero__copy { position: relative; z-index: 1; align-self: end; }
+  .nl-care-hero.has-photo :is(h1, p) { color: #fff; }
+  .nl-care-hero.has-photo .nl-eyebrow { color: #f3d3da; }
+  .nl-care-hero.has-photo .nl-button { background: #fff; color: #24171b !important; }
+  .nl-care-products { margin-top: 30px; }
+}
