@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react';
 import { cartLimit } from '@/shared/utils/stockLimit';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { 
-  Row, Col, Typography, Button, Space, 
+  Typography, Button, Space, 
   Tag, Spin, message, Breadcrumb, Divider, Collapse,
   Alert,
 } from 'antd';
@@ -421,13 +421,9 @@ export default function ProductPage() {
         <div style={{ marginTop: 'var(--spacing-3xl)' }}>
           <Divider />
           <Title level={4} style={{ marginBottom: 'var(--spacing-xl)' }}>{t('product.youMayAlsoLike')}</Title>
-          <Row gutter={[16, 16]}>
-            {relatedProducts.map(p => (
-              <Col key={p.id} xs={12} sm={8} md={6}>
-                <ProductCard product={p} />
-              </Col>
-            ))}
-          </Row>
+          <div className="nl-product-grid">
+            {relatedProducts.map(p => <ProductCard key={p.id} product={p} />)}
+          </div>
         </div>
       )}
     </div>
