@@ -31,6 +31,7 @@ const CollectionPage = lazyWithReload(() => import('./pages/CollectionPage'));
 const LegalPage = lazyWithReload(() => import('./pages/LegalPage'));
 const ProductPage = lazyWithReload(() => import('./pages/ProductPage'));
 const CartPage = lazyWithReload(() => import('./pages/CartPage'));
+const SavedPage = lazyWithReload(() => import('./pages/SavedPage'));
 const CheckoutPage = lazyWithReload(() => import('./pages/CheckoutPage'));
 const LoginPage = lazyWithReload(() => import('./pages/auth/LoginPage'));
 const RegisterPage = lazyWithReload(() => import('./pages/auth/RegisterPage'));
@@ -152,6 +153,7 @@ function App() {
                 <Route path="/product/:id" element={<ProductPage />} />
                 <Route path="/product/show-product/:id" element={<LegacyProductRedirect />} />
                 <Route path="/cart" element={<CartPage />} />
+                <Route path="/saved" element={<SavedPage />} />
                 <Route path="/checkout" element={<CheckoutPage />} />
                 <Route path="/hair-survey" element={<FeatureGate feature="hair_quiz"><HairSurveyPage /></FeatureGate>} />
                 {/* /quiz is the canonical, shareable alias for the hair survey */}

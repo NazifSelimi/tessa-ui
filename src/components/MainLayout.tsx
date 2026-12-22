@@ -3,11 +3,12 @@ import { lazyWithReload } from '@/shared/utils/chunkReload';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import PageOutlet from './PageOutlet';
 import { ConfigProvider, Drawer, Dropdown } from 'antd';
-import { ChevronRight, ClipboardList, Gift, Headphones, Home, LogOut, Menu, Package, Search, ShoppingBag, UserRound, Droplets, UserRoundCheck, Zap } from 'lucide-react';
+import { ChevronRight, ClipboardList, Gift, Headphones, Heart, Home, LogOut, Menu, Package, Search, ShoppingBag, UserRound, Droplets, UserRoundCheck, Zap } from 'lucide-react';
 import { AppleIcon, FacebookIcon, InstagramIcon, PlayStoreIcon } from './SocialIcons';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
+import { useSaved } from '@/features/saved/saved';
 import { formatPrice } from '@/shared/utils/formatPrice';
 import { site } from '@/shared/config/site';
 import Logo from './Logo';
@@ -36,6 +37,7 @@ export default function MainLayout() {
   const { t } = useTranslation();
   const { user, isStylist, isStylistPreview, isAdmin, isDistributor, logout } = useAuth();
   const { itemCount, subtotal } = useCart();
+  const savedCount = useSaved().length;
   const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -88,6 +90,7 @@ export default function MainLayout() {
     <nav className="nl-side-nav" aria-label={t('newLook.navigation')}>{navLinks()}</nav>
     <div className="nl-side-bottom">
       <Link to="/account"><UserRound size={20} /><span>{user?.name || t('newLook.profile')}</span><ChevronRight size={16} /></Link>
+      <Link to="/saved"><Heart size={20} /><span>{t('saved.title')}</span></Link>
       <Link to="/contact"><Headphones size={20} /><span>{t('newLook.support')}</span></Link>
       <button onClick={() => void logout().then(() => navigate('/'))}><LogOut size={18} />{t('auth.logout')}</button>
     </div>
@@ -114,7 +117,6 @@ export default function MainLayout() {
         {holiday && !inApp && <HolidayRibbon offersTo={professionalShell ? home : '/shop'} />}
         <header className="nl-topbar">
           {professionalShell ? <>
-            <button className="nl-menu-toggle nl-icon-button" onClick={() => setMenuOpen(true)} aria-label={t('nav.openMenu')} aria-expanded={menuOpen}><Menu size={22} /></button>
             <Link className="nl-mobile-logo" to={home} aria-label="Tessa"><Logo height={26} /></Link>
             {/* Shop and Quick Order have their own search box; two stacked boxes confused people. The app uses the Products tab search instead. */}
             {!inApp && !PAGES_WITH_OWN_SEARCH.has(location.pathname) && <SearchSuggest className="nl-top-search" />}
@@ -126,8 +128,11 @@ export default function MainLayout() {
             {!professionalShell && <Link className="nl-audience-link" to="/for-professionals"><UserRoundCheck size={17} />{t('nav.forProfessionals')}</Link>}
             {!inApp && <LanguageSwitcher />}
             {!professionalShell && !inApp && <Link className="nl-icon-button" to="/shop?focus=search" aria-label={t('newLook.search')}><Search size={21} /></Link>}
+            <Link className="nl-icon-button nl-cart-icon nl-saved-link" to="/saved" aria-label={`${t('saved.title')} (${savedCount})`}><Heart size={21} />{savedCount > 0 && <em>{savedCount}</em>}</Link>
             {!inApp && <Link to="/cart" className={professionalShell ? 'nl-cart-button' : 'nl-icon-button nl-cart-icon'} aria-label={`${t('cart.shoppingCart')} (${itemCount})`}><ShoppingBag size={20} />{professionalShell && <span className="nl-cart-label">{t('cart.shoppingCart')}</span>}{(professionalShell || itemCount > 0) && <em title={t('orders.itemCount', { count: itemCount })}>{itemCount}</em>}{professionalShell && <b title={t('cart.subtotal')}>{formatPrice(subtotal)}</b>}</Link>}
             {!professionalShell && <Dropdown menu={{ items: accountItems }} trigger={['click']}><button className="nl-icon-button nl-account-button" aria-label={t('auth.account')}><UserRound size={20} /></button></Dropdown>}
+            {/* Last on the right, where the thumb reaches it; its panel slides in from the same side. */}
+            {professionalShell && <button className="nl-menu-toggle nl-icon-button" onClick={() => setMenuOpen(true)} aria-label={t('nav.openMenu')} aria-expanded={menuOpen}><Menu size={22} /></button>}
           </div>
         </header>
         <main id="page-content" className="nl-content" tabIndex={-1}><PageOutlet /></main>
@@ -148,7 +153,7 @@ export default function MainLayout() {
         <span className="nl-tab-indicator" aria-hidden="true" />
         {navLinks(mobileNavigation)}
       </nav>
-      {professionalShell && <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} placement="left" width={280} title={t('newLook.navigation')}><div className="tessa-design nl-drawer-sidebar">{sidebar}</div></Drawer>}
+      {professionalShell && <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} placement="right" width={280} title={t('newLook.navigation')}><div className="tessa-design nl-drawer-sidebar">{sidebar}</div></Drawer>}
       <Suspense fallback={null}><CartDrawer /></Suspense>
       <SiteTextOverrides />
       <PullToRefresh />

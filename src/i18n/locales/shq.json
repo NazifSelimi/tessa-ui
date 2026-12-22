@@ -1,4 +1,10 @@
 {
+  "saved": {
+    "title": "Të ruajtura",
+    "copy": "Produktet që i shënove me zemër. Ruhen në këtë pajisje.",
+    "empty": "Ende asgjë e ruajtur. Prek zemrën te një produkt për ta ruajtur këtu.",
+    "save": "Ruaj {{name}}"
+  },
   "nav": {
     "shop": "Dyqani",
     "hairQuiz": "Kuizi i flokëve",
@@ -654,6 +660,11 @@
       "extensions-and-tools": "Zgjatime dhe vegla"
     },
     "quickInstructions": "Kërko, zgjidh sasinë dhe shtyp Enter ose Shto. Shporta përditësohet menjëherë.",
+    "priceEach": "{{price}} për copë",
+    "tapShade": "Prek një nuancë për të shtuar një në shportë.",
+    "moreFromLine": "Tonerë, korrektorë dhe të tjera",
+    "hairColours": "Ngjyra flokësh",
+    "closePanel": "Mbyll",
     "colors": "Ngjyrat",
     "stock": "Stoku",
     "quantityLabel": "Sasia",

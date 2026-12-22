@@ -29,6 +29,7 @@ import ShadePicker from '@/components/ShadePicker';
 import CatalogueBook from '@/components/CatalogueBook';
 import { AdminPhotoDeleteShortcut, AdminProductShortcuts } from '@/components/storefront/AdminShortcuts';
 import VisibilityBadge from '@/components/storefront/VisibilityBadge';
+import SaveButton from '@/components/storefront/SaveButton';
 import { useCart } from '@/hooks/useCart';
 import { useLocalizedDescription } from '@/hooks/useLocalizedDescription';
 import { Trans, useTranslation } from 'react-i18next';
@@ -217,6 +218,7 @@ export default function ProductPage() {
                 fetchPriority="high"
               />
             </button>
+            <SaveButton product={product} className="nl-save--page" />
             {typeof selectedAsset?.id === 'number' && (
               <AdminPhotoDeleteShortcut productId={String(product.id)} imageId={selectedAsset.id} productName={product.name} onDeleted={() => setSelectedImage(0)} />
             )}

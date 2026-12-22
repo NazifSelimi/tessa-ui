@@ -8,6 +8,7 @@ import { translate } from '@/shared/utils/translate';
 /** Page names for routes without their own <Seo>: i18n key + English fallback. */
 const NAMED_PATHS: Record<string, [string, string]> = {
   '/cart': ['pageTitles.cart', 'Cart'],
+  '/saved': ['saved.title', 'Saved'],
   '/checkout': ['pageTitles.checkout', 'Checkout'],
   '/account': ['pageTitles.account', 'My account'],
   '/account/orders': ['pageTitles.orders', 'My orders'],
