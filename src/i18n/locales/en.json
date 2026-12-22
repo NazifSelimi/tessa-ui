@@ -659,6 +659,7 @@
       "colour": "Colour care",
       "extensions-and-tools": "Extensions & tools"
     },
+    "quickPick": "Tap a brand or a category, or search for a product.",
     "quickInstructions": "Search, choose a quantity, and press Enter or Add. Your cart updates instantly.",
     "priceEach": "{{price}} each",
     "tapShade": "Tap a shade to add one to your cart.",

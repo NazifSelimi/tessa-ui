@@ -659,6 +659,7 @@
       "colour": "Kujdesi për ngjyrën",
       "extensions-and-tools": "Zgjatime dhe vegla"
     },
+    "quickPick": "Prek një markë ose kategori, ose kërko një produkt.",
     "quickInstructions": "Kërko, zgjidh sasinë dhe shtyp Enter ose Shto. Shporta përditësohet menjëherë.",
     "priceEach": "{{price}} për copë",
     "tapShade": "Prek një nuancë për të shtuar një në shportë.",
