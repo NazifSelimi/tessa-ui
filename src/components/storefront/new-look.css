@@ -720,6 +720,8 @@ body:has(.nl-admin-dock, .nl-page-edit-btn) .nl-content { padding-bottom: 96px; 
 /* Hair-need pages (/collections/…): photo with the headline on it, then the shop's own cards. */
 .nl-care-back { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
 .nl-care-hero { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 460px; border-radius: 26px; overflow: hidden; background: #f0e6eb; }
+/* No photo and nothing to show beside the text: a shorter, text-only card. */
+.nl-care-hero:not(:has(.nl-care-hero__art)) { grid-template-columns: minmax(0, 760px); min-height: 0; }
 .nl-care-hero__copy { grid-area: 1 / 1; align-self: center; padding: clamp(30px, 4vw, 56px); }
 .nl-care-hero__copy h1 { font-family: var(--font-family-display); font-size: clamp(38px, 4.3vw, 60px); font-weight: 400; line-height: 1.06; letter-spacing: -.035em; margin: 16px 0 18px; text-wrap: balance; }
 .nl-care-hero__copy p { max-width: 420px; margin: 0 0 26px; color: #6a5d66; font-size: 15px; line-height: 1.7; }

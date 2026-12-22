@@ -126,7 +126,7 @@ export default function CollectionPage() {
 
   // Collections with no mapped products yet fall back to their supported categories,
   // so shoppers never land on an empty page.
-  const { data: categories = [] } = useGetCategoriesQuery(undefined, { skip: !collection });
+  const { data: categories = [], isLoading: categoriesLoading } = useGetCategoriesQuery(undefined, { skip: !collection });
   const fallbackCategoryIds = useMemo(() => {
     const wanted = new Set((collection?.supportedCategoryNames ?? []).map((name) => name.toLowerCase()));
     return categories
@@ -144,7 +144,7 @@ export default function CollectionPage() {
     () => ((productsData?.data?.length ?? 0) > 0 ? productsData?.data ?? [] : fallbackData?.data ?? []),
     [productsData, fallbackData],
   );
-  const productsLoading = isLoading || (collectionIsEmpty && fallbackLoading);
+  const productsLoading = isLoading || (collectionIsEmpty && (categoriesLoading || fallbackLoading));
   const consumerProducts = useMemo(
     () => products.filter((product) => !product.catalogGuidance?.professionalOnly),
     [products],
