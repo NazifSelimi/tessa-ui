@@ -55,9 +55,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 // MARK: - App intro: the TESSA letter wave, drawn natively from the very first frame
 
-/// Shows the TESSA logo exactly where the launch screen draws it (centred, 300 pt wide) and
-/// plays the letter wave at once: T-E-S-S-A lift and dim one after another while the two
-/// underlines sweep. When the shop has drawn its first page (and at least one wave played)
+/// Shows the TESSA logo centred (300 pt wide) on white. The left underline glides up to the
+/// first S, then the letter wave starts (T-E-S-S-A lift and dim one after another). When the
+/// shop has drawn its first page (and at least one wave played)
 /// it fades into the shop. Set as the main view controller in Main.storyboard.
 class TessaBridgeViewController: CAPBridgeViewController {
     private var intro: UIView?
@@ -100,8 +100,27 @@ class TessaBridgeViewController: CAPBridgeViewController {
         var toLogo = CGAffineTransform(a: 0.1 * scale, b: 0, c: 0, d: -0.1 * scale, tx: 0, ty: 102 * scale)
         let now = CACurrentMediaTime()
         let cycle: CFTimeInterval = 1.25
-        let letterDelay: [Int: CFTimeInterval] = [2: 0.05, 3: 0.15, 0: 0.25, 1: 0.35, 4: 0.45]
+        // 1) After a short beat (iOS is still fading the launch screen out) the left underline glides
+        //    from the left up to the first S, while the letters deepen from grey to black.
+        // 2) As it arrives the letter wave starts; the right underline glides in under the A.
+        // 3) From then on letters and lines loop.
+        let lineStart = now + 0.2
+        let lineDraw: CFTimeInterval = 0.6
+        let waveStart = lineStart + lineDraw
+        let letterDelay: [Int: CFTimeInterval] = [2: 0, 3: 0.1, 0: 0.2, 1: 0.3, 4: 0.4]
         let lineDelay: [Int: CFTimeInterval] = [5: 0.1, 6: 0.3]
+        let drawBegin: [Int: CFTimeInterval] = [5: lineStart, 6: waveStart + 0.3]
+        let glide = CAMediaTimingFunction(controlPoints: 0.45, 0, 0.25, 1)
+
+        let letters = CALayer()
+        letters.frame = logo.bounds
+        logo.layer.addSublayer(letters)
+        let deepen = CABasicAnimation(keyPath: "opacity")
+        deepen.fromValue = 0.35; deepen.toValue = 1
+        deepen.beginTime = lineStart; deepen.duration = lineDraw
+        deepen.timingFunction = glide
+        deepen.fillMode = .backwards
+        letters.add(deepen, forKey: "deepen")
 
         for (i, d) in Self.logoPaths.enumerated() {
             guard let raw = Self.parse(d), let path = raw.copy(using: &toLogo) else { continue }
@@ -115,7 +134,7 @@ class TessaBridgeViewController: CAPBridgeViewController {
             }
             shape.bounds = CGRect(origin: .zero, size: box.size)
             shape.position = CGPoint(x: box.minX + shape.anchorPoint.x * box.width, y: box.midY)
-            logo.layer.addSublayer(shape)
+            (letterDelay[i] != nil ? letters : logo.layer).addSublayer(shape)
 
             if let delay = letterDelay[i] {
                 let lift = CAKeyframeAnimation(keyPath: "transform.translation.y")
@@ -124,18 +143,25 @@ class TessaBridgeViewController: CAPBridgeViewController {
                 dim.values = [1, 0.35, 1, 1]
                 for a in [lift, dim] {
                     a.keyTimes = [0, 0.176, 0.432, 1]
-                    a.timingFunctions = [CAMediaTimingFunction(name: .easeOut), CAMediaTimingFunction(name: .easeInEaseOut), CAMediaTimingFunction(name: .linear)]
-                    a.duration = cycle; a.repeatCount = .infinity; a.beginTime = now + delay
+                    a.timingFunctions = [CAMediaTimingFunction(name: .easeInEaseOut), CAMediaTimingFunction(name: .easeInEaseOut), CAMediaTimingFunction(name: .linear)]
+                    a.duration = cycle; a.repeatCount = .infinity; a.beginTime = waveStart + delay
                     a.fillMode = .backwards
                     shape.add(a, forKey: a.keyPath)
                 }
-            } else if let delay = lineDelay[i] {
+            } else if let delay = lineDelay[i], let begin = drawBegin[i] {
+                let draw = CABasicAnimation(keyPath: "transform.scale.x")
+                draw.fromValue = 0.001; draw.toValue = 1
+                draw.beginTime = begin; draw.duration = lineDraw
+                draw.timingFunction = glide
+                draw.fillMode = .backwards
+                shape.add(draw, forKey: "draw")
+
+                // The loop joins one wave later, so a freshly drawn line rests first.
                 let sweep = CAKeyframeAnimation(keyPath: "transform.scale.x")
                 sweep.values = [1, 0.15, 1, 1]
                 sweep.keyTimes = [0, 0.24, 0.6, 1]
-                sweep.timingFunctions = [CAMediaTimingFunction(name: .easeIn), CAMediaTimingFunction(name: .easeOut), CAMediaTimingFunction(name: .linear)]
-                sweep.duration = cycle; sweep.repeatCount = .infinity; sweep.beginTime = now + delay
-                sweep.fillMode = .backwards
+                sweep.timingFunctions = [CAMediaTimingFunction(name: .easeInEaseOut), CAMediaTimingFunction(name: .easeInEaseOut), CAMediaTimingFunction(name: .linear)]
+                sweep.duration = cycle; sweep.repeatCount = .infinity; sweep.beginTime = waveStart + cycle + delay
                 shape.add(sweep, forKey: "sweep")
             }
         }
@@ -152,9 +178,12 @@ class TessaBridgeViewController: CAPBridgeViewController {
             guard let self = self, self.intro != nil else { return }
             let elapsed = CACurrentMediaTime() - self.introStarted
             if elapsed > 8 { self.hideIntro(); return }
-            guard elapsed > 1.3, let web = self.webView else { self.checkShopReady(); return }
+            guard elapsed > 1.5, let web = self.webView else { self.checkShopReady(); return }
             web.evaluateJavaScript("!!document.querySelector('#root *') && !document.getElementById('loading-screen')") { result, _ in
-                if (result as? Bool) == true { self.hideIntro() } else { self.checkShopReady() }
+                if (result as? Bool) == true {
+                    // Let the first page finish painting, so the fade itself doesn't stutter.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in self?.hideIntro() }
+                } else { self.checkShopReady() }
             }
         }
     }
