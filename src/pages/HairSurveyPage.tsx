@@ -202,7 +202,7 @@ export default function HairSurveyPage() {
 
                 <Title level={4} style={{ marginTop: 28 }}>{t('quiz.q.budget.title')}</Title>
                 <div className="hair-quiz__options hair-quiz__options--budget" role="radiogroup" aria-label={t('quiz.q.budget.title')}>
-                  {[{ value: null, key: 'budgetAny', emoji: '✨' }, ...BUDGETS].map((option) => (
+                  {[{ value: null, key: 'budgetAny', emoji: '👌' }, ...BUDGETS].map((option) => (
                     <OptionCard
                       key={option.key}
                       multi={false}

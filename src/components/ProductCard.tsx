@@ -8,6 +8,7 @@ import { storefrontBrandName, storefrontCategoryName } from '@/shared/utils/stor
 import { ProductImage } from './storefront/DesignPrimitives';
 import { AdminProductShortcuts } from './storefront/AdminShortcuts';
 import VisibilityBadge from './storefront/VisibilityBadge';
+import SaveButton from './storefront/SaveButton';
 import type { Product } from '@/types';
 
 interface ProductCardProps { product: Product; showQuickAdd?: boolean; priority?: boolean }
@@ -32,6 +33,7 @@ const ProductCard = memo(function ProductCard({ product, showQuickAdd = true, pr
       {product.inReview && <span className="nl-review-badge">{t('product.inReview')}</span>}
       <VisibilityBadge product={product} className="nl-visibility-badge" />
     </Link>
+    <SaveButton product={product} name={title} />
     <div className="nl-product-info">{brand && <small>{brand}</small>}<Link to={`/product/${product.id}`}><h3>{title}</h3></Link>{category && <span className="nl-product-category">{category}</span>}{shadeCount > 0 && <div className="nl-shade-summary">
       {(product.shadePreview ?? []).map((url) => <img key={url} src={url} alt="" loading="lazy" />)}
       <span>{t('product.shadeCount', { count: shadeCount })}</span>

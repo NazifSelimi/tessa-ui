@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Drawer, Pagination } from 'antd';
-import { ArrowUpRight, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Search, SlidersHorizontal, FlaskConical, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import ContentBlocks from '@/components/storefront/ContentBlocks';
@@ -17,6 +17,8 @@ import { CatalogState, PageHeading } from '@/components/storefront/DesignPrimiti
 import Seo from '@/shared/components/Seo';
 import { useFeature } from '@/shared/hooks/useFeature';
 import { AdminAddProductShortcut } from '@/components/storefront/AdminShortcuts';
+
+const SORTS = [['name_asc', 'nameAZ'], ['name_desc', 'nameZA'], ['price_asc', 'priceLowHigh'], ['price_desc', 'priceHighLow'], ['newest', 'newest']] as const;
 
 export default function ShopPage() {
   const { t, i18n } = useTranslation();
@@ -81,9 +83,9 @@ export default function ShopPage() {
     <PageHeading eyebrow={t('newLook.products')} title={isStylist ? t('newLook.products') : t('newLook.hairRituals')} />
     <div className="nl-shop-toolbar"><form className="nl-search" role="search" onSubmit={e => { e.preventDefault(); update('search', search.trim()); }}><Search size={20} /><input ref={input} value={search} onChange={e => { searchEdited.current = true; setSearch(e.target.value); }} placeholder={t('home.searchProducts')} aria-label={t('home.searchProducts')} />{search && <button type="button" aria-label={t('home.clearFilters')} onClick={() => { setSearch(''); update('search', ''); }}><X size={18} /></button>}</form><button className="nl-filter-toggle nl-button nl-button-secondary" onClick={() => setFiltersOpen(true)}><SlidersHorizontal size={18} />{t('home.filters')}{active > 0 && ` (${active})`}</button><AdminAddProductShortcut /></div>
     <div className="nl-filter-pills" aria-label={t('newLook.categories')}><button aria-pressed={!category} onClick={() => update('category', '')}>{t('newLook.all')}</button>{categories.map(item => <button key={item.id} aria-pressed={category === String(item.id)} onClick={() => update('category', String(item.id))}>{categoryLabel(item.name)}</button>)}</div>
-    <div className="nl-catalog-layout"><aside className="nl-catalog-aside"><span className="nl-eyebrow">{t('home.filters')}</span>{filters}<div className="nl-help-card"><Sparkles size={22} /><h3>{t('newLook.needHelp')}</h3><p>{t('newLook.helpCopy')}</p><Link to={isStylist || !quizOn ? '/contact' : '/quiz'}>{isStylist ? t('newLook.support') : t('newLook.takeQuiz')}<ArrowUpRight size={15} /></Link></div></aside><div className="nl-catalog-main">
-      {!isStylist && quizOn && !urlSearch && !active && <section className="nl-shop-feature"><div><span className="nl-eyebrow">{t('newLook.professionalCare')}</span><h2>{t('newLook.shopFeatureTitle')}<br /><i>{t('newLook.shopFeatureAccent')}</i></h2><Link to="/quiz">{t('newLook.discoverRoutine')}<ArrowUpRight size={17} /></Link></div><div className="nl-feature-orbit" aria-hidden="true"><Sparkles size={48} /></div></section>}
-      <div className="nl-catalog-meta"><span role="status">{pending ? t('common.loading') : t('newLook.productCount', { count: total })}{isFetching && !isLoading && !pending ? ` · ${t('common.loading')}` : ''}</span><label><span className="nl-sr-only">{t('newLook.sort')}</span><select value={sort} onChange={e => update('sort', e.target.value)}>{[['name_asc', 'nameAZ'], ['name_desc', 'nameZA'], ['price_asc', 'priceLowHigh'], ['price_desc', 'priceHighLow'], ['newest', 'newest']].map(([value, key]) => <option key={value} value={value}>{t(`home.${key}`)}</option>)}</select></label></div>
+    <div className="nl-catalog-layout"><aside className="nl-catalog-aside"><span className="nl-eyebrow">{t('home.filters')}</span>{filters}<div className="nl-help-card"><FlaskConical size={22} /><h3>{t('newLook.needHelp')}</h3><p>{t('newLook.helpCopy')}</p><Link to={isStylist || !quizOn ? '/contact' : '/quiz'}>{isStylist ? t('newLook.support') : t('newLook.takeQuiz')}<ArrowUpRight size={15} /></Link></div></aside><div className="nl-catalog-main">
+      {!isStylist && quizOn && !urlSearch && !active && <section className="nl-shop-feature"><div><span className="nl-eyebrow">{t('newLook.professionalCare')}</span><h2>{t('newLook.shopFeatureTitle')}<br /><i>{t('newLook.shopFeatureAccent')}</i></h2><Link to="/quiz">{t('newLook.discoverRoutine')}<ArrowUpRight size={17} /></Link></div><div className="nl-feature-orbit" aria-hidden="true"><FlaskConical size={48} /></div></section>}
+      <div className="nl-catalog-meta"><span role="status">{pending ? t('common.loading') : t('newLook.productCount', { count: total })}{isFetching && !isLoading && !pending ? ` · ${t('common.loading')}` : ''}</span><label className="nl-sort"><span className="nl-sr-only">{t('newLook.sort')}</span><span className="nl-sort-face" aria-hidden="true">{t(`home.${(SORTS.find(([value]) => value === sort) ?? SORTS[0])[1]}`)}<ChevronDown size={14} /></span><select value={sort} onChange={e => update('sort', e.target.value)}>{SORTS.map(([value, key]) => <option key={value} value={value}>{t(`home.${key}`)}</option>)}</select></label></div>
       {error ? <CatalogState error={error} retry={() => void refetch()} /> : isLoading || pending ? <CatalogState loading /> : products.length ? <div className="nl-product-grid" aria-busy={isFetching}>{products.map((product) => <ProductCard key={product.id} product={product} />)}</div> : <CatalogState />}
       {total > 12 && <div className="nl-pagination"><Pagination current={page} total={total} pageSize={12} showSizeChanger={false} onChange={value => { update('page', String(value)); window.scrollTo({ top: 0, behavior: 'smooth' }); }} /></div>}
     </div></div>

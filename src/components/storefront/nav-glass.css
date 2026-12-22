@@ -84,6 +84,18 @@
   .nl-mobile-nav .nl-quick-link.is-active svg { background: var(--nl-pink); color: #24171b; }
 
   .nl-footer { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+  /* The app has no footer: the page itself keeps clear of the floating tab bar. */
+  .nl-in-app .nl-content { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+  /* App cart: total + checkout fixed just above the floating tab bar. */
+  .app-checkout-bar { position: fixed; z-index: 89; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 10px 10px 18px; border-radius: 18px; background: #fffffff2; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 10px 30px -12px #24212440, 0 0 0 1px #e9e1dc; }
+  .app-checkout-bar span { display: block; font-size: 12px; color: #817974; }
+  .app-checkout-bar strong { font-size: 18px; color: var(--nl-ink); }
+  .app-checkout-bar .ant-btn { height: 46px; padding: 0 26px; border-radius: 999px; font-weight: 700; }
+  .nl-in-app .cart-page--app { padding-bottom: 90px; }
+  /* App quiz: Back / Next fixed just above the floating tab bar, so they are never under it. */
+  .nl-in-app .hair-quiz__actions { position: fixed !important; z-index: 89; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); padding: 10px !important; border-radius: 18px; background: #fffffff2; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 10px 30px -12px #24212440, 0 0 0 1px #e9e1dc; }
+  .nl-in-app .hair-quiz { padding-bottom: 90px; }
+  .nl-in-app .hair-quiz__panel { contain: none; } /* contain would hold the fixed bar inside the card */
 }
 
 /* Browsers without blur get a solid bar so text stays readable. */

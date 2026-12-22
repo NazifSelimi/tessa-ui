@@ -18,6 +18,7 @@ import {
 import type { Product } from '@/types';
 import Seo from '@/shared/components/Seo';
 import { site } from '@/shared/config/site';
+import { isNativeApp } from '@/shared/native/platform';
 
 const { Title, Paragraph, Text } = Typography;
 const MAX_COLLECTION_PRODUCTS = 120;
@@ -218,9 +219,9 @@ export default function CollectionPage() {
           }}
         >
           <div className="collection-hero__copy">
-            <Link to="/shop" className="collection-backlink">
+            {!isNativeApp() && <Link to="/shop" className="collection-backlink">
               <ArrowLeftOutlined /> {t('collectionPage.backToShop')}
-            </Link>
+            </Link>}
             <span className="collection-badge collection-badge--live">
               {collection.heroEyebrow}
             </span>

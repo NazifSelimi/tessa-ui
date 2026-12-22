@@ -1,3 +1,4 @@
+import AppInfoLinks from '@/shared/native/AppInfoLinks';
 /**
  * Account Page
  * 
@@ -19,7 +20,7 @@ import { UserOutlined, MailOutlined, PhoneOutlined, ShoppingOutlined, ScissorOut
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { PageHeading } from '@/components/storefront/DesignPrimitives';
-import { Headphones, LogOut, Sparkles } from 'lucide-react';
+import { Headphones, Heart, LogOut, Droplets } from 'lucide-react';
 import { useFeature } from '@/shared/hooks/useFeature';
 import {
   MACEDONIA_CITY_OPTIONS,
@@ -136,7 +137,8 @@ export default function AccountPage() {
                   {t('auth.myOrders')}
                 </Button>
               </Link>
-              {quizOn && <Link to="/quiz"><Button icon={<Sparkles size={16} />} block>{t('newLook.myHair')}</Button></Link>}
+              <Link to="/saved"><Button icon={<Heart size={16} />} block>{t('saved.title')}</Button></Link>
+              {quizOn && <Link to="/quiz"><Button icon={<Droplets size={16} />} block>{t('newLook.myHair')}</Button></Link>}
               <Link to="/contact"><Button icon={<Headphones size={16} />} block>{t('newLook.support')}</Button></Link>
               <Button icon={<LogOut size={16} />} block onClick={() => void logout().then(() => navigate('/'))}>{t('auth.logout')}</Button>
               <Popconfirm
@@ -161,6 +163,7 @@ export default function AccountPage() {
                 </Link>
               )}
             </div>
+            <AppInfoLinks />
           </Card>
         </Col>
 

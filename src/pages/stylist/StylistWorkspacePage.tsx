@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, ChevronRight, ClipboardList, Gift, Package, RotateCcw, Sparkles, Zap } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, ClipboardList, Gift, Package, RotateCcw, Palette, Zap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useReorder } from '@/hooks/useReorder';
@@ -30,7 +30,7 @@ export default function StylistWorkspacePage() {
     { to: '/stylist/referral', icon: Gift, title: t('referral.title'), copy: t('referral.shortcutCopy') },
     { to: '/shop?view=consumer', icon: Package, title: 'View Tessa Store', copy: 'Browse the customer-facing Tessa store layout.' },
     { to: '/account/orders', icon: RotateCcw, title: t('newLook.buyAgain'), copy: t('newLook.reorderCopy') },
-    { to: '#salon-offers', icon: Sparkles, title: t('newLook.offers'), copy: t('newLook.offersCopy') },
+    { to: '#salon-offers', icon: Gift, title: t('newLook.offers'), copy: t('newLook.offersCopy') },
   ].filter(({ to }) => (to !== '/stylist/quick-order' || quickOrderOn) && (to !== '/stylist/referral' || referralsOn) && (to !== '#salon-offers' || bundlesOn));
   return <>
     <Seo title={t('nav.stylistWorkspace')} description={t('newLook.professionalSubtitle')} noIndex />
@@ -41,7 +41,7 @@ export default function StylistWorkspacePage() {
         <div className="nl-last-order-main"><div><h2>{t('orders.itemCount', { count: lastOrder.items?.length || 0 })}</h2><p>#{lastOrder.id} · {new Date(lastOrder.createdAt).toLocaleDateString(i18n.language === 'shq' ? 'sq' : i18n.language, { day: 'numeric', month: 'short', year: 'numeric' })}</p></div><strong>{formatPrice(lastOrder.total)}</strong></div>
         <div className="nl-button-row"><button className="nl-button" disabled={isReordering || !lastOrder.items?.length} onClick={() => void reorder(lastOrder)}><RotateCcw size={17} />{isReordering ? t('common.loading') : t('reorder.orderAgain')}</button><Link className="nl-button nl-button-secondary" to={`/account/orders/${lastOrder.id}`}>{t('orders.view')}</Link></div>
       </> : <div className="nl-first-order"><ClipboardList size={30} /><h2>{t('newLook.firstOrderTitle')}</h2><p>{t('newLook.firstOrderCopy')}</p><Link className="nl-button" to="/stylist/quick-order">{t('newLook.startQuickOrder')}<ArrowUpRight size={17} /></Link></div>}
-    </section><section className="nl-focus-card"><div className="nl-focus-icon"><Sparkles size={22} /></div><span className="nl-eyebrow">{t('newLook.yourProfessionalSpace')}</span><h2>{t('newLook.focusTitle')}<br /><i>{t('newLook.focusAccent')}</i></h2><Link to="/stylist/quick-order?restock=colors">{t('stylistWorkspace.quickColorRestockAction')}<ArrowUpRight size={17} /></Link></section></div>
+    </section><section className="nl-focus-card"><div className="nl-focus-icon"><Palette size={22} /></div><span className="nl-eyebrow">{t('newLook.yourProfessionalSpace')}</span><h2>{t('newLook.focusTitle')}<br /><i>{t('newLook.focusAccent')}</i></h2><Link to="/stylist/quick-order">{t('stylistWorkspace.quickColorRestockAction')}<ArrowUpRight size={17} /></Link></section></div>
     <SectionHeading eyebrow={t('newLook.in60Seconds')} title={t('newLook.quickActions')} />
     <div className="nl-quick-actions">{shortcuts.map(({ to, icon: Icon, title, copy }) => to.startsWith('#') ? <a key={to} href={to}><span className="nl-action-icon"><Icon size={20} /></span><strong>{title}</strong><small>{copy}</small><ChevronRight size={17} /></a> : <Link key={to} to={to}><span className="nl-action-icon"><Icon size={20} /></span><strong>{title}</strong><small>{copy}</small><ChevronRight size={17} /></Link>)}</div>
     <SectionHeading eyebrow={t('newLook.forYourSalon')} title={t('newLook.salonEssentials')} to="/shop" action={t('newLook.viewAll')} />

@@ -1,4 +1,10 @@
 {
+  "saved": {
+    "title": "Saved",
+    "copy": "Products you put a heart on. They are kept on this device.",
+    "empty": "Nothing saved yet. Tap the heart on a product to keep it here.",
+    "save": "Save {{name}}"
+  },
   "nav": {
     "shop": "Shop",
     "hairQuiz": "Hair Quiz",
@@ -360,7 +366,7 @@
     "profileUpdated": "Profile updated successfully!",
     "profileCompleted": "Profile completed successfully!",
     "profileUpdateFailed": "Failed to update profile",
-    "passwordUpdated": "Password updated. Other sign-ins and AI assistant keys were signed out.",
+    "passwordUpdated": "Password updated. You were signed out everywhere else.",
     "passwordUpdateFailed": "Failed to update password",
     "becomeStylist": "Become a Stylist",
     "quickOrder": "Quick Order",
@@ -653,7 +659,13 @@
       "colour": "Colour care",
       "extensions-and-tools": "Extensions & tools"
     },
+    "quickPick": "Tap a brand or a category, or search for a product.",
     "quickInstructions": "Search, choose a quantity, and press Enter or Add. Your cart updates instantly.",
+    "priceEach": "{{price}} each",
+    "tapShade": "Tap a shade to add one to your cart.",
+    "moreFromLine": "Toners, correctors and more",
+    "hairColours": "Hair colours",
+    "closePanel": "Close",
     "colors": "Colors",
     "stock": "Stock",
     "quantityLabel": "Quantity",

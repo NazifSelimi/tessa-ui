@@ -16,7 +16,7 @@ const config: CapacitorConfig = {
   appName: 'Tessa',
   webDir: 'dist',
   ...(liveUrl ? { server: { url: liveUrl, cleartext: true } } : {}),
-  backgroundColor: '#20312b',
+  backgroundColor: '#ffffff',
   ios: {
     contentInset: 'never',
     scheme: 'Tessa',
@@ -26,16 +26,18 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 3000,
-      launchAutoHide: false, // the app hides it once the shop has loaded
-      backgroundColor: '#20312b',
+      // iOS: hidden at once; the native TESSA intro (AppDelegate.swift) covers the start instead.
+      launchShowDuration: 0,
+      launchAutoHide: true,
+      launchFadeOutDuration: 0,
+      backgroundColor: '#ffffff',
       showSpinner: false,
       androidScaleType: 'CENTER_CROP',
     },
     StatusBar: {
-      style: 'DARK',
-      backgroundColor: '#20312b',
-      overlaysWebView: false,
+      style: 'LIGHT', // dark time and battery on a white strip, like the white top bar
+      backgroundColor: '#ffffff',
+      overlaysWebView: true, // the shop fills the screen; its top bar pads itself below the status bar
     },
     Keyboard: {
       // The whole app shrinks above the keyboard, so nothing hides behind it.

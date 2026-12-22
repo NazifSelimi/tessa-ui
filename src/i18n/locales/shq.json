@@ -1,4 +1,10 @@
 {
+  "saved": {
+    "title": "Të ruajtura",
+    "copy": "Produktet që i shënove me zemër. Ruhen në këtë pajisje.",
+    "empty": "Ende asgjë e ruajtur. Prek zemrën te një produkt për ta ruajtur këtu.",
+    "save": "Ruaj {{name}}"
+  },
   "nav": {
     "shop": "Dyqani",
     "hairQuiz": "Kuizi i flokëve",
@@ -360,7 +366,7 @@
     "profileUpdated": "Profili u përditësua me sukses!",
     "profileCompleted": "Profili u plotësua me sukses!",
     "profileUpdateFailed": "Përditësimi i profilit dështoi",
-    "passwordUpdated": "Fjalëkalimi u përditësua. Hyrjet e tjera dhe çelësat e asistentit AI u çkyçën.",
+    "passwordUpdated": "Fjalëkalimi u përditësua. Jeni çkyçur kudo tjetër.",
     "passwordUpdateFailed": "Përditësimi i fjalëkalimit dështoi",
     "becomeStylist": "Bëhu stilist",
     "quickOrder": "Porosi e shpejtë",
@@ -653,7 +659,13 @@
       "colour": "Kujdesi për ngjyrën",
       "extensions-and-tools": "Zgjatime dhe vegla"
     },
+    "quickPick": "Prek një markë ose kategori, ose kërko një produkt.",
     "quickInstructions": "Kërko, zgjidh sasinë dhe shtyp Enter ose Shto. Shporta përditësohet menjëherë.",
+    "priceEach": "{{price}} për copë",
+    "tapShade": "Prek një nuancë për të shtuar një në shportë.",
+    "moreFromLine": "Tonerë, korrektorë dhe të tjera",
+    "hairColours": "Ngjyra flokësh",
+    "closePanel": "Mbyll",
     "colors": "Ngjyrat",
     "stock": "Stoku",
     "quantityLabel": "Sasia",

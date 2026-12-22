@@ -1,7 +1,6 @@
 /**
  * Admin platform API: feature switches, business profile, email centre
- * (settings, outbox, compose, automatic emails), order Trash and AI
- * assistant tokens. Injected into baseApi.
+ * (settings, outbox, compose, automatic emails) and order Trash. Injected into baseApi.
  */
 import { baseApi, API_TAGS } from '@/api/baseApi';
 import { refreshFeatures as refreshFeaturesNow } from '@/shared/hooks/useFeature';
@@ -150,8 +149,6 @@ export interface EmailCampaign {
   createdAt: string | null;
 }
 
-export interface AiToken { id: string; name: string; lastUsedAt: string | null; createdAt: string | null }
-
 const LOGS_TAG = { type: API_TAGS.Emails, id: 'LOGS' } as const;
 
 export const platformApi = baseApi.injectEndpoints({
@@ -285,21 +282,6 @@ export const platformApi = baseApi.injectEndpoints({
       query: (id) => ({ url: `/v1/admin/orders/${id}/force`, method: 'DELETE' }),
       invalidatesTags: [API_TAGS.Orders, API_TAGS.Dashboard],
     }),
-
-    getAiTokens: builder.query<{ endpoint: string; tokens: AiToken[] }, void>({
-      query: () => '/v1/admin/ai-tokens',
-      transformResponse: (response: any) => response.data,
-      providesTags: [API_TAGS.AiTokens],
-    }),
-    createAiToken: builder.mutation<{ id: string; token: string; endpoint: string; expiresAt: string | null }, { name: string }>({
-      query: (body) => ({ url: '/v1/admin/ai-tokens', method: 'POST', body }),
-      transformResponse: (response: any) => response.data,
-      invalidatesTags: [API_TAGS.AiTokens],
-    }),
-    revokeAiToken: builder.mutation<void, string>({
-      query: (id) => ({ url: `/v1/admin/ai-tokens/${id}`, method: 'DELETE' }),
-      invalidatesTags: [API_TAGS.AiTokens],
-    }),
   }),
 });
 
@@ -312,7 +294,7 @@ export const {
   useRetryAllFailedEmailsMutation, useImportLegacyEmailsMutation, useGetEmailAudienceMutation, usePreviewEmailMutation,
   useSendEmailMutation, useGetEmailCampaignsQuery,
   useTrashOrderMutation, useRestoreOrderMutation, useForceDeleteOrderMutation,
-  useGetAiTokensQuery, useCreateAiTokenMutation, useRevokeAiTokenMutation, useLazyGetEmailLogsQuery,
+  useLazyGetEmailLogsQuery,
 } = platformApi;
 
 /** Admin pages that belong to a switchable feature (hidden when it is off). */

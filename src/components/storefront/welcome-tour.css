@@ -39,10 +39,11 @@
 .tw-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); animation: tw-kenburns 14s ease-out both; }
 .tw-intro::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(42, 20, 28, .35) 0%, rgba(42, 20, 28, 0) 22%, rgba(42, 20, 28, .25) 34%, rgba(52, 22, 33, .82) 52%, #2e1a20 78%); }
 .tw-intro-body { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 0 24px max(26px, env(safe-area-inset-bottom, 0px)); }
-.tw-intro-body svg:first-child { margin-bottom: 18px; }
-.tw-intro h2 { color: #fff; margin-bottom: 14px; }
+.tw-intro-body > svg:first-child { margin-bottom: 18px; }
+.tw-root .tw-intro h2 { color: #fff; margin-bottom: 14px; } /* .tw-root: beats .tessa-design h2 (dark ink), which loads later */
 .tw-perks { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.tw-perks li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.tw-perks li svg { display: block; flex: none; align-self: center; margin: 0; }
+.tw-perks li { display: inline-flex; align-items: center; gap: 6px; line-height: 1.2; padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .tw-lang-label { margin: 0 0 8px; font-size: 12.5px; color: rgba(255, 255, 255, .75); }
 .tw-langs { display: flex; gap: 4px; width: 100%; padding: 4px; margin-bottom: 14px; border-radius: 999px; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
 .tw-langs button { flex: 1; height: 40px; border: 0; border-radius: 999px; cursor: pointer; font: 600 14px/1 inherit; font-family: inherit; color: #fff; background: transparent; transition: background .25s, color .25s, box-shadow .25s; }

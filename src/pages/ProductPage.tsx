@@ -14,8 +14,8 @@ import { useEffect, useState } from 'react';
 import { cartLimit } from '@/shared/utils/stockLimit';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { 
-  Row, Col, Typography, Button, Space, 
-  Tag, Spin, message, Breadcrumb, Divider, Collapse,
+  Typography, Button, Space, 
+  Spin, message, Breadcrumb, Divider, Collapse,
   Alert,
 } from 'antd';
 import { 
@@ -29,6 +29,7 @@ import ShadePicker from '@/components/ShadePicker';
 import CatalogueBook from '@/components/CatalogueBook';
 import { AdminPhotoDeleteShortcut, AdminProductShortcuts } from '@/components/storefront/AdminShortcuts';
 import VisibilityBadge from '@/components/storefront/VisibilityBadge';
+import SaveButton from '@/components/storefront/SaveButton';
 import { useCart } from '@/hooks/useCart';
 import { useLocalizedDescription } from '@/hooks/useLocalizedDescription';
 import { Trans, useTranslation } from 'react-i18next';
@@ -181,13 +182,15 @@ export default function ProductPage() {
         type="text"
         icon={<ArrowLeftOutlined />}
         onClick={() => navigate(-1)}
+        className="product-back"
         style={{ marginBottom: 8, padding: '4px 0' }}
       >
         {t('product.back')}
       </Button>
 
       {/* Breadcrumb */}
-      <Breadcrumb 
+      <Breadcrumb
+        className="product-breadcrumb"
         style={{ marginBottom: 'var(--spacing-xl)' }}
         items={[
           { title: <Link to="/shop">{t('nav.shop')}</Link> },
@@ -215,6 +218,7 @@ export default function ProductPage() {
                 fetchPriority="high"
               />
             </button>
+            <SaveButton product={product} className="nl-save--page" />
             {typeof selectedAsset?.id === 'number' && (
               <AdminPhotoDeleteShortcut productId={String(product.id)} imageId={selectedAsset.id} productName={product.name} onDeleted={() => setSelectedImage(0)} />
             )}
@@ -260,12 +264,12 @@ export default function ProductPage() {
           </Title>
           
           {/* Tags */}
-          <Space style={{ marginBottom: 'var(--spacing-lg)' }}>
-            {product.featured && <Tag color="gold">Featured</Tag>}
-            {categoryName && <Tag>{categoryName.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</Tag>}
-          </Space>
-
-          <Divider style={{ margin: 'var(--spacing-lg) 0' }} />
+          {(product.featured || categoryName) && (
+            <div className="product-detail__tags">
+              {product.featured && <span className="is-featured">{t('product.featured')}</span>}
+              {categoryName && <span>{categoryName.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</span>}
+            </div>
+          )}
 
           {product.shades && product.shades.length > 1 && (
             <ShadePicker currentId={product.id} shades={product.shades} defaultExpanded={rawCategory === 'Hair Color'}
@@ -275,50 +279,33 @@ export default function ProductPage() {
             />
           )}
 
-          {/* Price Display */}
-          <div style={{ marginBottom: 'var(--spacing-xl)' }}>
-            <Text type="secondary" style={{ display: 'block', marginBottom: 'var(--spacing-sm)' }}>
-              {t('product.price')}
-            </Text>
+          {/* Price */}
+          <div className="product-detail__price">
             <PriceDisplay product={product} large showSavings />
             {/* Shown on every product, in every language. */}
-            <Text type="secondary" className="product-price-note" style={{ display: 'block', marginTop: 'var(--spacing-sm)', fontSize: 13 }}>
+            <p className="product-price-note">
               <Trans i18nKey="product.priceNote" components={{ strong: <strong /> }} />
-            </Text>
+            </p>
           </div>
 
           {/* Quantity & Add to Cart */}
-          <div style={{ 
-            display: 'flex', 
-            gap: 'var(--spacing-md)', 
-            alignItems: 'flex-end',
-            marginBottom: 'var(--spacing-xl)',
-            flexWrap: 'wrap',
-          }}>
-            <div>
-              <Text type="secondary" style={{ display: 'block', marginBottom: 'var(--spacing-sm)' }}>
-                {t('product.quantity')}
-              </Text>
-              <QuantityStepper
-                size="large"
-                max={cartLimit(product.quantity)}
-                value={quantity}
-                onChange={setQuantity}
-                name={product.name}
-              />
-            </div>
-            <div style={{ display: 'flex', gap: 'var(--spacing-sm)', flex: 1, minWidth: 0 }}>
-              <Button
-                type="primary"
-                size="large"
-                icon={<ShoppingCartOutlined />}
-                disabled={!inStock}
-                onClick={handleAddToCart}
-                style={{ flex: 1, minWidth: 0, height: 48 }}
-              >
-                {inStock ? t('product.addToCart') : t('product.outOfStock')}
-              </Button>
-            </div>
+          <div className="product-detail__buy">
+            <QuantityStepper
+              size="large"
+              max={cartLimit(product.quantity)}
+              value={quantity}
+              onChange={setQuantity}
+              name={product.name}
+            />
+            <Button
+              type="primary"
+              size="large"
+              icon={<ShoppingCartOutlined />}
+              disabled={!inStock}
+              onClick={handleAddToCart}
+            >
+              {inStock ? t('product.addToCart') : t('product.outOfStock')}
+            </Button>
           </div>
 
           {/* Stock Warning */}
@@ -332,18 +319,16 @@ export default function ProductPage() {
           )}
 
           {/* Trust Badges */}
-          <div className="trust-badges" style={{ marginBottom: 'var(--spacing-xl)' }}>
+          <div className="trust-badges product-detail__trust">
             <div className="trust-badge">
               <TruckOutlined />
-              <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>{t('product.freeShipping')}</Text>
+              <span>{t('product.freeShipping')}</span>
             </div>
             <div className="trust-badge">
               <SafetyCertificateOutlined />
-              <Text type="secondary" style={{ fontSize: 'var(--font-size-sm)' }}>{t('product.authenticProducts')}</Text>
+              <span>{t('product.authenticProducts')}</span>
             </div>
           </div>
-
-          <Divider />
 
           {product.catalogGuidance?.professionalOnly && (
             <Alert
@@ -367,7 +352,8 @@ export default function ProductPage() {
                 label: <Text strong style={{ fontSize: 16 }}>{t('product.description')}</Text>,
                 children: (
                   <Paragraph style={{ whiteSpace: 'pre-line', lineHeight: 1.8 }}>
-                    {localizedDescription}
+                    {/* Texts pasted from PDFs break mid-sentence: join a line that goes on in lower case. */}
+                    {localizedDescription?.replace(/[ \t]*\r?\n(?=\p{Ll})/gu, ' ')}
                   </Paragraph>
                 ),
               },
@@ -419,13 +405,9 @@ export default function ProductPage() {
         <div style={{ marginTop: 'var(--spacing-3xl)' }}>
           <Divider />
           <Title level={4} style={{ marginBottom: 'var(--spacing-xl)' }}>{t('product.youMayAlsoLike')}</Title>
-          <Row gutter={[16, 16]}>
-            {relatedProducts.map(p => (
-              <Col key={p.id} xs={12} sm={8} md={6}>
-                <ProductCard product={p} />
-              </Col>
-            ))}
-          </Row>
+          <div className="nl-product-grid">
+            {relatedProducts.map(p => <ProductCard key={p.id} product={p} />)}
+          </div>
         </div>
       )}
     </div>

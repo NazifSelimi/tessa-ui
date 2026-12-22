@@ -1,3 +1,4 @@
+import AppInfoLinks from '@/shared/native/AppInfoLinks';
 /**
  * Login Page Component
  * Handles user authentication with email/password
@@ -187,6 +188,7 @@ const LoginPage: React.FC = () => {
         </div>
 
       </Card>
+      <AppInfoLinks />
     </div>
   );
 };
