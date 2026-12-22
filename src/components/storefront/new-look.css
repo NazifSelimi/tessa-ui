@@ -129,7 +129,9 @@
 .nl-visibility-badge.is-hidden { background: #b91c1c; }
 .nl-visibility-badge.is-everyone { background: #15803d; }
 .nl-review-badge { position: absolute; top: 12px; right: 12px; font-size: 9px; font-weight: 800; padding: 4px 9px; border-radius: 20px; background: #b45309; color: #fff; letter-spacing: .04em; }
-.nl-product-info { padding: 17px 16px 8px; flex: 1; }
+/* The price sits at the bottom, so prices and buttons line up across a row even when one name takes two lines. */
+.nl-product-info { padding: 17px 16px 8px; flex: 1; display: flex; flex-direction: column; }
+.nl-product-info > :last-child { margin-top: auto; }
 .nl-product-info > small { display: block; text-transform: uppercase; font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #9b5364; }
 .nl-product-info h3 { margin: 6px 0; font-size: 14px; line-height: 1.45; font-family: var(--font-family); font-weight: 800; overflow-wrap: anywhere; }
 .nl-product-info > .nl-product-category { display: block; width: fit-content; max-width: 100%; font-size: 12px; font-weight: 700; line-height: 1.3; color: #7d3f4e; background: #f6e9ec; border-radius: 99px; padding: 4px 10px; margin-bottom: 10px; overflow-wrap: anywhere; }
