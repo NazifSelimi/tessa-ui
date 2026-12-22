@@ -1205,7 +1205,20 @@
       "companion": "For your other washes",
       "pickShade": "Pick your shade:"
     },
-    "chooseToContinue": "Choose at least one option to continue."
+    "chooseToContinue": "Choose at least one option to continue.",
+    "hairColour": {
+      "title": "What colour is your hair?",
+      "hint": "Optional. We will match a colour mask to it.",
+      "golden": "Golden blonde",
+      "copper": "Copper",
+      "red": "Red",
+      "brown": "Brown",
+      "black": "Black",
+      "purple": "Purple",
+      "pink": "Pink",
+      "blue": "Blue",
+      "green": "Green"
+    }
   },
   "bundles": {
     "eyebrow": "BUNDLE DEALS",

@@ -1205,7 +1205,20 @@
       "companion": "Për larjet e tjera",
       "pickShade": "Zgjidhni nuancën:"
     },
-    "chooseToContinue": "Zgjidhni të paktën një opsion për të vazhduar."
+    "chooseToContinue": "Zgjidhni të paktën një opsion për të vazhduar.",
+    "hairColour": {
+      "title": "Çfarë ngjyre i keni flokët?",
+      "hint": "Opsionale. Do t’ju gjejmë një maskë në atë ngjyrë.",
+      "golden": "Bionde të artë",
+      "copper": "Bakri",
+      "red": "Të kuq",
+      "brown": "Kafe",
+      "black": "Të zi",
+      "purple": "Vjollcë",
+      "pink": "Rozë",
+      "blue": "Blu",
+      "green": "Të gjelbër"
+    }
   },
   "bundles": {
     "eyebrow": "SETE ME ZBRITJE",

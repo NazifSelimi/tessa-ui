@@ -520,6 +520,8 @@ export interface RecommendedProduct {
   familyId?: string | null;
   /** Colour masks: the shades of this line to choose from. */
   shadeOptions?: { id: string; name: string }[];
+  /** Set by the app: this colour mask is shown in the person's own hair colour. */
+  inHairColour?: boolean;
   sale: { price: number; startDate: string; endDate: string } | null;
   createdAt: string;
   updatedAt: string;

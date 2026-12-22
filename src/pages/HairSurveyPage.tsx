@@ -11,28 +11,30 @@
  * page (and a returning visitor) starts from them.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Typography, Button, Progress, Alert, Spin } from 'antd';
-import { ArrowLeftOutlined, ArrowRightOutlined, CheckOutlined, ExperimentOutlined, UndoOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, ArrowRightOutlined, CheckOutlined, UndoOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useGetRecommendationsMutation } from '@/features/recommendations/api';
 import { buildRecommendationPayload, loadHairProfile, saveHairProfile } from '@/shared/utils/hairProfile';
 import {
+  ASKS_HAIR_COLOUR,
   BUDGETS,
+  HAIR_COLOURS,
   QUESTIONS,
   ROUTINE_STEPS,
+  answerHairColour,
   answerTypeIds,
   suggestedSteps,
   toggleOption,
   type QuizAnswers,
   type RoutineStep,
 } from '@/features/quiz/quizConfig';
+import QuizIcon from '@/features/quiz/QuizIcon';
 import Seo from '@/shared/components/Seo';
 
 const { Title, Text, Paragraph } = Typography;
-
-const STEP_EMOJI: Record<RoutineStep, string> = { shampoo: '🧴', condition: '💆', leave_in: '💦', scalp: '🌱', style: '💨' };
 
 /** Questions + the final "routine & budget" page. */
 const TOTAL_PAGES = QUESTIONS.length + 1;
@@ -40,13 +42,13 @@ const TOTAL_PAGES = QUESTIONS.length + 1;
 interface OptionCardProps {
   selected: boolean;
   multi: boolean;
-  emoji: string;
+  icon: string;
   title: string;
   description: string;
   onClick: () => void;
 }
 
-function OptionCard({ selected, multi, emoji, title, description, onClick }: OptionCardProps) {
+function OptionCard({ selected, multi, icon, title, description, onClick }: OptionCardProps) {
   return (
     <button
       type="button"
@@ -55,7 +57,7 @@ function OptionCard({ selected, multi, emoji, title, description, onClick }: Opt
       role={multi ? 'checkbox' : 'radio'}
       aria-checked={selected}
     >
-      <span className="hair-quiz__option-icon" aria-hidden="true">{emoji}</span>
+      <span className="hair-quiz__option-icon" aria-hidden="true"><QuizIcon name={icon} /></span>
       <span className="hair-quiz__option-copy">
         <span className="hair-quiz__option-title">{title}</span>
         <span className="hair-quiz__option-description">{description}</span>
@@ -64,6 +66,25 @@ function OptionCard({ selected, multi, emoji, title, description, onClick }: Opt
         {selected && <CheckOutlined />}
       </span>
     </button>
+  );
+}
+
+/** "What colour is your hair?": opens under the answer that asks for it. */
+function HairColourPicker({ chosen, onChoose }: { chosen?: string; onChoose: (key: string) => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="hair-quiz__colours" role="radiogroup" aria-label={t('quiz.hairColour.title')}>
+      <strong>{t('quiz.hairColour.title')}</strong>
+      <span>{t('quiz.hairColour.hint')}</span>
+      <div>
+        {HAIR_COLOURS.map(({ key, swatch }) => (
+          <button key={key} type="button" role="radio" aria-checked={chosen === key} onClick={() => onChoose(key)}>
+            <i style={{ background: swatch }} aria-hidden="true">{chosen === key && <CheckOutlined />}</i>
+            {t(`quiz.hairColour.${key}`)}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -106,6 +127,15 @@ export default function HairSurveyPage() {
     setAnswers((prev) => ({ ...prev, [question.id]: toggleOption(question, prev[question.id] ?? [], key) }));
   };
 
+  const chooseHairColour = (key: string) => {
+    setAnswers((prev) => ({ ...prev, hairColour: prev.hairColour?.[0] === key ? [] : [key] }));
+  };
+  const hairColour = answerHairColour(answers)?.key;
+  // The colour choice sits under the first chosen answer that needs it.
+  const colourChoiceAfter = question?.id === 'colour'
+    ? question.options.find((o) => ASKS_HAIR_COLOUR.includes(o.key) && answers.colour?.includes(o.key))?.key
+    : undefined;
+
   const toggleStep = (step: RoutineStep) => {
     setSteps(chosenSteps.includes(step) ? chosenSteps.filter((s) => s !== step) : ROUTINE_STEPS.filter((s) => s === step || chosenSteps.includes(s)));
   };
@@ -136,7 +166,7 @@ export default function HairSurveyPage() {
     <main className="hair-quiz">
       <Seo title={t('seo.quizTitle')} description={t('seo.quizDescription')} path="/quiz" />
       <header className="hair-quiz__header">
-        <div className="hair-quiz__mark"><ExperimentOutlined /></div>
+        <div className="hair-quiz__mark"><QuizIcon name="wavy" /></div>
         <Title level={1} style={{ fontSize: 30 }}>{t('survey.hairCareSurvey')}</Title>
         <Paragraph>{t('quiz.intro')}</Paragraph>
       </header>
@@ -166,15 +196,17 @@ export default function HairSurveyPage() {
                   aria-label={t(`quiz.q.${question.id}.title`)}
                 >
                   {question.options.map((option) => (
-                    <OptionCard
-                      key={option.key}
-                      multi={question.multi}
-                      selected={answers[question.id]?.includes(option.key) ?? false}
-                      emoji={option.emoji}
-                      title={t(`quiz.o.${option.key}.label`)}
-                      description={t(`quiz.o.${option.key}.desc`)}
-                      onClick={() => choose(option.key)}
-                    />
+                    <Fragment key={option.key}>
+                      <OptionCard
+                        multi={question.multi}
+                        selected={answers[question.id]?.includes(option.key) ?? false}
+                        icon={option.key}
+                        title={t(`quiz.o.${option.key}.label`)}
+                        description={t(`quiz.o.${option.key}.desc`)}
+                        onClick={() => choose(option.key)}
+                      />
+                      {colourChoiceAfter === option.key && <HairColourPicker chosen={hairColour} onChoose={chooseHairColour} />}
+                    </Fragment>
                   ))}
                 </div>
               </>
@@ -192,7 +224,7 @@ export default function HairSurveyPage() {
                       key={step}
                       multi
                       selected={chosenSteps.includes(step)}
-                      emoji={STEP_EMOJI[step]}
+                      icon={step}
                       title={t(`quiz.step.${step}`)}
                       description={t(`quiz.stepDesc.${step}`)}
                       onClick={() => toggleStep(step)}
@@ -202,12 +234,12 @@ export default function HairSurveyPage() {
 
                 <Title level={4} style={{ marginTop: 28 }}>{t('quiz.q.budget.title')}</Title>
                 <div className="hair-quiz__options hair-quiz__options--budget" role="radiogroup" aria-label={t('quiz.q.budget.title')}>
-                  {[{ value: null, key: 'budgetAny', emoji: '👌' }, ...BUDGETS].map((option) => (
+                  {[{ value: null, key: 'budgetAny' }, ...BUDGETS].map((option) => (
                     <OptionCard
                       key={option.key}
                       multi={false}
                       selected={budget === option.value}
-                      emoji={option.emoji}
+                      icon={option.key}
                       title={t(`quiz.o.${option.key}.label`)}
                       description={t(`quiz.o.${option.key}.desc`)}
                       onClick={() => setBudget(option.value)}
@@ -222,6 +254,7 @@ export default function HairSurveyPage() {
         {chips.length > 0 && (
           <div className="hair-quiz__answers" aria-label={t('quiz.yourAnswers')}>
             {chips.map(({ q, key }) => <span key={`${q}-${key}`}>{t(`quiz.o.${key}.label`)}</span>)}
+            {hairColour && <span>{t(`quiz.hairColour.${hairColour}`)}</span>}
             <button type="button" className="hair-quiz__restart" onClick={restart}><UndoOutlined /> {t('quiz.startOver')}</button>
           </div>
         )}
