@@ -360,7 +360,7 @@
     "profileUpdated": "Profile updated successfully!",
     "profileCompleted": "Profile completed successfully!",
     "profileUpdateFailed": "Failed to update profile",
-    "passwordUpdated": "Password updated. Other sign-ins and AI assistant keys were signed out.",
+    "passwordUpdated": "Password updated. You were signed out everywhere else.",
     "passwordUpdateFailed": "Failed to update password",
     "becomeStylist": "Become a Stylist",
     "quickOrder": "Quick Order",

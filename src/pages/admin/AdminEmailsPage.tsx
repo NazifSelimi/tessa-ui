@@ -276,7 +276,7 @@ function Compose() {
   const [send, { isLoading: sending }] = useSendEmailMutation();
   const { data: settings } = useGetEmailSettingsQuery();
 
-  // Prefill from an order (?to=) or from an AI assistant draft (?draft=base64 JSON).
+  // Prefill from an order (?to=) or from a prepared draft (?draft=base64 JSON).
   useEffect(() => {
     const to = params.get('to');
     const draft = params.get('draft');
@@ -288,7 +288,7 @@ function Compose() {
           segment: parsed.audience ?? 'customers', translations: { en: { subject: parsed.subject, heading: parsed.heading, body: parsed.body } },
           product_ids: parsed.product_ids,
         });
-        message.info('Draft from your AI assistant loaded. Check it, then send.');
+        message.info('Draft loaded. Check it, then send.');
       } catch {
         message.error('The draft link is damaged.');
       }
