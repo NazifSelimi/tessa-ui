@@ -60,10 +60,17 @@ describe('hair colour choice', () => {
     expect(shown.products.map((p) => p.id)).toEqual(['rr-1', 'fan-1', 'care']);
   });
 
-  it('uses another brand when the first has no such colour, and changes nothing without a match', () => {
+  it('uses another brand when the first has no such colour', () => {
     const shown = withHairColour(result, hairColourShades(result, colour('black')), [shade('fan-2', 'Total Black')]);
     expect(shown.routine?.[0].product.id).toBe('fan-2');
     expect(shown.products.map((p) => p.id)).toEqual(['fan-2', 'care']);
-    expect(withHairColour(result, hairColourShades(result, colour('blue')), [])).toBe(result);
+  });
+
+  it('never shows a mask of another colour when there is none in this one', () => {
+    const shown = withHairColour(result, hairColourShades(result, colour('blue')), []);
+    expect(shown.routine?.[0]).toMatchObject({ product: { id: 'care' }, companion: null });
+    expect(shown.products.map((p) => p.id)).toEqual(['care']);
+    const alone = { ...result, routine: [{ ...result.routine![0], companion: null }] };
+    expect(withHairColour(alone, new Map(), []).routine).toEqual([]);
   });
 });

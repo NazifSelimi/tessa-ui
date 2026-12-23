@@ -1,4 +1,4 @@
-import type { Product, RecommendationResult, RecommendedProduct } from '@/types';
+import type { Product, RecommendationResult, RecommendedProduct, RoutineEntry } from '@/types';
 import { NEED, TONER_NEEDS, type HairColour } from './quizConfig';
 
 const millilitres = (name: string) => Number(/(\d+)\s*ml/i.exec(name)?.[1] ?? 0);
@@ -27,7 +27,8 @@ export function hairColourShades(result: RecommendationResult | undefined, colou
 
 /**
  * Shows each colour mask in the person's hair colour. The API lists one mask
- * per brand with its shades; a brand without this colour gives way to one that has it.
+ * per brand with its shades; a brand without this colour gives way to one that has it,
+ * and nobody gets a mask of another colour.
  */
 export function withHairColour(result: RecommendationResult, shades: Map<string, string>, loaded: Product[]): RecommendationResult {
   const byId = new Map(loaded.map((product) => [String(product.id), product]));
@@ -54,14 +55,17 @@ export function withHairColour(result: RecommendationResult, shades: Map<string,
     && matchedNeedIds.includes(NEED.colorRefresh)
     && !matchedNeedIds.some((id) => TONER_NEEDS.includes(id));
   const masks = result.products.map(inColour).filter((product): product is RecommendedProduct => Boolean(product));
-  if (!masks.length) return result;
+  const inStep = (entry: RoutineEntry): RoutineEntry[] => {
+    const product = inColour(entry.product) ?? entry.product;
+    if (!wrongColour(product)) return [{ ...entry, product }];
+    if (masks.length) return [{ ...entry, product: masks[0] }];
+    // No mask in this colour (or budget): the regular product of this step, if there is one.
+    return entry.companion ? [{ ...entry, product: entry.companion, companion: null }] : [];
+  };
 
   return {
     ...result,
     products: result.products.map((product) => inColour(product) ?? product).filter((product) => !wrongColour(product)),
-    routine: result.routine?.map((entry) => {
-      const product = inColour(entry.product) ?? entry.product;
-      return { ...entry, product: wrongColour(product) ? masks[0] : product };
-    }),
+    routine: result.routine?.flatMap(inStep),
   };
 }

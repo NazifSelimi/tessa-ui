@@ -312,7 +312,7 @@ export default function CollectionPage() {
             <span className="collection-section__eyebrow">{t('collectionPage.safePairing')}</span>
             <Title level={2}>{t('collectionPage.verifiedPairings')}</Title>
             <Paragraph>
-              Pairings the catalogue marks as compatible. Check the manufacturer sheet for ratios and timing.
+              {t('collectionPage.pairingHint')}
             </Paragraph>
           </div>
 
@@ -358,7 +358,7 @@ export default function CollectionPage() {
                   )}
 
                   <Link to={`/product/${product.id}`} className="pairing-card__link">
-                    View technical product <ArrowRightOutlined />
+                    {t('collectionPage.viewTechnical')} <ArrowRightOutlined />
                   </Link>
                   <AdminProductShortcuts product={product} />
                 </article>
