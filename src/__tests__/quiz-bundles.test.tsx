@@ -23,13 +23,16 @@ const result = (name: string) => ({
   }],
 });
 const languages: Array<string | null> = [];
+let offline = false;
 
 beforeEach(async () => {
   languages.length = 0;
+  offline = false;
   store.dispatch(clearCart());
   await i18n.changeLanguage('en');
   vi.stubGlobal('fetch', vi.fn(async (input: Request) => {
     if (input.url.includes('/recommendations')) languages.push(input.headers.get('Accept-Language'));
+    if (offline) throw new TypeError('Failed to fetch');
     return new Response(JSON.stringify({ success: true, data: result('Botugen rindërtim') }), { headers: { 'Content-Type': 'application/json' } });
   }));
 });
@@ -60,4 +63,13 @@ it('loads the offers again in the new language', async () => {
 
   await waitFor(() => expect(screen.getByText('Botugen rindërtim')).toBeInTheDocument());
   expect(languages).toEqual(['shq']);
+});
+
+it('keeps the results when the new language cannot be loaded', async () => {
+  open();
+  offline = true;
+  await act(async () => { await i18n.changeLanguage('mk'); });
+
+  await waitFor(() => expect(languages).toEqual(['mk']));
+  await waitFor(() => expect(screen.getByText('Botugen repair duo')).toBeInTheDocument());
 });

@@ -127,7 +127,7 @@ function BundleCard({ bundle }: { bundle: StoreBundle }) {
         </Space>
         {bundle.description && <Paragraph type="secondary">{bundle.description}</Paragraph>}
         <List size="small" dataSource={bundle.products} style={{ marginBottom: 16 }} renderItem={(p: BundleProduct) => (
-          <List.Item style={{ padding: '6px 0' }}><Text>{p.name}</Text><Text type="secondary" style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>{formatPrice(effectiveProductPrice(p, isProfessional))}</Text></List.Item>
+          <List.Item style={{ padding: '6px 0' }}><Text>{p.quantity > 1 ? `${p.quantity} × ` : ''}{p.name}</Text><Text type="secondary" style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>{formatPrice(effectiveProductPrice(p, isProfessional))}</Text></List.Item>
         )} />
         {discountedPrice < totalPrice ? (
           <Space size={12} align="baseline" style={{ marginBottom: 16 }}>
@@ -155,7 +155,7 @@ export default function RecommendationsPage() {
      (never products or prices) are sent again, so the prices are current.
      The same after switching language: offer names come translated from the API. */
   const stored = useMemo(() => loadHairProfile(), []);
-  const [refetch, { data: refetched, isLoading: refetching, isUninitialized }] = useGetRecommendationsMutation();
+  const [refetch, { data: refetched, isLoading: refetching, isUninitialized, isError }] = useGetRecommendationsMutation();
   const [arrivedIn] = useState(i18n.language);
   const fresh = i18n.language === arrivedIn ? state?.recommendations : undefined;
   const needsRefetch = !fresh && Boolean(stored);
@@ -165,7 +165,8 @@ export default function RecommendationsPage() {
     }
   }, [needsRefetch, stored, refetch, i18n.language]);
 
-  const received = fresh ?? refetched ?? (stored ? undefined : state?.recommendations);
+  // Offline while switching language: better the results in the first language than none.
+  const received = fresh ?? refetched ?? (stored && !isError ? undefined : state?.recommendations);
 
   /* The API knows the masks, not the hair colour: at most two brands have one, so load those shades. */
   const hairColour = stored ? answerHairColour(stored.answers) : undefined;
@@ -176,8 +177,8 @@ export default function RecommendationsPage() {
   const loadingShades = first.isLoading || second.isLoading;
   const recommendations = useMemo(() => {
     const loaded = [first.data, second.data].filter((product): product is Product => Boolean(product));
-    return received && loaded.length ? withHairColour(received, shades, loaded) : received;
-  }, [received, shades, first.data, second.data]);
+    return received && hairColour ? withHairColour(received, shades, loaded) : received;
+  }, [received, hairColour, shades, first.data, second.data]);
   const data = useMemo((): { recommendations: RecommendationResult; answers?: QuizAnswers } | undefined => (
     recommendations ? { recommendations, answers: stored?.answers } : undefined
   ), [recommendations, stored]);

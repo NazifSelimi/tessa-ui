@@ -17,7 +17,7 @@ import { Typography, Button, Progress, Alert, Spin } from 'antd';
 import { ArrowLeftOutlined, ArrowRightOutlined, CheckOutlined, UndoOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useGetRecommendationsMutation } from '@/features/recommendations/api';
-import { buildRecommendationPayload, loadHairProfile, saveHairProfile } from '@/shared/utils/hairProfile';
+import { buildRecommendationPayload, clearHairProfile, loadHairProfile, saveHairProfile } from '@/shared/utils/hairProfile';
 import {
   ASKS_HAIR_COLOUR,
   BUDGETS,
@@ -96,7 +96,11 @@ export default function HairSurveyPage() {
   const saved = useMemo(() => loadHairProfile(), []);
   const [page, setPage] = useState(0);
   const [answers, setAnswers] = useState<QuizAnswers>(() => saved?.answers ?? {});
-  const [steps, setSteps] = useState<RoutineStep[] | null>(() => (saved?.steps.length ? (saved.steps as RoutineStep[]) : null));
+  const [steps, setSteps] = useState<RoutineStep[] | null>(() => {
+    // Steps the person did not change keep following the answers when those are edited.
+    const unchanged = !saved?.steps.length || saved.steps.join() === suggestedSteps(saved.answers).join();
+    return unchanged ? null : (saved.steps as RoutineStep[]);
+  });
   const [budget, setBudget] = useState<string | null>(() => saved?.budget ?? null);
 
   const panelRef = useRef<HTMLElement>(null);
@@ -141,6 +145,7 @@ export default function HairSurveyPage() {
   };
 
   const restart = () => {
+    clearHairProfile();
     setAnswers({});
     setSteps(null);
     setBudget(null);
