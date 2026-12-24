@@ -3,10 +3,13 @@ import { Card, Spin, Typography, message } from 'antd';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch } from '@/app/hooks';
+import { useFinishSocialLinkMutation } from '@/features/auth/api';
 import { setCredentials } from '@/features/auth/slice';
+import { takeSocialStart } from '@/features/auth/social';
 import { safeContinuePath } from '@/i18n/routing';
 import type { User } from '@/types';
 import { isProfileComplete } from '@/features/auth/profile';
+import { extractErrorMessage } from '@/shared/utils/error';
 
 const { Paragraph, Title } = Typography;
 
@@ -41,6 +44,7 @@ export default function SocialAuthCallbackPage() {
   const location = useLocation();
   const hasProcessedRef = useRef(false);
   const { t } = useTranslation();
+  const [finishSocialLink] = useFinishSocialLinkMutation();
 
   useEffect(() => {
     if (location.pathname !== '/auth/social/callback') {
@@ -61,6 +65,25 @@ export default function SocialAuthCallbackPage() {
     if (error) {
       hasProcessedRef.current = true;
       message.error(error);
+      navigate('/login', { replace: true });
+      return;
+    }
+
+    const linkCode = params.get('link_code');
+    if (linkCode) {
+      hasProcessedRef.current = true;
+      const provider = params.get('provider') === 'facebook' ? 'facebook' : 'google';
+      finishSocialLink({ provider, code: linkCode }).unwrap().then(
+        () => { message.success(t('auth.socialLinked')); },
+        (linkError: unknown) => { message.error(extractErrorMessage(linkError)); },
+      ).finally(() => navigate(redirect, { replace: true }));
+      return;
+    }
+
+    // Not started here: a link someone sent, or a sign-in left open too long.
+    if (token && !takeSocialStart(params.get('nonce'))) {
+      hasProcessedRef.current = true;
+      message.error(t('auth.socialNotStartedHere'));
       navigate('/login', { replace: true });
       return;
     }
@@ -90,7 +113,7 @@ export default function SocialAuthCallbackPage() {
         : `/complete-profile?continue=${encodeURIComponent(redirect)}&account_type=${encodeURIComponent(accountType)}`,
       { replace: true }
     );
-  }, [dispatch, location.pathname, navigate, t]);
+  }, [dispatch, finishSocialLink, location.pathname, navigate, t]);
 
   return (
     <div style={{

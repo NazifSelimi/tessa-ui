@@ -77,6 +77,8 @@
     "socialFailed": "Social login could not be completed.",
     "socialUnreadable": "Could not read the social login response.",
     "socialSignedIn": "Signed in successfully.",
+    "socialLinked": "Google/Facebook is now linked to your account.",
+    "socialNotStartedHere": "This sign-in was not started here or took too long. Please try again.",
     "socialFinishing": "Finishing sign-in",
     "socialConnecting": "We're connecting your social account to Tessa.",
     "continueWithFacebook": "Continue with Facebook",

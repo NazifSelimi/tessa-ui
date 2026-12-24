@@ -294,7 +294,8 @@ export default function CheckoutPage() {
       clearCart();
       setOrderComplete(true);
     } catch (error: unknown) {
-      notifyError(extractErrorMessage(error));
+      // The server names a product that was hidden meanwhile only by number ("#12"); the cart knows its name.
+      notifyError(extractErrorMessage(error).replace(/#(\d+)/, (number, id) => items.find((item) => String(item.productId) === id)?.product?.name ?? number));
     } finally {
       setPlacingOrder(false);
     }
