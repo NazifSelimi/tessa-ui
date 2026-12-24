@@ -56,4 +56,6 @@ export function storefrontImageUrl(product: Pick<Product, 'image' | 'images'>): 
 }
 
 export const visibleBrands = (brands: Brand[]) => brands.filter((brand) => !isInternalBrandName(brand.name));
-export const visibleCategories = (categories: Category[]) => categories.filter((category) => !isInternalCategoryName(category.name));
+/** Categories worth a button: not internal, and with something this shopper can buy. `keepId` stays (it is open now). */
+export const visibleCategories = (categories: Category[], keepId = '') => categories.filter((category) => !isInternalCategoryName(category.name)
+  && (category.productCount !== 0 || String(category.id) === keepId));

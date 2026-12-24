@@ -306,7 +306,9 @@
   },
   "shop": {
     "loadErrorTitle": "Nuk mund t'i ngarkonim produktet",
-    "loadErrorDescription": "Kontrolloni lidhjen dhe provoni përsëri."
+    "loadErrorDescription": "Kontrolloni lidhjen dhe provoni përsëri.",
+    "loadErrorBusy": "Dyqani është shumë i ngarkuar tani. Provoni përsëri pas një minute.",
+    "loadErrorServer": "Diçka shkoi keq nga ana jonë. Provoni përsëri pas pak."
   },
   "footer": {
     "tagline": "Produkte premium profesionale për kujdesin e flokëve për stilistë dhe profesionistë të bukurisë.",
@@ -596,6 +598,7 @@
     "searchPlaceholder": "Kërko produkte, nuanca, marka…",
     "skipContent": "Kalo te përmbajtja",
     "noProducts": "Nuk u gjetën produkte. Provo një kërkim ose kategori tjetër.",
+    "showAllProducts": "Shfaq të gjitha produktet",
     "retry": "Provo përsëri",
     "decrease": "Zvogëlo sasinë e {{name}}",
     "increase": "Rrit sasinë e {{name}}",

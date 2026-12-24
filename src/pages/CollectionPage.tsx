@@ -111,7 +111,7 @@ export default function CollectionPage() {
   const baseCollection = resolveCollection(slug, directory);
   const collection = useMemo(() => (baseCollection ? localizeCollection(baseCollection, t) : baseCollection), [baseCollection, t]);
   const [pickedCategory, setPickedCategory] = useState('');
-  const { data: productsData, isLoading, error, refetch } = useGetProductsQuery(
+  const { data: productsData, isLoading, error: productsError, refetch: refetchProducts } = useGetProductsQuery(
     collection
       ? {
           collection: collection.slug,
@@ -126,7 +126,7 @@ export default function CollectionPage() {
 
   // Collections with no mapped products yet fall back to their supported categories,
   // so shoppers never land on an empty page.
-  const { data: categories = [], isLoading: categoriesLoading } = useGetCategoriesQuery(undefined, { skip: !collection });
+  const { data: categories = [], isLoading: categoriesLoading, error: categoriesError, refetch: refetchCategories } = useGetCategoriesQuery(undefined, { skip: !collection });
   const fallbackCategoryIds = useMemo(() => {
     const wanted = new Set((collection?.supportedCategoryNames ?? []).map((name) => name.toLowerCase()));
     return categories
@@ -134,11 +134,15 @@ export default function CollectionPage() {
       .map((category) => category.id)
       .join(',');
   }, [categories, collection?.supportedCategoryNames]);
-  const collectionIsEmpty = !isLoading && !error && (productsData?.data?.length ?? 0) === 0;
-  const { data: fallbackData, isLoading: fallbackLoading } = useGetProductsQuery(
+  const collectionIsEmpty = !isLoading && !productsError && (productsData?.data?.length ?? 0) === 0;
+  const { data: fallbackData, isLoading: fallbackLoading, error: fallbackError, refetch: refetchFallback } = useGetProductsQuery(
     { category_ids: fallbackCategoryIds, perPage: MAX_COLLECTION_PRODUCTS, sort: 'name_asc' },
     { skip: !collection || !collectionIsEmpty || !fallbackCategoryIds },
   );
+
+  // A failed fallback is an error to retry, not a collection that is "coming soon".
+  const error = productsError || (collectionIsEmpty ? categoriesError || fallbackError : undefined);
+  const refetch = () => { if (productsError) void refetchProducts(); else if (categoriesError) void refetchCategories(); else void refetchFallback(); };
 
   const products = useMemo(
     () => ((productsData?.data?.length ?? 0) > 0 ? productsData?.data ?? [] : fallbackData?.data ?? []),
@@ -253,7 +257,7 @@ export default function CollectionPage() {
         <SectionHeading title={collection.title} to="/shop" action={t('newLook.viewAll')} />
 
         {error ? (
-          <CatalogState error={error} retry={() => void refetch()} />
+          <CatalogState error={error} retry={refetch} />
         ) : productsLoading ? (
           <div className="nl-product-grid" role="status" aria-label={t('common.loading')}>
             {Array.from({ length: 4 }).map((_, index) => <span key={index} className="nl-care-skeleton" />)}

@@ -306,7 +306,9 @@
   },
   "shop": {
     "loadErrorTitle": "We couldn't load the products",
-    "loadErrorDescription": "Check your connection and try again."
+    "loadErrorDescription": "Check your connection and try again.",
+    "loadErrorBusy": "The shop is very busy right now. Please try again in a minute.",
+    "loadErrorServer": "Something went wrong on our side. Please try again in a moment."
   },
   "footer": {
     "tagline": "Premium professional hair care products for stylists and beauty professionals.",
@@ -596,6 +598,7 @@
     "searchPlaceholder": "Search products, shades, brands…",
     "skipContent": "Skip to content",
     "noProducts": "No products found. Try another search or category.",
+    "showAllProducts": "Show all products",
     "retry": "Try again",
     "decrease": "Decrease quantity of {{name}}",
     "increase": "Increase quantity of {{name}}",

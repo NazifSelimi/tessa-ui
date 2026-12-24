@@ -41,10 +41,11 @@ export default function ShopPage() {
   const maxPrice = params.get('max_price');
   const inStock = params.get('in_stock') === 'true';
   const { data: allCategories = [] } = useGetCategoriesQuery();
-  const categories = [...visibleCategories(allCategories)].sort((a, b) => categoryLabel(a.name).localeCompare(categoryLabel(b.name), i18n.language));
+  const categories = [...visibleCategories(allCategories, category)].sort((a, b) => categoryLabel(a.name).localeCompare(categoryLabel(b.name), i18n.language));
   const { data: allBrands = [] } = useGetBrandsQuery();
   const brands = visibleBrands(allBrands);
-  const { data: collections = [] } = useGetProductCollectionsQuery();
+  const { data: allCollections = [] } = useGetProductCollectionsQuery();
+  const collections = allCollections.filter(item => item.productCount !== 0 || item.slug === collection);
   const { data, isLoading, isFetching, error, refetch } = useGetProductsQuery({
     page, perPage: 12, category: category || undefined, brand: brand || undefined,
     collection: collection || undefined, search: urlSearch || undefined, sort,
@@ -85,9 +86,9 @@ export default function ShopPage() {
     <div className="nl-filter-pills" aria-label={t('newLook.categories')}><button aria-pressed={!category} onClick={() => update('category', '')}>{t('newLook.all')}</button>{categories.map(item => <button key={item.id} aria-pressed={category === String(item.id)} onClick={() => update('category', String(item.id))}>{categoryLabel(item.name)}</button>)}</div>
     <div className="nl-catalog-layout"><aside className="nl-catalog-aside"><span className="nl-eyebrow">{t('home.filters')}</span>{filters}<div className="nl-help-card"><FlaskConical size={22} /><h3>{t('newLook.needHelp')}</h3><p>{t('newLook.helpCopy')}</p><Link to={isStylist || !quizOn ? '/contact' : '/quiz'}>{isStylist ? t('newLook.support') : t('newLook.takeQuiz')}<ArrowUpRight size={15} /></Link></div></aside><div className="nl-catalog-main">
       {!isStylist && quizOn && !urlSearch && !active && <section className="nl-shop-feature"><div><span className="nl-eyebrow">{t('newLook.professionalCare')}</span><h2>{t('newLook.shopFeatureTitle')}<br /><i>{t('newLook.shopFeatureAccent')}</i></h2><Link to="/quiz">{t('newLook.discoverRoutine')}<ArrowUpRight size={17} /></Link></div><div className="nl-feature-orbit" aria-hidden="true"><FlaskConical size={48} /></div></section>}
-      <div className="nl-catalog-meta"><span role="status">{pending ? t('common.loading') : t('newLook.productCount', { count: total })}{isFetching && !isLoading && !pending ? ` · ${t('common.loading')}` : ''}</span><label className="nl-sort"><span className="nl-sr-only">{t('newLook.sort')}</span><span className="nl-sort-face" aria-hidden="true">{t(`home.${(SORTS.find(([value]) => value === sort) ?? SORTS[0])[1]}`)}<ChevronDown size={14} /></span><select value={sort} onChange={e => update('sort', e.target.value)}>{SORTS.map(([value, key]) => <option key={value} value={value}>{t(`home.${key}`)}</option>)}</select></label></div>
-      {error ? <CatalogState error={error} retry={() => void refetch()} /> : isLoading || pending ? <CatalogState loading /> : products.length ? <div className="nl-product-grid" aria-busy={isFetching}>{products.map((product) => <ProductCard key={product.id} product={product} />)}</div> : <CatalogState />}
-      {total > 12 && <div className="nl-pagination"><Pagination current={page} total={total} pageSize={12} showSizeChanger={false} onChange={value => { update('page', String(value)); window.scrollTo({ top: 0, behavior: 'smooth' }); }} /></div>}
+      <div className="nl-catalog-meta"><span role="status">{pending ? t('common.loading') : error ? t('shop.loadErrorTitle') : t('newLook.productCount', { count: total })}{isFetching && !isLoading && !pending ? ` · ${t('common.loading')}` : ''}</span><label className="nl-sort"><span className="nl-sr-only">{t('newLook.sort')}</span><span className="nl-sort-face" aria-hidden="true">{t(`home.${(SORTS.find(([value]) => value === sort) ?? SORTS[0])[1]}`)}<ChevronDown size={14} /></span><select value={sort} onChange={e => update('sort', e.target.value)}>{SORTS.map(([value, key]) => <option key={value} value={value}>{t(`home.${key}`)}</option>)}</select></label></div>
+      {error ? <CatalogState error={error} retry={() => void refetch()} /> : isLoading || pending ? <CatalogState loading /> : products.length ? <div className="nl-product-grid" aria-busy={isFetching}>{products.map((product) => <ProductCard key={product.id} product={product} />)}</div> : <CatalogState action={(active > 0 || urlSearch) && <button className="nl-button nl-button-secondary" onClick={clear}>{t('newLook.showAllProducts')}</button>} />}
+      {!error && total > 12 && <div className="nl-pagination"><Pagination current={page} total={total} pageSize={12} showSizeChanger={false} onChange={value => { update('page', String(value)); window.scrollTo({ top: 0, behavior: 'smooth' }); }} /></div>}
     </div></div>
     {!isStylist && !urlSearch && !active && <section className="nl-section"><BundleDealRail /></section>}
     {!urlSearch && !active && <ContentBlocks blocks={contentBlocks} />}

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronRight, Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Product } from '@/types';
+import { loadErrorKey } from '@/shared/utils/loadErrorKey';
 import { storefrontImageUrl, storefrontPhotos } from '@/shared/utils/storefrontCatalog';
 
 export function PageHeading({ eyebrow, title, description, action }: { eyebrow: string; title: string; description?: string; action?: ReactNode }) {
@@ -31,10 +32,11 @@ function ProductMainImage({ product, priority }: { product: Product; priority: b
   return <img src={storefrontImageUrl(product) || '/placeholder.svg'} alt={product.name} loading={priority ? 'eager' : 'lazy'} decoding="async" fetchPriority={priority ? 'high' : undefined} onError={e => { if (!e.currentTarget.src.endsWith('/placeholder.svg')) e.currentTarget.src = '/placeholder.svg'; }} />;
 }
 
-export function CatalogState({ loading, error, retry }: { loading?: boolean; error?: unknown; retry?: () => void }) {
+export function CatalogState({ loading, error, retry, action }: { loading?: boolean; error?: unknown; retry?: () => void; action?: ReactNode }) {
   const { t } = useTranslation();
   return <div className="nl-catalog-state" role={error ? 'alert' : 'status'}>
-    <Package size={28} /><p>{loading ? t('common.loading') : error ? t('shop.loadErrorDescription') : t('newLook.noProducts')}</p>
+    <Package size={28} /><p>{loading ? t('common.loading') : error ? t(loadErrorKey(error)) : t('newLook.noProducts')}</p>
     {Boolean(error) && retry && <button className="nl-button nl-button-secondary" onClick={retry}>{t('newLook.retry')}<ArrowUpRight size={16} /></button>}
+    {!loading && !error && action}
   </div>;
 }

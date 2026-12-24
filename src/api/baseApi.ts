@@ -56,6 +56,29 @@ const baseQuery = fetchBaseQuery({
   },
 });
 
+/** Waits before asking again after a busy or unreachable server. */
+export const RETRY_DELAYS_MS = [1000, 3000];
+
+const worthRetrying = (error: FetchBaseQueryError) =>
+  error.status === 'FETCH_ERROR' || error.status === 429 || error.status === 502 || error.status === 503 || error.status === 504;
+
+const isRead = (args: string | FetchArgs) => typeof args === 'string' || !args.method || args.method.toUpperCase() === 'GET';
+
+/**
+ * A short hiccup should not leave a shopper with an empty shop: reads are asked
+ * again. Changes (orders, cart, profile) are never repeated.
+ */
+const baseQueryWithRetry: typeof baseQuery = async (args, api, extraOptions) => {
+  let result = await baseQuery(args, api, extraOptions);
+  for (const delay of RETRY_DELAYS_MS) {
+    if (!result.error || !isRead(args) || !worthRetrying(result.error) || api.signal.aborted) break;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    if (api.signal.aborted) break;
+    result = await baseQuery(args, api, extraOptions);
+  }
+  return result;
+};
+
 /**
  * Base query with session-expiry handling.
  *
@@ -70,7 +93,7 @@ export const baseQueryWithReauth: BaseQueryFn<
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
   const sentWithToken = Boolean((api.getState() as RootState).auth.token);
-  const result = await baseQuery(args, api, extraOptions);
+  const result = await baseQueryWithRetry(args, api, extraOptions);
 
   if (result.error && result.error.status === 401 && sentWithToken) {
     // Several calls usually fail together on page load: the first one signs out
