@@ -80,6 +80,38 @@ describe('No products', () => {
     expect(await findByRole('button', { name: i18n.t('newLook.showAllProducts') })).toBeInTheDocument();
   });
 
+  const answer = (data: unknown[], search: object) => json({ success: true, data, meta: { current_page: 1, per_page: 12, total: data.length, last_page: 1, search: { correctedTo: null, salonOnly: false, categories: [], ...search } } });
+
+  it('says which word it searched for instead of the mistyped one', async () => {
+    serve(() => answer([shampoo], { correctedTo: 'шампон' }));
+    const { findByText } = show(<ShopPage />, '/shop?search=' + encodeURIComponent('шмпон'));
+    expect(await findByText(i18n.t('shop.searchCorrected', { typed: 'шмпон', corrected: 'шампон' }))).toBeInTheDocument();
+  });
+
+  it('explains salon-only products instead of "no products"', async () => {
+    serve(() => answer([], { salonOnly: true }));
+    const { findByText, queryByText } = show(<ShopPage />, '/shop?search=hidrogen');
+    expect(await findByText(i18n.t('shop.searchSalonOnly'))).toBeInTheDocument();
+    expect(queryByText(i18n.t('newLook.noProducts'))).toBeNull();
+  });
+
+  it('suggests the category while typing', async () => {
+    serve(() => answer([shampoo], { categories: [{ id: '3', name: 'Mask' }] }));
+    const { container } = show(<SearchSuggest />);
+    fireEvent.change(container.querySelector('input')!, { target: { value: 'мас' } });
+    await waitFor(() => expect(container.querySelector('.nl-suggest__categories a')).toHaveTextContent(i18n.t('categoryNames.Mask')));
+    expect(container.querySelector('.nl-suggest__categories a')).toHaveAttribute('href', expect.stringContaining('/shop?category=3'));
+  });
+
+  it('suggests the category on the shop page too, where guests search', async () => {
+    serve(() => answer([shampoo], { categories: [{ id: '3', name: 'Mask' }] }), [{ id: '3', name: 'Mask', productCount: 5 }]);
+    const { container } = show(<ShopPage />, '/shop?search=' + encodeURIComponent('мас'));
+    await waitFor(() => expect(container.querySelector('.nl-suggest__categories a')).toHaveTextContent(i18n.t('categoryNames.Mask')));
+    fireEvent.click(container.querySelector('.nl-suggest__categories a')!);
+    await waitFor(() => expect(container.querySelector('.nl-filter-pills [aria-pressed=true]')).toHaveTextContent(i18n.t('categoryNames.Mask')));
+    expect(container.querySelector<HTMLInputElement>('.nl-shop-toolbar input')).toHaveValue('');
+  });
+
   it('leaves out categories this shopper can buy nothing from, except the open one', () => {
     const list = [{ id: '2', name: 'Shampoo', productCount: 39 }, { id: '8', name: 'Bleach and De Color', productCount: 0 }, { id: '3', name: 'Mask' }] as Category[];
     expect(visibleCategories(list).map((c) => c.name)).toEqual(['Shampoo', 'Mask']);

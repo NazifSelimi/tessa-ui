@@ -308,7 +308,11 @@
     "loadErrorTitle": "Nuk mund t'i ngarkonim produktet",
     "loadErrorDescription": "Kontrolloni lidhjen dhe provoni përsëri.",
     "loadErrorBusy": "Dyqani është shumë i ngarkuar tani. Provoni përsëri pas një minute.",
-    "loadErrorServer": "Diçka shkoi keq nga ana jonë. Provoni përsëri pas pak."
+    "loadErrorServer": "Diçka shkoi keq nga ana jonë. Provoni përsëri pas pak.",
+    "searchCorrected": "Nuk u gjet asgjë për “{{typed}}”. Po shfaqim rezultatet për “{{corrected}}”.",
+    "searchSalonOnly": "Këto produkte janë vetëm për sallone.",
+    "searchSalonSignIn": "Hyni si sallon",
+    "searchNewest": "Produkte të reja"
   },
   "footer": {
     "tagline": "Produkte premium profesionale për kujdesin e flokëve për stilistë dhe profesionistë të bukurisë.",

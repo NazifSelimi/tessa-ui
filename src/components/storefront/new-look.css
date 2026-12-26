@@ -705,6 +705,16 @@ body.nl-text-edit-mode .nl-text-edit-hover { outline: 2px dashed #e99aa9; outlin
 .nl-suggest .nl-suggest__add { flex: none; width: 40px; height: 40px; min-height: 40px; border-radius: 50%; background: #e99aa9; color: #242124; }
 .nl-suggest .nl-suggest__add:disabled { background: #eee7e4; color: #b3a9a5; }
 .nl-suggest__empty { margin: 0; padding: 12px; color: #7d716d; font-size: 14px; }
+.nl-suggest__categories { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 6px 8px; }
+.nl-suggest__categories a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid #e5ddd7; border-radius: 99px; color: var(--nl-ink); font-size: 13px; font-weight: 600; text-decoration: none; }
+.nl-suggest__categories a:hover { background: #f7f0f2; }
+.nl-search-note { margin: 0 0 14px; font-size: 14px; color: #6b605c; overflow-wrap: anywhere; }
+.nl-suggest .nl-search-note { margin: 0; padding: 6px 12px 8px; }
+.nl-search-salon { padding: 24px 16px; text-align: center; }
+.nl-search-salon p { margin: 0 0 14px; font-size: 15px; color: var(--nl-ink); }
+.nl-search-salon > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.nl-search-newest { margin-top: 28px; }
+.nl-search-newest h2 { margin: 0 0 14px; font-size: 20px; }
 .nl-suggest .nl-suggest__all { width: 100%; justify-content: center; display: flex; gap: 6px; padding: 10px; font-weight: 700; color: #9b5364; font-size: 14px; }
 /* Phones: the search sits as its own full-width row under the header, on every page. */
 @media (max-width: 760px) {

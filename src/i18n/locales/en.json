@@ -308,7 +308,11 @@
     "loadErrorTitle": "We couldn't load the products",
     "loadErrorDescription": "Check your connection and try again.",
     "loadErrorBusy": "The shop is very busy right now. Please try again in a minute.",
-    "loadErrorServer": "Something went wrong on our side. Please try again in a moment."
+    "loadErrorServer": "Something went wrong on our side. Please try again in a moment.",
+    "searchCorrected": "Nothing found for “{{typed}}”. Showing results for “{{corrected}}”.",
+    "searchSalonOnly": "These products are only for salons.",
+    "searchSalonSignIn": "Sign in as a salon",
+    "searchNewest": "New products"
   },
   "footer": {
     "tagline": "Premium professional hair care products for stylists and beauty professionals.",

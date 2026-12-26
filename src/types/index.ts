@@ -414,6 +414,18 @@ export interface PaginationMeta {
   total: number;
   from: number;
   to: number;
+  /** Only on a search. */
+  search?: SearchInfo;
+}
+
+/** How the shop understood a search. */
+export interface SearchInfo {
+  /** The words shown instead, when what was typed found nothing. */
+  correctedTo: string | null;
+  /** Nothing for this shopper, but salons can buy such a product. */
+  salonOnly: boolean;
+  /** Categories the search names, most products first. */
+  categories: Pick<Category, 'id' | 'name'>[];
 }
 
 export interface PaginatedResponse<T> {

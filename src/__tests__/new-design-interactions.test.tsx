@@ -20,6 +20,7 @@ vi.mock('@/features/products/api', () => ({
   useGetCategoriesQuery: () => ({ data: [{ id: '7', name: 'Masks' }] }),
   useGetBrandsQuery: () => ({ data: [] }),
   useGetBundlesQuery: () => ({ data: [] }),
+  useGetFeaturedProductsQuery: () => ({ data: [] }),
   useGetProductCollectionsQuery: () => ({ data: [] }),
 }));
 vi.mock('react-i18next', async (importOriginal) => ({ ...(await importOriginal<typeof import('react-i18next')>()), useTranslation: () => ({ t: (key: string, params: Record<string, unknown> = {}) => {

@@ -14,6 +14,7 @@ import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { formatPrice } from '@/shared/utils/formatPrice';
 import { loadErrorKey } from '@/shared/utils/loadErrorKey';
+import { CorrectedNote, SalonOnlyNote, SearchCategories } from './SearchNotes';
 import type { Product } from '@/types';
 
 const MIN_CHARS = 2;
@@ -57,6 +58,7 @@ export default function SearchSuggest({ className = '' }: { className?: string }
   );
   // After a failed search the last good results belong to other words, so they are not shown.
   const results = query.length >= MIN_CHARS && !error ? data?.data ?? [] : [];
+  const info = query.length >= MIN_CHARS && !error ? data?.meta?.search : undefined;
   const showList = open && query.length >= MIN_CHARS;
 
   return (
@@ -90,6 +92,10 @@ export default function SearchSuggest({ className = '' }: { className?: string }
 
       {showList && (
         <div className="nl-suggest__list" role="listbox">
+          <SearchCategories search={info} onPick={() => { setOpen(false); setValue(''); }} />
+          {/* While the next answer loads, the last one still names its own words. */}
+          {!isFetching && <CorrectedNote typed={query} search={info} />}
+          {!isFetching && info?.salonOnly && <SalonOnlyNote />}
           {results.map((product) => {
             const inStock = product.inStock ?? (product.quantity ?? 0) > 0;
             return (
@@ -125,7 +131,7 @@ export default function SearchSuggest({ className = '' }: { className?: string }
             );
           })}
           {!isFetching && Boolean(error) && <p className="nl-suggest__empty" role="alert">{t(loadErrorKey(error))}</p>}
-          {!isFetching && !error && results.length === 0 && <p className="nl-suggest__empty">{t('common.noResults', 'No results')}</p>}
+          {!isFetching && !error && !info?.salonOnly && results.length === 0 && <p className="nl-suggest__empty">{t('common.noResults', 'No results')}</p>}
           {results.length > 0 && (
             <button type="submit" className="nl-suggest__all">{t('newLook.search')}: “{value.trim()}” <ArrowUpRight size={16} /></button>
           )}
