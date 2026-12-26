@@ -46,7 +46,7 @@ describe('New storefront home', () => {
   it('shows an actionable failure instead of pretending the catalog is empty', () => {
     productsQuery.mockReturnValue({ error: { status: 500 }, refetch: vi.fn() });
     renderHome();
-    expect(screen.getByRole('alert')).toHaveTextContent('Check your connection and try again.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong on our side.');
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 });

@@ -13,6 +13,7 @@ import { useGetProductsQuery } from '@/features/products/api';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { formatPrice } from '@/shared/utils/formatPrice';
+import { loadErrorKey } from '@/shared/utils/loadErrorKey';
 import type { Product } from '@/types';
 
 const MIN_CHARS = 2;
@@ -50,11 +51,12 @@ export default function SearchSuggest({ className = '' }: { className?: string }
     return () => document.removeEventListener('pointerdown', close);
   }, []);
 
-  const { data, isFetching } = useGetProductsQuery(
+  const { data, isFetching, error } = useGetProductsQuery(
     { search: query, perPage: 8 },
     { skip: query.length < MIN_CHARS },
   );
-  const results = query.length >= MIN_CHARS ? data?.data ?? [] : [];
+  // After a failed search the last good results belong to other words, so they are not shown.
+  const results = query.length >= MIN_CHARS && !error ? data?.data ?? [] : [];
   const showList = open && query.length >= MIN_CHARS;
 
   return (
@@ -122,7 +124,8 @@ export default function SearchSuggest({ className = '' }: { className?: string }
               </div>
             );
           })}
-          {!isFetching && results.length === 0 && <p className="nl-suggest__empty">{t('common.noResults', 'No results')}</p>}
+          {!isFetching && Boolean(error) && <p className="nl-suggest__empty" role="alert">{t(loadErrorKey(error))}</p>}
+          {!isFetching && !error && results.length === 0 && <p className="nl-suggest__empty">{t('common.noResults', 'No results')}</p>}
           {results.length > 0 && (
             <button type="submit" className="nl-suggest__all">{t('newLook.search')}: “{value.trim()}” <ArrowUpRight size={16} /></button>
           )}
