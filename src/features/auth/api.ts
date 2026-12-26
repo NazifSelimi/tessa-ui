@@ -105,6 +105,13 @@ export const authApi = baseApi.injectEndpoints({
       transformResponse: (response: { data: { deleted: boolean } }) => response.data,
     }),
 
+    // Last step of linking Google / Facebook: only the account that started it can finish it.
+    finishSocialLink: builder.mutation<User, { provider: 'google' | 'facebook'; code: string }>({
+      query: ({ provider, code }) => ({ url: `/v1/auth/social/${provider}/link/finish`, method: 'POST', body: { code } }),
+      transformResponse: (response: { data: User }) => response.data,
+      invalidatesTags: [API_TAGS.User],
+    }),
+
     // Disconnect Google / Facebook / Apple from the account (App Store rule 5.1.1(v)).
     unlinkSocial: builder.mutation<User, 'google' | 'facebook' | 'apple'>({
       query: (provider) => ({ url: `/v1/auth/social/${provider}`, method: 'DELETE' }),
@@ -184,6 +191,7 @@ export const {
   useRegisterMutation,
   useLogoutMutation,
   useLogoutOthersMutation,
+  useFinishSocialLinkMutation,
   useUnlinkSocialMutation,
   useDeleteAccountMutation,
   useGetCurrentUserQuery,

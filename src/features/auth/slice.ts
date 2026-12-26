@@ -144,6 +144,9 @@ const authSlice = createSlice({
       .addMatcher(authApi.endpoints.updateProfile.matchFulfilled, (state, action) => {
         state.user = action.payload;
       })
+      .addMatcher(authApi.endpoints.finishSocialLink.matchFulfilled, (state, action) => {
+        state.user = action.payload;
+      })
       .addMatcher(authApi.endpoints.unlinkSocial.matchFulfilled, (state, action) => {
         state.user = action.payload;
       });

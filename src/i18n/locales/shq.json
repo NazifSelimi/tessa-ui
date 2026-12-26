@@ -77,6 +77,8 @@
     "socialFailed": "Hyrja me rrjet social nuk u përfundua.",
     "socialUnreadable": "Nuk mundëm të lexojmë përgjigjen e hyrjes.",
     "socialSignedIn": "U kyçët me sukses.",
+    "socialLinked": "Google/Facebook tani është i lidhur me llogarinë tuaj.",
+    "socialNotStartedHere": "Kjo hyrje nuk u nis këtu ose zgjati shumë. Ju lutemi provoni përsëri.",
     "socialFinishing": "Po përfundojmë hyrjen",
     "socialConnecting": "Po e lidhim llogarinë tuaj me Tessa.",
     "continueWithFacebook": "Vazhdo me Facebook",

@@ -34,6 +34,7 @@ import { baseApi } from '@/api/baseApi';
 import { createSessionCacheMiddleware } from './sessionCacheMiddleware';
 import { createCartPersistConfig } from './cartPersistence';
 import { logoutCleanupMiddleware } from './logoutCleanupMiddleware';
+import { saveCampaign } from '@/features/messaging/campaign';
 import { followAuthAcrossTabs } from './crossTabAuth';
 import { followCartAcrossTabs } from './crossTabCart';
 
@@ -88,7 +89,10 @@ export const store = configureStore({
 setupListeners(store.dispatch);
 
 // Create persistor
-export const persistor = persistStore(store);
+export const persistor = persistStore(store, null, () => {
+  // Lists left behind by a sign-out from before sign-out cleared them.
+  if (!store.getState().auth.token) saveCampaign(null);
+});
 
 // Sign-in, sign-out, token and cart changes in another tab apply here at once.
 if (typeof window !== 'undefined') {

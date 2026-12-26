@@ -77,6 +77,8 @@
     "socialFailed": "Најавата преку социјална мрежа не успеа.",
     "socialUnreadable": "Не можевме да го прочитаме одговорот од најавата.",
     "socialSignedIn": "Успешно сте најавени.",
+    "socialLinked": "Google/Facebook сега е поврзан со вашата сметка.",
+    "socialNotStartedHere": "Оваа најава не е започната тука или траеше предолго. Обидете се повторно.",
     "socialFinishing": "Ја завршуваме најавата",
     "socialConnecting": "Го поврзуваме вашиот профил со Tessa.",
     "continueWithFacebook": "Продолжи со Facebook",
